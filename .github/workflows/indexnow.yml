@@ -1,0 +1,46 @@
+# After each upload to main: wait until the live site has the new files, then tell the search engines
+# of the IndexNow protocol (Bing, Yandex, Naver, Seznam, Yep) which pages of sitemap.xml changed.
+# The work is in .github/indexnow.ps1. No secret is used, no outside action is used, the job can only read the files.
+# Google is not part of IndexNow: Google reads sitemap.xml by itself.
+# If the repository becomes private, the clone below needs the job token.
+name: Tell search engines about changed pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '*.html'
+      - 'sitemap.xml'
+      - 'a22c50c2cf3441afac49235aec2498a4.txt'
+  workflow_dispatch:
+    inputs:
+      all:
+        description: Send every page of sitemap.xml
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  indexnow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Get the site files and the list of changed files
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          git clone --quiet --depth 60 "https://github.com/${GITHUB_REPOSITORY}.git" site
+          cd site
+          if [ -n "$BEFORE" ] && git cat-file -e "${BEFORE}^{commit}" 2>/dev/null; then base="$BEFORE"; else base="${GITHUB_SHA}~1"; fi
+          git diff --name-only "$base" "$GITHUB_SHA" > ../changed.txt || true
+          echo "changed files: $(wc -l < ../changed.txt)"
+
+      - name: Wait for the live site, then tell the search engines
+        shell: pwsh
+        env:
+          SEND_ALL: ${{ inputs.all }}
+        run: |
+          $all = $env:SEND_ALL -eq 'true'
+          ./site/.github/indexnow.ps1 -Root ./site -Changed (Get-Content ./changed.txt) -All:$all
