@@ -187,3 +187,18 @@
 .sumc dd { white-space:normal; }
 @media (max-width:520px) { .opt { grid-template-columns:auto 1fr; } .opt em { grid-column:2; text-align:start; font-size:19px; } }
 .inc li a em, .outl li em { white-space:normal; text-align:end; }
+/* 28 Nov 2026 (hub Q14): line drawing of the check points + numbered legend on the sheet page (product.js secDraw) */
+.skf { margin:0; display:grid; gap:14px 22px; }
+@media (min-width:760px) { .skf { grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); align-items:start; } }
+.skp { border:1px solid var(--line); border-radius:12px; overflow:hidden; background:#fff; }
+.skp img { display:block; width:100%; height:auto; aspect-ratio:520/320; }
+.skp { display:flex; flex-direction:column; }
+.skp .zoom { position:static; align-self:flex-end; margin:0 8px 8px; } /* under the picture: it never covers a number */
+.skf figcaption { margin:0; min-width:0; }
+.skl { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
+.skl li { display:grid; grid-template-columns:28px 1fr; gap:10px; align-items:start; line-height:1.45; }
+.skl li > span:last-child { min-width:0; overflow-wrap:anywhere; color:var(--ink); }
+.skl li b { color:var(--navy); font-weight:700; white-space:nowrap; }
+.skl li small { display:block; color:var(--mute); font-size:13px; }
+.skn { width:26px; height:26px; border-radius:50%; border:2px solid var(--orange-d); color:var(--orange-d); background:#fff; font:700 14px/22px "Kanit",sans-serif; text-align:center; }
+.skf .note { margin:12px 0 0; font-size:13px; }

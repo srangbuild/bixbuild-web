@@ -160,3 +160,17 @@
 .jobmore > summary { cursor: pointer; font-weight: 600; overflow-wrap: anywhere; }
 .jobmore[open] > summary { margin-bottom: 8px; }
 .jobmore > label, .jobmore > .g3 { margin-top: 8px; }
+/* 28 Nov 2026 (hub Q14): line drawing of the check points + numbered legend (doc.js figBlock) · prints on one page, never split */
+.fm .fig { margin-top: 2.2mm; border: .6pt solid #111; padding: 1.4mm 2.4mm 1.4mm; break-inside: avoid; page-break-inside: avoid; }
+.fm .fig h3 { margin: 0 0 1.2mm; }
+.fm .figb { display: flex; gap: 3.2mm; align-items: flex-start; }
+.fm .figb img { flex: 0 0 auto; display: block; width: 64mm; max-width: 42%; height: auto; aspect-ratio: 520 / 320; border: .5pt solid #8A939E; background: #fff; }
+.fm .figr { flex: 1 1 0; min-width: 0; } .fm .figl { margin: 0; padding: 0; list-style: none; font-size: 7.8pt; line-height: 1.34; }
+.fm .figl li { display: flex; gap: 1.8mm; align-items: flex-start; margin: 0 0 1.2mm; break-inside: avoid; page-break-inside: avoid; }
+.fm .figl .fn { flex: 0 0 auto; width: 4.6mm; height: 4.6mm; line-height: 4mm; border: .8pt solid #C24A08; border-radius: 50%; color: #C24A08; background: #fff; font-weight: 700; font-size: 7pt; text-align: center; }
+.fm .figl .ft { min-width: 0; overflow-wrap: anywhere; }
+.fm .figl .fi { font-weight: 700; margin-inline-end: .6mm; }
+.fm .figl .l2 { font-size: 7pt; }
+.fm .figl .pro { color: #3F4A58; font-size: 7pt; }
+.fm .fnote { font-size: 6.6pt; line-height: 1.35; color: #3F4A58; margin: 1mm 0 0; }
+.fm .fnote .l2 { font-size: 6.4pt; }

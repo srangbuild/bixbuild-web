@@ -716,13 +716,72 @@
       + "</div>" + notesBox(L.notesF,
         hasRec ? 2 : 4) + upBox() + '<p class="fine">' + One(L.fine) + " · " + One(L.freeShare) + "</p>"
       + flagNote();
-    if (hasRec) h += '<div class="pb">' + rpBar(false) + d.recs.map(recTable).join("") + tail + "</div>";
-    else h += tail;
+    // 28 Nov 2026 (hub Q14): the drawing uses the free space of a page that ends anyway: before the record page (which starts on a
+    // new page), or after the last block when the free sheet is one page, so page 1 stays the whole free sheet
+    if (hasRec) h += figBlock() + '<div class="pb">' + rpBar(false) + d.recs.map(recTable).join("")
+      + tail + "</div>";
+    else h += tail + figBlock();
     return h;
   }
   function flagNote() {
     var d = D, L = d.lab;
     return d.machine ? '<p class="fine">' + One(L.flag) + "</p>" : "";
+  }
+  /* 28 Nov 2026 (hub Q14, owner approved the 29 drawings): the line drawing of the check points with its numbered legend.
+     Data: doc-draw.js (window.DOCDRAW, made by gen_draw_web.ps1) · picture: sheets/draw/<id>.svg next to this script.
+     Professional edition: bold = item number of the check table · free edition: its own row number ("—" = professional edition only).
+     The legend has Thai and English text. A document in another language uses the English line. The drawing cites no standard. */
+  var DRAW_ROOT = (document.currentScript && document.currentScript.src || "").replace(/[?#].*$/, "").replace(/[^\/]*$/,
+    "");
+  var FIG = {
+    th: {
+      t: "ภาพประกอบจุดตรวจ",
+      pro: "เฉพาะฉบับมืออาชีพ",
+      note: "ภาพลายเส้นแสดงตำแหน่งตรวจโดยประมาณ ไม่มีมาตราส่วน และไม่ใช่แบบก่อสร้าง · ตัวเลขในภาพตรงกับรายการ · เลขตัวหนา = เลขข้อในตารางตรวจ",
+      alt: function (t, n) {
+        return "ภาพลายเส้นจุดตรวจ " + t + " มีหมายเลข 1 ถึง " + n + " ตรงกับรายการข้างภาพ";
+      }
+    },
+    en: {
+      t: "CHECK POINT SKETCH", // capitals like the other headings of the English sheet
+      pro: "professional edition only",
+      note: "Line sketch of the check points, not to scale and not a construction drawing · The numbers on the sketch match the list · Bold number = item number in the check table",
+      alt: function (t, n) {
+        return "Line sketch of the check points: " + t + ". Numbers 1 to " + n + " match the list beside it";
+      }
+    }
+  };
+  function figKey(c) {
+    return /^th/.test(String(c || "")) ? "th" : "en";
+  }
+  function figBlock() {
+    var d = D, g = window.DOCDRAW && window.DOCDRAW.sheets ? window.DOCDRAW.sheets[d.id] : null;
+    if (!g || !g.p || !g.p.length || !DRAW_ROOT) return "";
+    var ks = [];
+    langs().forEach(function (c) { // one line per language of the document; a second language with the same text is not repeated
+      var k = figKey(c);
+      if (ks.indexOf(k) < 0) ks.push(k);
+    });
+    var tx = function (f) {
+      return ks.map(function (k, i) {
+        return "<span" + (i ? ' class="l2"' : "") + ' lang="' + k + '">' + esc(FIG[k][f]) + "</span>";
+      }).join("");
+    };
+    var rows = g.p.map(function (p) {
+      var no = d.owned ? p.i : p.f, txt = ks.map(function (k, i) {
+        return "<span" + (i ? ' class="l2"' : "") + ' lang="' + k + '">' + esc(p[k]) + "</span>";
+      }).join("");
+      return '<li data-s="' + esc((p.s || []).join(" ")) + '"><span class="fn">' + esc(p.n) + '</span><span class="ft"><b class="fi">'
+        + esc(no || "—") + "</b> " + txt + (no ? "" : ' <span class="pro" lang="' + ks[0] + '">(' + esc(FIG[ks[0]].pro)
+          + ")</span>") + "</span></li>";
+    }).join("");
+    return '<div class="fig keep"><h3>' + tx("t") + '</h3><div class="figb"><img src="' + esc(DRAW_ROOT
+      + "sheets/draw/"
+      + g.svg) + '" width="' + (window.DOCDRAW.w || 520) + '" height="' + (window.DOCDRAW.h || 320)
+      + '" alt="'
+      + esc(FIG[ks[0]].alt(g[ks[0]] || d.id, g.p.length)) + '" lang="' + ks[0] + '"><div class="figr"><ol class="figl">'
+      + rows
+      + '</ol><p class="fnote">' + tx("note") + "</p></div></div></div>"; // the note sits under the list, beside the picture (less paper)
   }
   function proForm(m) {
     var d = D, L = d.lab, isT = /^T-/.test(d.id), intl = (d.ccs || []).some(function (c) {
@@ -798,7 +857,8 @@
       + M(L.phNo) + '</th><th style="width:14mm">' + M(L.dItem) + '</th><th style="width:38mm">' + M(L.dLoc)
       + "</th><th>" + M(L.phSub) + '</th><th style="width:27mm">' + M(L.phDt) + "</th></tr></thead><tbody>"
       + blankRows(5, 7) + "</tbody></table></div></div>";
-    return h + '<div data-part="annex">' + annexes() + "</div>";
+    // 29 Nov 2026 (hub Q14): the drawing goes after the record sheets, where the last record page has free space (measured on 116 PDFs)
+    return h + figBlock() + '<div data-part="annex">' + annexes() + "</div>";
   }
   function refRow(x) {
     var cs = langs(), hasTh = cs.indexOf("th") >= 0, onlyTh = cs.every(function (c) {
@@ -1112,6 +1172,7 @@
         + esc(td.textContent.trim()) + "</span></label>";
     }).join("");
     $("ppStages").innerHTML = st;
+    if ($("ppFigL")) $("ppFigL").hidden = !$("sheetOut").querySelector(".fig"); // 28 Nov 2026: the drawing choice shows only when the sheet has one
     partsCount();
   }
   function partsPick() {
@@ -1126,7 +1187,10 @@
       st: g("ppS").map(Number),
       parts: g("ppP"),
       split: !!($("ppSplit") && $("ppSplit").checked),
-      all: document.querySelectorAll('#partsBox input[name="ppS"]').length
+      all: document.querySelectorAll('#partsBox input[name="ppS"]').length,
+      // 28 Nov 2026 (hub Q14): print the drawing of the check points · noFig = the person took it out (a sheet without a drawing counts as whole)
+      fig: !!($("ppFig") && $("ppFig").checked),
+      noFig: !!($("ppFig") && !$("ppFig").checked && $("sheetOut").querySelector(".fig"))
     };
   }
   function partsCount() {
@@ -1135,7 +1199,7 @@
     var n = p.split ? p.st.length + p.parts.length : (p.st.length || p.parts.length ? 1 : 0);
     // the words are fixed in doc.html (translated once with the page); only the numbers change here
     var mode = !p.st.length && !p.parts.length ? "none" : p.st.length === p.all && p.parts.length === 3
-      && !p.split
+      && !p.split && !p.noFig
       ? "all" : p.split ? "parts" : "stages";
     [].forEach.call(el.querySelectorAll(":scope > [data-pp]"), function (s) {
       s.hidden = s.getAttribute("data-pp") !== mode;
@@ -1148,7 +1212,7 @@
       return src.querySelector(s);
     }, keepTop = [q("header.hd"), q("section.info"), q(".strip")].filter(Boolean), table = q("table.chk"),
       lgd = q("p.lgd"), sig = q('[data-part="sign"] .sig'), fine = q('[data-part="sign"] p.fine'),
-      total = p.st.length;
+      fig = q(".fig"), total = p.st.length;
     out.className = src.className;
     out.setAttribute("dir", src.getAttribute("dir") || "ltr");
     out.setAttribute("lang", src.getAttribute("lang") || "th");
@@ -1173,7 +1237,11 @@
         if (b.getAttribute("data-sg") !== String(si)) b.parentNode.removeChild(b);
       });
       pt.appendChild(t);
-      [lgd, sig, fine].forEach(function (e) {
+      // 28 Nov 2026 (hub Q14): the drawing goes with each part that has a point of that stage (the whole legend, so the numbers stay)
+      var withFig = fig && p.fig && [].some.call(fig.querySelectorAll(".figl li[data-s]"), function (li) {
+        return li.getAttribute("data-s").split(" ").indexOf(String(si + 1)) >= 0;
+      });
+      [lgd, sig, fine, withFig ? fig : null].forEach(function (e) {
         if (e) pt.appendChild(e.cloneNode(true));
       });
     });
@@ -1208,7 +1276,9 @@
       return;
     }
     partsClear.title = document.title;
-    document.title = docCode(D) + (p && (p.split || p.st.length < p.all || p.parts.length < 3) ? " (part)" : "");
+    document.title = docCode(D) + (p && (p.split || p.st.length < p.all || p.parts.length < 3 || p.noFig)
+      ? " (part)"
+      : "");
     if (p && p.split) {
       partsBuild(p);
       document.body.classList.add("pp-split");
@@ -1220,6 +1290,14 @@
         var e = src.querySelector('[data-part="' + k + '"]');
         if (e) e.classList.toggle("pp-off", p.parts.indexOf(k) < 0);
       });
+      // 28 Nov 2026 (hub Q14): the drawing prints when it is chosen and a chosen stage has one of its points
+      var fg = src.querySelector(".fig");
+      if (fg) fg.classList.toggle("pp-off", !p.fig || ![].some.call(fg.querySelectorAll(".figl li[data-s]"),
+        function (li) {
+          return li.getAttribute("data-s").split(" ").some(function (s) {
+            return p.st.indexOf(+s - 1) >= 0;
+          });
+        }));
     }
     window.addEventListener("afterprint", partsClear, { once: true });
     window.print();
