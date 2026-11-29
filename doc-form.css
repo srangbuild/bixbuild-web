@@ -174,3 +174,8 @@
 .fm .figl .pro { color: #3F4A58; font-size: 7pt; }
 .fm .fnote { font-size: 6.6pt; line-height: 1.35; color: #3F4A58; margin: 1mm 0 0; }
 .fm .fnote .l2 { font-size: 6.4pt; }
+/* 29 Nov 2026 (Phase 1 item 11): on screen, a new printed sheet starts after a visible gap between two sheets of paper */
+@media screen {
+  .fm .pb { position: relative; margin-top: 12mm; padding-top: calc(12mm + 14px); }
+  .fm .pb::before { content: ""; position: absolute; top: 0; left: -11mm; right: -11mm; height: 14px; background: #E9EDF1; box-shadow: inset 0 5px 5px -3px rgba(15, 42, 68, .28), inset 0 -5px 5px -3px rgba(15, 42, 68, .18); }
+}
