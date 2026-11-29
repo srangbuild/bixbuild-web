@@ -1,0 +1,18 @@
+/* the page of one language (29 Nov 2026, gen_lang_pages.ps1): the sheets by work group, the guides, and the other languages */
+.lp { padding-top:26px; padding-bottom:40px; }
+.lp h1 { font-size:clamp(26px, 5vw, 38px); margin:0 0 8px; color:var(--navy); }
+.lp-lead { font-size:18px; margin:0 0 14px; }
+.lp h1, .lp h2, .lp h3, .lp-lead { overflow-wrap:anywhere; hyphens:auto; }
+.lp-g { margin:28px 0 0; }
+.lp-g h2 { margin:0 0 12px; }
+.lp-l { list-style:none; margin:0; padding:0; display:grid; gap:12px; grid-template-columns:minmax(0, 1fr); }
+@media (min-width:760px) { .lp-l { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+.lp-l li { display:flex; gap:14px; align-items:flex-start; padding:12px; }
+.lp-l img { flex:none; width:120px; height:auto; aspect-ratio:240/170; border:1px solid var(--line); border-radius:10px; background:#fff; }
+.lp-l h3 { margin:0 0 4px; font-size:17px; }
+.lp-l h3 a { color:var(--navy); }
+.lp-l p { margin:0 0 4px; font-size:15px; overflow-wrap:anywhere; }
+.lp-l div { min-width:0; }
+.lp-langs { margin:34px 0 0; padding:16px 0 0; border-top:1px solid var(--line); display:flex; flex-wrap:wrap; gap:8px 14px; font-size:15px; }
+.lp-langs a { display:inline-block; padding:6px 2px; }
+@media (max-width:480px) { .lp-l img { width:92px; } }

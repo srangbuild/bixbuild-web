@@ -91,28 +91,49 @@
   function pLink(id) {
     return B.itemHref(id);
   } // หน้าสินค้ารายใบ (24 ต.ค. 2026) · 27 Nov 2026: the address comes from BUILD.itemHref (the page file of the item)
+  function card(x) {
+    return '<article class="card sh">' + (x.ok === true ? '<a class="im" style="display:block" href="'
+      + esc(pLink(x.id)) + '" tabindex="-1" aria-hidden="true"><img src="' + esc(x.img) + '" alt="" loading="lazy" width="794" height="1123"></a>' : '<div class="im wait"><span>ตัวอย่างจะแสดงเมื่อตรวจรายการเสร็จ</span></div>')
+      + '<div class="tx"><span class="code">' + esc(B.code(x)) + " · " + esc(x.group) + '</span><h3><a href="'
+      + esc(pLink(x.id)) + '" style="color:inherit;text-decoration:none">' + esc(x.title) + "</a></h3>"
+      + (x.titleEn ? '<p lang="en" style="color:var(--mute);font-size:14px;margin-top:-4px">' + esc(x.titleEn)
+        + "</p>" : "") + "<p>" + esc(x.sum) + '</p><div class="two"><div class="ver"><b>ฉบับฟรี</b><small>'
+      + esc(x.nFree) + " จุดสำคัญ · " + (+x.freePages || 1) + " หน้า · 1 ภาษา</small>" + (x.ok === true
+        ? '<span class="fl3"><a class="b line sm" data-noi18n="1" lang="th" href="' + esc(x.free)
+        + '" download>ไทย</a><a class="b line sm" data-noi18n="1" lang="en" href="' + esc(B.freeEN(x))
+        + '" download>English</a><a class="b line sm" href="doc.html' + (q ? q + "&" : "?") + "item="
+        + encodeURIComponent(x.id) + '" data-full="1">ภาษาอื่น</a></span>' : '<span class="pill gray">กำลังตรวจรายการ</span>')
+      + '</div><div class="ver pro"><b>ฉบับมืออาชีพ</b><small>' + esc(x.nPro) + " ข้อ · จุด H "
+      + esc(x.nHold) + " จุด" + (x.pages ? " · " + esc(x.pages) + " หน้า" : "") + "</small>" // 26 พ.ย. 2026: ไม่แสดงวันที่ฉบับก่อนซื้อ (คำสั่งเจ้าของ)
+      + buy(x) + '<a class="note" style="margin:0" href="' + esc(pLink(x.id)) + '">ดูรายละเอียด แบบสิทธิ์ และมาตรฐานอ้างอิง ›</a></div></div></div></article>';
+  }
+  /* 29 Nov 2026 (owner: too much text on a phone): on a phone the whole list shows as work groups that open and close.
+     A search, a chosen group or another order shows the sheets in one list, as on a wide screen. */
+  var PHONE = window.matchMedia ? window.matchMedia("(max-width:600px)") : { matches: false }, openG = {};
   function draw() {
-    $("cards").innerHTML = sh.filter(function (x) {
+    var list = sh.filter(function (x) {
       return (cur === "ทั้งหมด" || x.group === cur) && hit(x);
-    }).slice().sort(order).map(function (x) {
-      return '<article class="card sh">' + (x.ok === true ? '<a class="im" style="display:block" href="'
-        + esc(pLink(x.id)) + '" tabindex="-1" aria-hidden="true"><img src="' + esc(x.img) + '" alt="" loading="lazy" width="794" height="1123"></a>' : '<div class="im wait"><span>ตัวอย่างจะแสดงเมื่อตรวจรายการเสร็จ</span></div>')
-        + '<div class="tx"><span class="code">' + esc(B.code(x)) + " · " + esc(x.group) + '</span><h3><a href="'
-        + esc(pLink(x.id)) + '" style="color:inherit;text-decoration:none">' + esc(x.title) + "</a></h3>"
-        + (x.titleEn ? '<p lang="en" style="color:var(--mute);font-size:14px;margin-top:-4px">' + esc(x.titleEn)
-          + "</p>" : "") + "<p>" + esc(x.sum) + '</p><div class="two"><div class="ver"><b>ฉบับฟรี</b><small>'
-        + esc(x.nFree) + " จุดสำคัญ · " + (+x.freePages || 1) + " หน้า · 1 ภาษา</small>" + (x.ok === true
-          ? '<span class="fl3"><a class="b line sm" data-noi18n="1" lang="th" href="' + esc(x.free)
-          + '" download>ไทย</a><a class="b line sm" data-noi18n="1" lang="en" href="' + esc(B.freeEN(x))
-          + '" download>English</a><a class="b line sm" href="doc.html' + (q ? q + "&" : "?") + "item="
-          + encodeURIComponent(x.id) + '" data-full="1">ภาษาอื่น</a></span>' : '<span class="pill gray">กำลังตรวจรายการ</span>')
-        + '</div><div class="ver pro"><b>ฉบับมืออาชีพ</b><small>' + esc(x.nPro) + " ข้อ · จุด H "
-        + esc(x.nHold) + " จุด" + (x.pages ? " · " + esc(x.pages) + " หน้า" : "") + "</small>" // 26 พ.ย. 2026: ไม่แสดงวันที่ฉบับก่อนซื้อ (คำสั่งเจ้าของ)
-        + buy(x) + '<a class="note" style="margin:0" href="' + esc(pLink(x.id)) + '">ดูรายละเอียด แบบสิทธิ์ และมาตรฐานอ้างอิง ›</a></div></div></div></article>';
-    }).join("") || '<p class="note">' + (term ? "ไม่พบใบตรวจงานที่ตรงกับ “" + esc(term) + "” ลองคำอื่น หรือเลือกกลุ่ม ทั้งหมด" : "ยังไม่มีใบตรวจงานในกลุ่มนี้")
+    }).slice().sort(order), byGroup = PHONE.matches && cur === "ทั้งหมด" && !term && sortBy === "code";
+    $("cards").classList.toggle("bygroup", byGroup);
+    $("chips").hidden = byGroup;
+    $("cards").innerHTML = byGroup ? groups.map(function (g) {
+      var of = list.filter(function (x) {
+        return x.group === g;
+      });
+      return of.length ? '<details class="shg" data-g="' + esc(g) + '"' + (openG[g] ? " open" : "")
+        + "><summary><b>"
+        + esc(g) + "</b><span><span>" + of.length + "</span> <span>ใบ</span></span></summary>" + of.map(card).join("")
+        + "</details>" : "";
+    }).join("") : list.map(card).join("") || '<p class="note">' + (term ? "ไม่พบใบตรวจงานที่ตรงกับ “"
+      + esc(term) + "” ลองคำอื่น หรือเลือกกลุ่ม ทั้งหมด" : "ยังไม่มีใบตรวจงานในกลุ่มนี้")
       + "</p>";
     relabel();
   }
+  if (PHONE.addEventListener) PHONE.addEventListener("change", draw);
+  $("cards").addEventListener("toggle", function (ev) {
+    var g = ev.target.getAttribute("data-g");
+    if (g) openG[g] = ev.target.open;
+  }, true);
   $("chips").innerHTML = ["ทั้งหมด"].concat(groups).map(function (g) {
     return '<button class="chip" type="button" data-v="' + esc(g) + '" aria-pressed="' + (g === cur)
       + '">' + esc(g) + "</button>";

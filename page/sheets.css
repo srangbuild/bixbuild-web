@@ -10,3 +10,14 @@
 .tools2 .srt select { width:auto; flex:0 1 auto; min-width:0; max-width:100%; text-overflow:ellipsis; } /* 27 Nov 2026: a long option in another language made the box wider than a phone screen */
 .sr { position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%); }
 @media (max-width:640px) { .hero { padding:22px 0 24px; } .hero p { font-size:16px; } .hero-pts { font-size:14px; gap:4px; } .hero-cta .b { flex:1 1 140px; min-height:44px; padding:8px 12px; font-size:15px; } }
+/* 29 Nov 2026: work groups that open and close (phone only, sheets.js draw) */
+.chips[hidden] { display:none; }
+.grid.bygroup { grid-template-columns:minmax(0,1fr); gap:8px; }
+.shg { border:1px solid var(--line); border-radius:14px; background:#fff; }
+.shg > summary { display:flex; align-items:center; gap:10px; min-height:54px; padding:10px 14px; cursor:pointer; list-style:none; font-size:16.5px; color:var(--navy); }
+.shg > summary::-webkit-details-marker { display:none; }
+.shg > summary > span { margin-inline-start:auto; flex:none; font-size:14px; color:var(--mute); }
+.shg > summary::after { content:""; flex:none; width:8px; height:8px; margin:0 4px; border:solid var(--orange-d); border-width:0 2.5px 2.5px 0; transform:rotate(45deg) translate(-2px,-2px); }
+.shg[open] > summary::after { transform:rotate(225deg) translate(-2px,-2px); }
+.shg > summary:focus-visible { outline:3px solid var(--orange); outline-offset:2px; border-radius:14px; }
+.shg > .sh { margin:0 10px 10px; }

@@ -58,9 +58,14 @@
     }, 0);
   };
   var title = bundle ? x.title : x.title, code = bundle ? x.id : (x.code || x.id);
-  document.title = B.code(x) + " " + title + " — สร้าง | BUILD TH";
+  // 29 Nov 2026: a page file has its own title and description for search engines (gen_product_pages.ps1, gen_en_pages.ps1)
+  var html = document.documentElement, pageTx = html.getAttribute("data-lang") || (uiLang() === "th"
+    && html.getAttribute("data-id"));
   var md = document.querySelector('meta[name="description"]');
-  if (md) md.setAttribute("content", (bundle ? x.text : src.sum) || md.getAttribute("content"));
+  if (!pageTx) {
+    document.title = B.code(x) + " " + title + " — สร้าง | BUILD TH";
+    if (md) md.setAttribute("content", (bundle ? x.text : src.sum) || md.getAttribute("content"));
+  }
 
   $("crumbs").innerHTML = mk ? '<a href="' + L("index.html") + '">หน้าหลัก</a><span aria-hidden="true">›</span><a href="'
     + L("market.html") + '">ร้านฝากขาย</a><span aria-hidden="true">›</span><span>' + esc(x.kind || "")
@@ -283,11 +288,14 @@
       + esc(href("สิทธิ์ใช้งานสำหรับบริษัท (หลายผู้ใช้)")) + '">ขอใบเสนอราคาสำหรับบริษัท</a> · <a href="'
       + esc(href("จัดซื้อสำหรับหน่วยงานรัฐ")) + '">ขอใบเสนอราคาสำหรับหน่วยงานรัฐ</a></p>';
   }
+  // 29 Nov 2026: on a phone the long parts of this page start closed (see fold below)
+  var PHONE = window.matchMedia ? window.matchMedia("(max-width:600px)") : { matches: false },
+    cmpOpen = !PHONE.matches;
   function cmpTable() {
     var row = function (a, f, p) {
       return "<tr><th>" + a + "</th><td>" + f + "</td><td>" + p + "</td></tr>";
     };
-    return '<table class="cmp"><caption>ฉบับฟรีกับฉบับมืออาชีพต่างกันอย่างไร</caption><thead><tr><td></td><th>ฉบับฟรี</th><th>ฉบับมืออาชีพ</th></tr></thead><tbody>'
+    return '<details class="cmpd"' + (cmpOpen ? " open" : "") + '><summary>ฉบับฟรีกับฉบับมืออาชีพต่างกันอย่างไร</summary><table class="cmp"><caption class="vh">ฉบับฟรีกับฉบับมืออาชีพต่างกันอย่างไร</caption><thead><tr><td></td><th>ฉบับฟรี</th><th>ฉบับมืออาชีพ</th></tr></thead><tbody>'
       + row("ข้อตรวจ", "<span>จุดสำคัญ</span> " + esc(src.nFree) + " <span>ข้อ</span>",
         "<span>ครบ</span> " + esc(src.nPro)
         + " <span>ข้อ</span>")
@@ -297,7 +305,7 @@
       + row("ชื่อผู้ได้รับสิทธิ์และเลขสิทธิ์ท้ายกระดาษ", "ไม่มี", "มีทุกหน้า")
       + row("เมื่อร้านแก้ข้อมูล", "ดาวน์โหลดไฟล์ใหม่เอง",
         "ได้ข้อมูลที่แก้แล้วในระบบทันที ไม่จ่ายเพิ่ม")
-      + '</tbody></table><p class="note" style="margin:0 0 12px">ฉบับฟรีเหมาะกับการดูว่างานนี้ต้องตรวจอะไร · ฉบับมืออาชีพเหมาะกับการตรวจจริงหน้างานและเก็บผลเป็นหลักฐาน</p>';
+      + '</tbody></table><p class="note" style="margin:0 0 12px">ฉบับฟรีเหมาะกับการดูว่างานนี้ต้องตรวจอะไร · ฉบับมืออาชีพเหมาะกับการตรวจจริงหน้างานและเก็บผลเป็นหลักฐาน</p></details>';
   }
   function trust() {
     var h = +P.hours || 24, noSlip = P.transfer === false; // 27 Nov 2026: the transfer channel is hidden, so the page names only the ways a buyer can use now
@@ -343,34 +351,31 @@
       '</ol><p class="note">ทุกข้อมีเกณฑ์ยอมรับ วิธีตรวจ (ตา วัด ทดสอบ เอกสาร) ช่อง C / NC / N/A และช่องหมายเหตุ · ช่องค่าตัวเลขเว้นให้เติมจากแบบและข้อกำหนดของงานคุณ · H = จุดหยุดรอตรวจ ห้ามทำงานขั้นต่อไปจนกว่าจะผ่าน</p>'
       + guide() + "</section>";
   }
-  /* 28 Nov 2026 (hub Q14): the line drawing of the check points with its numbered legend (doc-draw.js, made by gen_draw_web.ps1).
-     The data file loads only on a sheet page. Until it is there the section stays hidden, then it shows below the outline.
+  /* 28 Nov 2026 (hub Q14) · 29 Nov 2026 (owner: pictures that everybody understands): one picture for each check point
+     (doc-draw.js, made by gen_draw_web.ps1). The data file loads only on a sheet page. Until it is there the section stays hidden,
+     then it shows below the outline. A press on a picture makes it large.
      The text of this section is written in the language of the page here (data-noi18n): Thai, or English for every other language. */
   var DRAW_TX = {
-    th: ["ภาพประกอบจุดตรวจ", "ข้อ", "ขยายภาพ",
-      "ภาพลายเส้นแสดงตำแหน่งตรวจโดยประมาณ ไม่มีมาตราส่วน และไม่ใช่แบบก่อสร้าง · ตัวเลขในภาพตรงกับรายการ · ข้อ = เลขข้อในฉบับมืออาชีพ · เอกสารที่ซื้อมีภาพนี้พร้อมรายการ",
-      "ภาพลายเส้นจุดตรวจ ", " มีหมายเลข 1 ถึง ", " ตรงกับรายการใต้ภาพ"],
-    en: ["Check point sketch", "Item", "Enlarge image",
-      "Line sketch of the check points, not to scale and not a construction drawing · The numbers on the sketch match the list · Item = item number in the professional edition · The document you buy holds this sketch with the list",
-      "Line sketch of the check points: ", ". Numbers 1 to ", " match the list below the sketch"]
+    th: ["ภาพประกอบจุดตรวจ", "ข้อ", "ขยายภาพ: ",
+      "✓ ควรเป็น · ✕ ต้องแก้ · วงส้ม = จุดที่ต้องดู · ข้อ = เลขข้อในฉบับมืออาชีพ · ภาพช่วยอธิบาย ไม่มีมาตราส่วน ไม่ใช่แบบก่อสร้าง · เอกสารที่ซื้อมีภาพชุดนี้"],
+    en: ["Check point pictures", "Item", "Enlarge image: ",
+      "✓ as it should be · ✕ needs correction · Orange ring = where to look · Item = item number in the professional edition · The pictures explain. They are not to scale and not construction drawings. · The document you buy holds these pictures"]
   };
   function secDraw() {
     if (mk || bundle || !ROOT) return "";
     var g = window.DOCDRAW && window.DOCDRAW.sheets ? window.DOCDRAW.sheets[src.id || x.id] : null;
     if (!g) return '<section class="pd-sec sk" id="sketch" hidden></section>';
     if (!g.p || !g.p.length) return "";
-    var k = uiLang() === "th" ? "th" : "en", T = DRAW_TX[k], url = ROOT + "sheets/draw/" + g.svg,
-      alt = T[4] + (g[k] || g.th) + T[5] + g.p.length + T[6];
+    var k = uiLang() === "th" ? "th" : "en", T = DRAW_TX[k];
     return '<section class="pd-sec sk" id="sketch" data-noi18n="1" lang="' + k + '"><h2>' + esc(T[0])
-      + '</h2><figure class="card pad skf"><div class="skp"><img src="' + esc(url) + '" width="'
-      + (window.DOCDRAW.w || 520) + '" height="' + (window.DOCDRAW.h || 320) + '" alt="' + esc(alt)
-      + '" loading="lazy" decoding="async"><button class="b line sm zoom" type="button" data-zoom="'
-      + esc(url)
-      + '" data-zoom-alt="' + esc(alt) + '">' + esc(T[2]) + '</button></div><figcaption><ol class="skl">'
-      + g.p.map(function (p) {
-        return '<li><span class="skn">' + esc(p.n) + "</span><span><b>" + esc(T[1] + " " + p.i) + "</b> "
-          + esc(p[k]) + (k === "th" && p.en ? '<small lang="en">' + esc(p.en) + "</small>" : "") + "</span></li>";
-      }).join("") + '</ol><p class="note">' + esc(T[3]) + "</p></figcaption></figure></section>";
+      + '</h2><ol class="skl">' + g.p.map(function (p) {
+        var url = esc(ROOT + "sheets/draw/" + (src.id || x.id) + "-" + p.n + ".svg");
+        return '<li class="card"><button class="skb" type="button" data-zoom="' + url + '" data-zoom-alt="'
+          + esc(p[k]) + '" aria-label="' + esc(T[2] + p[k]) + '"><img src="' + url + '" width="' + window.DOCDRAW.w
+          + '" height="' + window.DOCDRAW.h + '" alt="" loading="lazy" decoding="async"></button><p><b>'
+          + esc(T[1] + " " + p.i) + "</b> " + esc(p[k]) + (k === "th" && p.en
+            ? '<small lang="en">' + esc(p.en) + "</small>" : "") + "</p></li>";
+      }).join("") + '</ol><p class="note">' + esc(T[3]) + "</p></section>";
   }
   function loadDraw() {
     var box = $("sketch");
@@ -381,7 +386,11 @@
     s.async = true;
     s.onload = function () {
       var b = $("sketch");
-      if (b && b.hidden) b.outerHTML = secDraw();
+      if (b && b.hidden) {
+        b.outerHTML = secDraw();
+        fold();
+        if (location.hash === "#sketch") openHash();
+      }
     };
     document.head.appendChild(s);
   }
@@ -545,8 +554,62 @@
     });
     mountPicker();
     loadDraw();
+    fold();
     mbar();
   }
+  /* 29 Nov 2026 (owner: too much text on a phone): on a phone a long section opens and closes at its heading.
+     The first section starts open, the questions keep their own list, and a link to a section (#sets) opens it.
+     On a wide screen the headings are plain headings and every section shows. */
+  var shown = { inside: true, detail: true };
+  function setFold(sec, on) {
+    shown[sec.id] = on;
+    sec.classList.toggle("shut", !on);
+    sec.querySelector(".fold").setAttribute("aria-expanded", String(on));
+  }
+  function foldOne(sec, h) {
+    var body = document.createElement("div"), b = document.createElement("button");
+    body.className = "pd-body";
+    body.id = sec.id + "-body";
+    while (h.nextSibling) body.appendChild(h.nextSibling);
+    sec.appendChild(body);
+    b.type = "button";
+    b.className = "fold";
+    b.setAttribute("aria-controls", body.id);
+    while (h.firstChild) b.appendChild(h.firstChild);
+    h.appendChild(b);
+    setFold(sec, !!shown[sec.id]);
+  }
+  function unfoldOne(sec, h) {
+    var b = h.firstChild, body = h.nextSibling;
+    while (b.firstChild) h.insertBefore(b.firstChild, b);
+    h.removeChild(b);
+    while (body.firstChild) sec.insertBefore(body.firstChild, body);
+    sec.removeChild(body);
+    sec.classList.remove("shut");
+  }
+  function fold() {
+    [].forEach.call($("pd").querySelectorAll(".pd-sec:not(.faq)"), function (sec) {
+      var h = sec.firstElementChild;
+      if (!h || h.tagName !== "H2" || !!h.querySelector(".fold") === !!PHONE.matches) return;
+      if (PHONE.matches) foldOne(sec, h);
+      else unfoldOne(sec, h);
+    });
+  }
+  function openHash() {
+    var sec = document.getElementById(location.hash.slice(1));
+    if (!sec || !sec.querySelector(".fold")) return;
+    setFold(sec, true);
+    sec.scrollIntoView();
+  }
+  if (PHONE.addEventListener) PHONE.addEventListener("change", fold);
+  window.addEventListener("hashchange", openHash);
+  $("pd").addEventListener("click", function (ev) {
+    var b = ev.target.closest(".fold");
+    if (b) setFold(b.closest(".pd-sec"), b.getAttribute("aria-expanded") !== "true");
+  });
+  $("pd").addEventListener("toggle", function (ev) { // the buy box is drawn again after a choice: keep the table as the reader left it
+    if (ev.target.classList.contains("cmpd")) cmpOpen = ev.target.open;
+  }, true);
   function redrawBuy() {
     var bb = $("buybox");
     if (bb) bb.innerHTML = buyBox();
@@ -678,6 +741,7 @@
     if ($("buybox") && !$("buybox").contains(document.activeElement)) redrawBuy();
   });
   draw();
+  openHash();
   if (B.token.get() && !bundle) B.call("me").then(function (r) {
     var d = (r.lib || []).filter(function (k) {
       return k.id === x.id;
@@ -692,7 +756,7 @@
   // 27 Nov 2026: the main address is the page file of the item (sheet-…html, pack-…html) when the item has one
   var siteUrl = String((B.S.site || {}).url || "").replace(/\/+$/, ""), pageFile = B.pageOf(x);
   var mainUrl = siteUrl + "/" + (pageFile || "product.html?id=" + encodeURIComponent(x.id));
-  if (/^https:\/\//.test(siteUrl) && !x.hidden) {
+  if (/^https:\/\//.test(siteUrl) && !x.hidden && !html.getAttribute("data-lang")) {
     var cl = document.querySelector('link[rel="canonical"]');
     if (!cl) {
       cl = document.createElement("link");
