@@ -579,8 +579,9 @@
     var d = D, L = d.lab, wx = "<div>" + '<span class="lb">' + esc(L.weather[0]) + (L.weather[1] ? "<i>"
       + esc(L.weather[1]) + "</i>" : "") + "</span>" + [[ICO.sun, L.sun], [ICO.cloud, L.cloud], [ICO.rain,
         L.rain], [ICO.wind, L.wind]].map(function (p) {
-          return '<span class="wx"><b class="tick"></b>' + p[0] + esc(p[1][0]) + (p[1][1] ? "<small>"
-            + esc(p[1][1]) + "</small>" : "") + "</span>";
+          return '<span class="wx"><b class="tick"></b>' + p[0] + '<span class="wt">' + esc(p[1][0])
+            + (p[1][1] ? " <small>"
+              + esc(p[1][1]) + "</small>" : "") + "</span></span>";
         }).join("") + "</div>", g = "";
     if (d.gauge) g = '<div class="gauge"><span class="lb">' + esc(L.gauge[0]) + (L.gauge[1] ? "<i>"
       + esc(L.gauge[1]) + "</i>" : "") + "</span>" + [0.1, 0.2, 0.3, 0.5, 1, 2, 3].map(function (w) {
@@ -697,7 +698,7 @@
       return c !== "TH";
     })) rows.push([L.std, stdText()]);
     var h = head(kind, false) + info(rows) + notices();
-    h += '<table class="chk"><colgroup><col style="width:8mm"><col style="width:70mm"><col style="width:68mm"><col style="width:8mm"><col style="width:8mm"><col></colgroup><thead><tr><th>'
+    h += '<table class="chk"><colgroup><col style="width:8mm"><col style="width:70mm"><col style="width:68mm"><col style="width:8mm"><col style="width:8.5mm"><col></colgroup><thead><tr><th>'
       + M(L.no) + "</th><th>" + M(L.hItems) + "</th><th>" + M(L.hCrit) + "</th><th>C</th><th>NC</th><th>"
       + M(L.hRem) + "</th></tr></thead><tbody>";
     var n = 0;
@@ -803,7 +804,7 @@
       }).map(function (x) {
         return '<span class="cm"><em>' + x[0] + "</em><span>" + M(x[1]) + "</span></span>";
       }).join("") + "</div>";
-    h += '<table class="chk"><colgroup><col style="width:8mm"><col style="width:6.6mm"><col style="width:57mm"><col style="width:62mm"><col style="width:12mm"><col style="width:7mm"><col style="width:7mm"><col style="width:7mm"><col></colgroup><thead><tr><th>'
+    h += '<table class="chk"><colgroup><col style="width:8mm"><col style="width:10mm"><col style="width:55mm"><col style="width:60mm"><col style="width:15mm"><col style="width:7mm"><col style="width:7mm"><col style="width:8mm"><col></colgroup><thead><tr><th>'
       + esc(L.no[0]) + "</th><th>" + M(L.point) + "</th><th>" + M(L.hItems) + "</th><th>" + M(L.hCrit)
       + "</th><th>" + M(L.method) + "</th><th>C</th><th>NC</th><th>N/A</th><th>" + M(L.hRem) + "</th></tr></thead>";
     var n = 0;
@@ -1035,6 +1036,50 @@
     btn.textContent = fitOn ? "ขยายเต็มขนาด" : "ย่อให้พอดีจอ";
   }
   window.addEventListener("resize", fit);
+  // 29 Nov 2026 (owner): the preview is cut into A4 sheets at the same places as the PDF (doc-pages.js)
+  var pgTimer = 0;
+  function pages() {
+    clearTimeout(pgTimer);
+    pgTimer = 0;
+    if (!D || !window.DocPages || $("result").hidden) return;
+    var n = window.DocPages.layout($("sheetOut"), {
+      left: docCode(D),
+      mid: "สร้าง | BUILD TH" + (D.owned && D.licensee ? " · Licensed to " + D.licensee + (D.licNo ? " · "
+        + D.licNo : "")
+        + planTo(D) : ""),
+      page: D.lab.page[0]
+    });
+    if ($("pgInfo")) {
+      $("pgInfo").hidden = !n;
+      $("pgN").textContent = String(n);
+    }
+    fit();
+  }
+  // the drawing goes where the document needs the fewest sheets: after the record pages (its normal place), or before them
+  function placeFig() {
+    var box = $("sheetOut"), fig = box.querySelector(":scope > .fig"), rec = box.querySelector(":scope > .pb[data-part=\"rec\"]");
+    if (!fig || !rec || !window.DocPages) return;
+    var count = function () {
+      pages();
+      return +box.getAttribute("data-pages") || 0;
+    }, after = count();
+    window.DocPages.clear(box);
+    box.insertBefore(fig, rec);
+    if (count() < after) return;
+    window.DocPages.clear(box);
+    box.insertBefore(fig, rec.nextSibling);
+    pages();
+  }
+  function pagesSoon() {
+    clearTimeout(pgTimer);
+    pgTimer = setTimeout(pages, 250);
+  }
+  $("sheetOut").addEventListener("input", pagesSoon);
+  $("sheetOut").addEventListener("load", pagesSoon, true); // a picture arrived
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(pagesSoon);
+  window.addEventListener("beforeprint", function () {
+    if (pgTimer) pages();
+  });
   function draw() {
     var d = D, cs = langs(), box = $("sheetOut");
     box.className = "fm" + (cs[0] === "th" ? " thf" : "") + (cs.length > 2 ? " t3" : "");
@@ -1061,7 +1106,8 @@
       $("reportLink").hidden = !d.owned;
       $("reportLink").href = "member.html?report=" + encodeURIComponent(d.id) + "#docs";
     }
-    fit();
+    pages();
+    placeFig();
   }
   function render(d, meta) {
     D = d;
@@ -1255,12 +1301,15 @@
       }
       pt.appendChild(blk.cloneNode(true));
     });
+    [].forEach.call(out.querySelectorAll(".pgap,.pghd,.pgend"), function (e) { // the sheets of the screen are not part of a print copy
+      e.parentNode.removeChild(e);
+    });
     [].forEach.call(out.querySelectorAll("p.ppl"), function (l) {
       if (!l.textContent) l.parentNode.removeChild(l);
     });
   }
   function partsClear() {
-    document.body.classList.remove("pp-split");
+    document.body.classList.remove("pp-split", "pp-some");
     [].forEach.call(document.querySelectorAll(".pp-off"), function (e) {
       e.classList.remove("pp-off");
     });
@@ -1283,6 +1332,8 @@
       partsBuild(p);
       document.body.classList.add("pp-split");
     } else if (p) {
+      // a part of the document has its own length: the browser finds the page ends by itself
+      if (p.st.length < p.all || p.parts.length < 3 || p.noFig) document.body.classList.add("pp-some");
       [].forEach.call(src.querySelectorAll("tbody[data-sg]"), function (b) {
         b.classList.toggle("pp-off", p.st.indexOf(+b.getAttribute("data-sg")) < 0);
       });
@@ -1350,12 +1401,14 @@
       if (picks[i]) setPick(e.closest(".opts2"), e);
     });
     drawPicks();
+    pages();
   });
   // แก้เอกสารก่อนพิมพ์ได้ทุกช่อง · ซ่อนหรือเพิ่มรายการได้ · บรรทัดรหัสและชื่อผู้มีสิทธิ์ท้ายเอกสารแก้ไม่ได้
   var editing = false, EDITABLE = ".ti small,.ti h1,.ti h2,.warn,.sh1,.sh2,.chk th,.chk td:not(.bx):not(.w),.rec th,h3,.res > span,.sig h4,.use li,.nt > b,.rp > b,.addn,.stdc,.lawc,.ordb,.up,.lgd,.cmpb";
   function setEdit(on) {
     editing = on;
     var box = $("sheetOut"), en = box.querySelector(".editedNote");
+    if (window.DocPages) window.DocPages.clear(box); // the gaps are not rows of the document
     if (on && en) en.hidden = false;
     box.classList.toggle("editing", on);
     $("editBtn").textContent = on ? "เสร็จสิ้นการแก้ไข" : "แก้ไขเอกสาร";
@@ -1382,6 +1435,7 @@
       }
       if (!on && x) x.remove();
     });
+    pages();
   }
   $("editBtn").addEventListener("click", function () {
     setEdit(!editing);
@@ -1451,6 +1505,7 @@
       if ((s.pk || []).indexOf(i) >= 0) setPick(e.closest(".opts2"), e);
     });
     drawPicks();
+    pages();
     say(s.n === box.querySelectorAll(".w,.iv,.bl").length ? "เปิดงานที่บันทึกไว้แล้ว" : "เอกสารฉบับนี้มีจำนวนช่องต่างจากตอนบันทึก ตรวจข้อมูลที่กรอกอีกครั้ง",
       s.n !== box.querySelectorAll(".w,.iv,.bl").length);
   }
@@ -1541,6 +1596,7 @@
     if (x) {
       x.closest("tr").remove();
       drawPicks();
+      pages();
       return;
     }
     var bx = t.closest("td.bx");
