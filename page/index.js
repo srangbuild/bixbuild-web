@@ -23,8 +23,20 @@
     if (!m) return "";
     return (+m[3]) + " " + MON[+m[2] - 1] + (short ? "" : " " + m[1]);
   };
-  var future = function (iso) {
-    return iso && new Date(iso + "T00:00:00") > new Date();
+  /* 29 Nov 2026: a clip has a day and a Thai time (data.js, from the calendar, gen_web_schedule.ps1). It counts as released only after that moment. */
+  var airAt = function (e) {
+    return e && e.date ? new Date(e.date + "T" + (/^\d\d:\d\d$/.test(e.time || "") ? e.time : "18:00")
+      + ":00+07:00")
+      : null;
+  };
+  var notYet = function (e) {
+    var d = airAt(e);
+    return !!d && d > new Date();
+  };
+  var airText = function (e) { // the day and the time on the clock of the viewer
+    var d = airAt(e);
+    return d ? (window.BUILD && window.BUILD.when ? window.BUILD.when(d) : fmt(e.date) + " " + (e.time
+      || "")) : "";
   };
   var PLAT = [["tiktok", "TikTok", "TT"], ["youtube", "YouTube", "YT"], ["facebook", "Facebook",
     "FB"], ["instagram", "Instagram", "IG"], ["threads", "Threads", "TH"], ["x", "X", "X"]];
@@ -80,7 +92,9 @@
     });
   };
   var outEps = eps.filter(function (e) {
-    return hasLink(e) || (e.date && !future(e.date));
+    return hasLink(e) || (e.date && !notYet(e));
+  }).sort(function (a, b) { // the newest clip first
+    return (b.date || "") < (a.date || "") ? -1 : 1;
   });
   var nextEps = eps.filter(function (e) {
     return outEps.indexOf(e) < 0 && e.date;
@@ -89,7 +103,7 @@
   }).slice(0, 2);
   var shown = outEps.concat(nextEps);
   $("facts").innerHTML = (outEps.length ? "<li><b>" + outEps.length + "</b>ตอนที่ปล่อยแล้ว</li>" : (nextEps.length
-    ? "<li><b>" + fmt(nextEps[0].date, true) + "</b>ตอนแรก</li>" : "")) + "<li><b>" + (SCH ? SCH.when : "อังคาร 18:00")
+    ? "<li><b>" + airText(nextEps[0]) + "</b>ตอนแรก</li>" : "")) + "<li><b>" + (SCH ? SCH.when : "อังคาร 18:00")
     + "</b>ตอนใหม่ทุกสัปดาห์</li><li><b>"
     + ((S.sheets || []).filter(function (x) {
       return x.free && x.hidden !== true;
@@ -122,13 +136,13 @@
   }).join("");
 
   // ของแจก
-  var epNo = {};
+  var epName = {};
   eps.forEach(function (e) {
-    epNo[e.id] = e.no;
+    epName[e.id] = e.title;
   });
   $("freebies").innerHTML = frees.map(function (f, i) {
-    return '<details class="card fb"' + (i === 0 ? " open" : "") + '><summary><span class="n">' + (epNo[f.from]
-      ? "#" + epNo[f.from] : "ฟรี") + "</span><strong>" + esc(f.title) + '</strong></summary><div class="in"><ol>'
+    return '<details class="card fb"' + (i === 0 ? " open" : "") + '><summary><span class="n">' + "ฟรี"
+      + "</span><strong>" + esc(f.title) + '</strong></summary><div class="in"><ol>'
       + (f.items || []).map(function (x) {
         return "<li>" + esc(x) + "</li>";
       }).join("") + "</ol>" + (f.note ? '<p class="note">' + esc(f.note) + "</p>" : "") + '<div class="row"><a class="b line sm" href="free.html?id='
@@ -197,16 +211,17 @@
     $("eps").innerHTML = shown.filter(function (e) {
       return cur === "ทั้งหมด" || e.topic === cur;
     }).filter(function (e) { // a past episode with no watch link would say "เร็ว ๆ นี้": hidden from customers
-      return ADM || links(e.watch, "") || future(e.date);
+      return ADM || links(e.watch, "") || notYet(e);
     }).map(function (e) {
       var w = links(e.watch, "p"), s = links(e.song, "");
-      var badge = w ? '<span class="pill ok">ดูได้แล้ว</span>' : (future(e.date) ? '<span class="pill">ปล่อย '
-        + fmt(e.date, true) + "</span>" : '<span class="pill gray">เร็ว ๆ นี้</span>');
+      var badge = w ? '<span class="pill ok">ดูได้แล้ว</span>' : (notYet(e) ? '<span class="pill"><span>ปล่อย</span> '
+        + airText(e) + "</span>" : '<span class="pill gray">เร็ว ๆ นี้</span>');
       return '<article class="card ep"><div class="im">' + (e.cover ? '<img src="' + esc(e.cover)
-        + '" alt="ปกตอน #' + esc(e.no) + '" loading="lazy" width="360" height="480">' : "") + badge
-        + '</div><div class="tx"><h3>#' + esc(e.no) + " " + esc(e.title) + '</h3><div class="meta">'
-        + esc(e.topic || "") + (e.date ? " · " + fmt(e.date) : "") + "</div>" + (w ? '<div class="acts">'
-          + w + "</div>" : "") + (e.songTitle ? '<div class="song">เพลง “' + esc(e.songTitle) + "”"
+        + '" alt="' + esc(e.title) + '" loading="lazy" width="360" height="480">' : "") + badge
+        + '</div><div class="tx"><h3>' + esc(e.title) + '</h3><div class="meta">'
+        + esc(e.topic || "") + (e.date && !notYet(e) ? " · " + fmt(e.date) : "") + "</div>" + (w ? '<div class="acts">'
+          + w + "</div>" : "") + (e.songTitle && (s || e.songDate) ? '<div class="song">เพลง “' + esc(e.songTitle)
+            + "”"
             + (s ? ' <span class="acts" style="display:inline-flex;margin-left:4px">' + s + "</span>" : (e.songDate
               ? " · " + fmt(e.songDate, true) : "")) + "</div>" : "") + "</div></article>";
     }).join("");
@@ -236,7 +251,7 @@
     $("foot-disc").textContent = S.disclosure || "";
     $("prods").innerHTML = pr.map(function (p) {
       return '<div class="card pd"><h3>' + esc(p.name) + "</h3><p>" + esc(p.why) + '</p><div class="meta">'
-        + (epNo[p.ep] ? "จากตอน #" + epNo[p.ep] + " · " : "") + esc(p.cat || "") + '</div><a class="b line sm" href="'
+        + (epName[p.ep] ? esc(epName[p.ep]) + " · " : "") + esc(p.cat || "") + '</div><a class="b line sm" href="'
         + esc(p.url) + '" target="_blank" rel="sponsored nofollow noopener">ดูราคาที่ ' + esc(p.network
           || "ร้านค้า") + " →</a></div>";
     }).join("");

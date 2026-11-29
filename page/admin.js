@@ -151,7 +151,8 @@
     episodes: {
       name: "ตอน",
       label: function (e) {
-        return "#" + (e.no || "?") + " " + (e.title || "");
+        return (e.date ? e.date + " " + (e.time || "18:00") : "ยังไม่กำหนดวัน") + " · " + (e.title
+          || "");
       },
       flag: function (e) {
         return PL.some(function (p) {
@@ -166,6 +167,7 @@
           title: "",
           topic: "",
           date: "",
+          time: "18:00",
           cover: "img/E" + no + ".jpg",
           songTitle: "",
           songDate: "",
@@ -173,10 +175,12 @@
           song: {}
         };
       },
-      fields: [["id", "รหัสผลิต (E01)"], ["no", "เลขตอนที่แสดง"], ["title", "ชื่อตอน", "", "full"],
-        ["topic", "หัวข้อ (ใช้กรองบนเว็บ)"], ["date", "วันปล่อย", "date"], ["cover",
-          "ไฟล์ปก (img/E01.jpg)"]].concat(W, [["songTitle", "ชื่อเพลง"], ["songDate",
-            "วันปล่อยเวอร์ชันเพลง", "date"]], SG)
+      fields: [["id", "รหัสผลิต (E01)"], ["no", "เลขภายใน (ไม่แสดงบนเว็บและแคปชัน)"], ["title",
+        "ชื่อตอน", "", "full"],
+        ["topic", "หัวข้อ (ใช้กรองบนเว็บ)"], ["date", "วันปล่อย", "date"], ["time",
+          "เวลาปล่อย เวลาไทย (เช่น 18:00)"], ["cover",
+            "ไฟล์ปก (img/E01.jpg)"]].concat(W, [["songTitle", "ชื่อเพลง"], ["songDate",
+              "วันปล่อยเวอร์ชันเพลง", "date"]], SG)
     },
     freebies: {
       name: "เช็กลิสต์",
@@ -442,12 +446,14 @@
       });
     });
     var late = S.episodes.filter(function (e) {
-      return e.date && new Date(e.date + "T00:00:00") <= new Date() && withLink.indexOf(e) < 0;
+      return e.date && new Date(e.date + "T" + (/^\d\d:\d\d$/.test(e.time || "") ? e.time : "18:00")
+        + ":00+07:00") <= new Date()
+        && withLink.indexOf(e) < 0;
     });
     add(late.length ? "no" : "ok", "ตอนที่มีลิงก์คลิป " + withLink.length + " จาก " + S.episodes.length,
       late.length ? "ถึงวันปล่อยแล้วแต่ยังไม่ใส่ลิงก์: " + late.map(function (e) {
-        return "#" + esc(e.no);
-      }).join(" ") : "ตอนที่ยังไม่ถึงวันปล่อยจะแสดงวันที่อัตโนมัติ");
+        return esc(e.title);
+      }).join(" · ") : "ตอนที่ยังไม่ถึงวันปล่อยจะแสดงวันที่อัตโนมัติ");
     var ids = {}, dup = [];
     S.freebies.forEach(function (f) {
       if (ids[f.id]) dup.push(f.id);
@@ -524,7 +530,11 @@
   }
 
   // ----- ชุดโพสต์ -----
-  var kitEp = (S.episodes[0] || {}).id, kitVer = "voice";
+  var kitEp = ((S.episodes.filter(function (e) { // the next clip by its release day, else the first one
+    return e.date && new Date(e.date + "T23:59:59+07:00") > new Date();
+  }).sort(function (a, b) {
+    return a.date < b.date ? -1 : 1;
+  })[0]) || S.episodes[0] || {}).id, kitVer = "voice";
   var AI = "ภาพและเพลงเป็นภาพจำลองเพื่ออธิบายหลักการ ไม่ใช่โครงการจริง · บทและข้อเท็จจริงเขียนและตรวจโดยคน"; // 7 พ.ย. 2026 กฎข้อ 32: ไม่เขียนว่าทำโดย AI ในข้อความสาธารณะ · ป้ายเนื้อหาสังเคราะห์กดที่แพลตฟอร์มตอนอัปโหลดตามเดิม
   function utm(src, med, camp) {
     var u = (S.site.url || "").replace(/\/+$/, "");
@@ -542,7 +552,7 @@
     var P = S.posts[e.id], song = kitVer === "song", L = S.links, show = S.brand.show || "", f = S.freebies.filter(function (x) {
       return x.id === P.free;
     })[0];
-    var camp = e.id + (song ? "s" : ""), cap = song ? "เวอร์ชันเพลงของตอน #" + e.no + " " + e.title
+    var camp = e.id + (song ? "s" : ""), cap = song ? "เวอร์ชันเพลงของ " + e.title
       + " · เพลง “" + (e.songTitle || "") + "” เนื้อร้องมาจากบทของตอน" : (P.caption || e.title);
     var tags = (P.tags || "") + (song ? " #เวอร์ชันเพลง" : ""), q = P.question || "";
     var lineKw = f && f.keyword && (L.lineId || ok(L.line)) ? "อยากได้เช็กลิสต์ของตอนนี้ พิมพ์คำว่า “"
@@ -553,8 +563,8 @@
         + Math.min(9, Math.max(2, Math.ceil(v.length / 60) + (v.match(/\n/g) || []).length)) + '">'
         + esc(v) + "</textarea>" + (tip ? "<small>" + tip + "</small>" : "") + "</div>");
     };
-    var ytT = cut(song ? "เพลง “" + (e.songTitle || "") + "” | " + show + " #" + e.no + " เวอร์ชันเพลง" : e.title
-      + " | " + show + " #" + e.no, 100);
+    var ytT = cut(song ? "เพลง “" + (e.songTitle || "") + "” | " + show + " เวอร์ชันเพลง" : e.title
+      + " | " + show, 100);
     add("YouTube Shorts · ชื่อคลิป", ytT, "ไม่เกิน 100 ตัวอักษร คำสำคัญอยู่ต้นชื่อ");
     add("YouTube Shorts · คำอธิบาย", cap + (q && !song ? "\n\n" + q : "") + "\n\n" + (f ? "เช็กลิสต์ฟรีของตอนนี้อยู่ที่ลิงก์หน้าช่อง" : "ดูทุกตอนและเช็กลิสต์ฟรีที่ลิงก์หน้าช่อง")
       + "\n" + AI + "\n" + tags + " #Shorts",
@@ -582,8 +592,8 @@
       }
       return false;
     });
-    add("LINE · ข้อความบรอดแคสต์", (song ? "เวอร์ชันเพลงมาแล้ว: “" + (e.songTitle || "") + "” จากตอน #"
-      + e.no : "ตอนใหม่ #" + e.no + ": " + e.title) + (w ? "\n" + w : "") + (f && f.keyword && !song
+    add("LINE · ข้อความบรอดแคสต์", (song ? "เวอร์ชันเพลงมาแล้ว: “" + (e.songTitle || "") + "” จาก "
+      + e.title : "คลิปใหม่: " + e.title) + (w ? "\n" + w : "") + (f && f.keyword && !song
         ? "\nอยากได้เช็กลิสต์ของตอนนี้ พิมพ์ “" + f.keyword + "” ได้เลย" : ""),
       "บรอดแคสต์ 1 ครั้งใช้โควตาเท่าจำนวนเพื่อนที่ได้รับ (แพ็กเกจฟรี 300 ข้อความต่อเดือน) · ถ้ายังไม่มีลิงก์คลิป ให้ใส่ลิงก์ในแท็บ ตอน ก่อน");
     return out.join("");
@@ -596,12 +606,12 @@
     var base = "posts." + kitEp;
     return '<div class="card"><h2>ชุดโพสต์พร้อมคัดลอก</h2><p class="hint">เลือกตอนและเวอร์ชัน ระบบประกอบข้อความของทุกแพลตฟอร์มให้ ตามกฎของแต่ละที่</p><div class="grid"><label>ตอน<select id="kit-ep">'
       + S.episodes.map(function (x) {
-        return '<option value="' + esc(x.id) + '"' + (x.id === kitEp ? " selected" : "") + ">#" + esc(x.no)
-          + " " + esc(x.title) + "</option>";
+        return '<option value="' + esc(x.id) + '"' + (x.id === kitEp ? " selected" : "") + ">" + esc((x.date
+          ? x.date + " · " : "") + x.title) + "</option>";
       }).join("") + '</select></label><label>เวอร์ชัน<select id="kit-ver"><option value="voice"' + (kitVer === "voice"
         ? " selected" : "") + '>เวอร์ชันเล่า (พากย์)</option><option value="song"' + (kitVer === "song"
           ? " selected" : "") + ">เวอร์ชันเพลง</option></select></label></div></div>" +
-      '<div class="card"><h2>ข้อความต้นทางของตอน #' + esc(e.no) + '</h2><p class="hint">แก้ตรงนี้แล้วข้อความด้านล่างเปลี่ยนตาม</p><div class="grid">'
+      '<div class="card"><h2>ข้อความต้นทางของ ' + esc(e.title) + '</h2><p class="hint">แก้ตรงนี้แล้วข้อความด้านล่างเปลี่ยนตาม</p><div class="grid">'
       + field(base, ["caption", "แคปชันหลัก", "long", "full"]) + field(base, ["question",
         "คำถามท้ายคลิป"]) + field(base, ["tags", "แฮชแท็ก 5 ตัว"]) + "<label>เช็กลิสต์ของตอนนี้<select data-p=\""
       + base + '.free" data-re="1"><option value="">ไม่มี</option>' + S.freebies.map(function (f) {
@@ -615,7 +625,7 @@
     var u = (S.site.url || "").replace(/\/+$/, ""), base = ok(u) ? u : "https://เว็บของคุณ";
     var rows = [["line", "เพิ่มเพื่อน LINE"], ["tiktok", "ช่อง TikTok"], ["youtube",
       "ช่อง YouTube"], ["facebook", "เพจ Facebook"]].concat(S.episodes.slice(0, 2).map(function (e) {
-        return [e.id, "คลิปตอน #" + e.no + " (ใส่ s ต่อท้าย = เวอร์ชันเพลง)"];
+        return [e.id, "คลิป " + e.title + " (ใส่ s ต่อท้าย = เวอร์ชันเพลง)"];
       }), S.freebies.slice(0, 2).map(function (f) {
         return ["free-" + f.id, "เช็กลิสต์: " + f.title];
       }), [["shop-1", "สินค้าของช่องลำดับที่ 1"]]);

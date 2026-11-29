@@ -96,7 +96,7 @@
   .ep { overflow:hidden; display:flex; flex-direction:column; }
   .ep .im { position:relative; aspect-ratio:3/4; background:var(--navy); overflow:hidden; }
   .ep .im img { width:100%; height:100%; object-fit:cover; object-position:50% 34%; }
-  .ep .im .pill { position:absolute; left:8px; bottom:8px; }
+  .ep .im .pill { position:absolute; left:8px; bottom:8px; max-width:calc(100% - 16px); white-space:normal; border-radius:12px; }
   .ep .tx { padding:11px 13px 13px; display:flex; flex-direction:column; gap:7px; flex:1; }
   .ep h3 { margin:0; font-size:17px; font-weight:600; color:var(--navy); font-family:inherit; line-height:1.45; }
   .ep .meta { font-size:13px; color:var(--mute); }
