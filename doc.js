@@ -1055,20 +1055,31 @@
     }
     fit();
   }
-  // the drawing goes where the document needs the fewest sheets: after the record pages (its normal place), or before them
+  /* The drawing uses the free space of the document.
+     Professional edition: it goes where the document needs the fewest sheets, after the record pages (its normal place) or before them.
+     Free edition (29 Nov 2026, owner): the drawing never takes a sheet of its own. When no place has room, it is left out. */
+  var figEl = null, figNext = null; // the drawing of this document, and the block after it in the form
   function placeFig() {
-    var box = $("sheetOut"), fig = box.querySelector(":scope > .fig"), rec = box.querySelector(":scope > .pb[data-part=\"rec\"]");
-    if (!fig || !rec || !window.DocPages) return;
+    var box = $("sheetOut"), rec = box.querySelector(":scope > .pb");
+    if (!figEl || !window.DocPages) return;
     var count = function () {
       pages();
       return +box.getAttribute("data-pages") || 0;
-    }, after = count();
-    window.DocPages.clear(box);
-    box.insertBefore(fig, rec);
-    if (count() < after) return;
-    window.DocPages.clear(box);
-    box.insertBefore(fig, rec.nextSibling);
-    pages();
+    }, put = function (next) {
+      window.DocPages.clear(box);
+      box.insertBefore(figEl, next);
+      return count();
+    }, out = function () {
+      window.DocPages.clear(box);
+      if (figEl.parentNode) figEl.parentNode.removeChild(figEl);
+      return count();
+    }, sheets = out(); // the document without the drawing
+    window.DocPages.clear(box); // the gaps are gone, so the next block is a real block
+    var end = rec ? rec.nextSibling : figNext;
+    if (D.owned) {
+      var after = put(end);
+      if (rec && put(rec) >= after) put(end);
+    } else if (put(figNext) > sheets && (end === figNext || put(end) > sheets)) out();
   }
   function pagesSoon() {
     clearTimeout(pgTimer);
@@ -1091,6 +1102,8 @@
       + " · สร้าง | BUILD TH · Licensed to " + esc(d.licensee) + (d.licNo ? " · " + esc(d.licNo) : "")
       + esc(planTo(d))
       + "</p>" : "") + '<p class="fine editedNote" hidden>' + One(d.lab.edited) + "</p>";
+    figEl = box.querySelector(":scope > .fig");
+    figNext = figEl && figEl.nextSibling;
     noteBar(d);
     pageCss(d);
     if (window.StdPick) window.StdPick.trEn(box, cs[0]); // ภาคผนวกตามภาษาของเอกสาร
@@ -1108,6 +1121,7 @@
     }
     pages();
     placeFig();
+    if (document.fonts && document.fonts.status === "loading") document.fonts.ready.then(placeFig); // a late font changes the line heights
   }
   function render(d, meta) {
     D = d;
