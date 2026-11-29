@@ -116,6 +116,23 @@
     return '<img src="' + esc(e.cover) + '" alt="" loading="lazy">';
   }).join("");
 
+  // 29 Nov 2026 (C95): the jobs of the visitor, with pictures. A job opens the step chart with that job chosen.
+  var BU = window.BUILD || {}, picsOf = BU.pics || function () { // an older app.js in the browser has no pictures
+    return "";
+  }, jobs = (BU.bundles || []).filter(function (x) {
+    return x.aud && x.aud !== "job" && Array.isArray(x.items);
+  });
+  if ($("joblist")) $("joblist").innerHTML = jobs.map(function (x) {
+    return '<a class="card job" href="guide.html' + (pv ? pv + "&" : "?") + "for=" + encodeURIComponent(x.id)
+      + '">'
+      + picsOf(x, 3) + "<b>" + esc(x.who || x.title) + "</b><small><span>" + esc(x.title)
+      + "</span> · <span>"
+      + x.items.length + "</span> <span>ใบ</span></small></a>";
+  }).join("");
+  if (!jobs.length && $("jobs")) $("jobs").hidden = true;
+  if (pv && $("find")) $("find").insertAdjacentHTML("beforeend",
+    '<input type="hidden" name="preview" value="1">');
+
   // ช่องทาง
   var sub = {
     tiktok: "คลิปสั้นทุกตอน",
@@ -166,7 +183,6 @@
     }).length, memOn = !S.member || S.member.on !== false;
     $("sheets").hidden = false;
 
-    $("facts").innerHTML += "<li><b>" + shs.length + "</b>ใบตรวจงาน</li>";
     // เปิดขายแล้ว (24 ต.ค. 2026): บอกราคาเริ่มต้นและปุ่มเข้าร้าน
     var onSale = (S.pay || {}).on === true ? shs.filter(function (x) {
       return x.ok === true && x.sale === true && +x.price > 0;
@@ -176,14 +192,17 @@
     }).sort(function (a, b) {
       return a - b;
     })[0];
-    $("sheetbox").innerHTML = "<p><strong>" + shs.length + " ใบ: " + esc(shs.slice(0, 4).map(function (x) {
-      return x.title.replace(/\s*\(.*$/, "");
-    }).join(" · ")) + " และอื่น ๆ</strong><small><span>" + (window.REGION && window.REGION.scope3 && window.REGION.scope3()
-      /* 27 Nov 2026: launch scope 3ed makes documents in Thai and English only.
+    $("sheetbox").innerHTML = picsOf({
+      items: shs.map(function (x) {
+        return x.id;
+      })
+    }, 6) + "<p><strong><span>ใบตรวจงาน</span> <span>" + shs.length + " ใบ</span></strong><small><span>"
+      + (window.REGION && window.REGION.scope3 && window.REGION.scope3()
+        /* 27 Nov 2026: launch scope 3ed makes documents in Thai and English only.
          The sentence has its own element: the translation list holds this sentence alone, and a longer text node found no pair
          (English readers then got a machine translation of poor quality). */
-      ? "ฉบับฟรีพิมพ์ใช้ได้ทันที (1–2 หน้า ฉบับไทยหรืออังกฤษ) และฉบับมืออาชีพอังกฤษ-ไทยที่มีจุดหยุดรอตรวจ ตารางบันทึกค่าเฉพาะงาน และใบข้อบกพร่อง"
-      : "ฉบับฟรีพิมพ์ใช้ได้ทันที (1–2 หน้า, 1 ภาษา เลือกได้ทุกภาษา) และฉบับมืออาชีพอังกฤษ-ไทยที่มีจุดหยุดรอตรวจ ตารางบันทึกค่าเฉพาะงาน และใบข้อบกพร่อง")
+        ? "ฉบับฟรีพิมพ์ใช้ได้ทันที (1–2 หน้า ฉบับไทยหรืออังกฤษ) และฉบับมืออาชีพอังกฤษ-ไทยที่มีจุดหยุดรอตรวจ ตารางบันทึกค่าเฉพาะงาน และใบข้อบกพร่อง"
+        : "ฉบับฟรีพิมพ์ใช้ได้ทันที (1–2 หน้า, 1 ภาษา เลือกได้ทุกภาษา) และฉบับมืออาชีพอังกฤษ-ไทยที่มีจุดหยุดรอตรวจ ตารางบันทึกค่าเฉพาะงาน และใบข้อบกพร่อง")
       + "</span>" + (onSale.length ? " · เปิดขายแล้ว " + onSale.length + " ใบ ราคาเริ่มต้น " + (window.BUILD
         && window.BUILD.baht
         ? window.BUILD.baht(minP) : "฿" + Number(minP).toLocaleString("th-TH")) + " · ชุดรวมถูกกว่าซื้อแยก · ชำระแล้วดาวน์โหลดได้ทันที" : rdy < shs.length

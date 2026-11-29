@@ -33,6 +33,11 @@
   cell("b2g", b2g.length ? "<span>เริ่ม</span> " + esc(baht(b2g[0].price)) + " <span>ต่อปี</span>" : "<span>ขอใบเสนอราคา</span>");
 
   // personal yearly plan
+  if (B.pics && $("plan-pics")) $("plan-pics").innerHTML = B.pics({
+    items: B.sheets.map(function (x) {
+      return x.id;
+    })
+  }, 5);
   $("plan-n").textContent = String(B.planSheets ? B.planSheets().length : B.sheets.length);
   $("plan-price").textContent = plan ? baht(B.memberPrice(plan.price)) : "–";
   var buy = $("plan-buy"), msg = $("plan-msg");
@@ -54,9 +59,10 @@
   function rows(list, kind, tb) {
     tb.innerHTML = list.map(function (r) {
       var seats = Math.max(1, +r.seats || 1), per = Math.round((+r.price || 0) / seats);
-      return "<tr><td>" + seats + " <span>คน</span></td><td class=\"num\">" + esc(baht(r.price)) + "</td><td class=\"num\">"
-        + esc(baht(per))
-        + "</td><td><a class=\"b line\" href=\"request.html?kind=" + encodeURIComponent(kind) + "&amp;seats="
+      return "<tr><td class=\"wide name\">" + seats + " <span>คน</span></td><td class=\"num\"><span class=\"lb\">ราคาต่อปี</span>"
+        + esc(baht(r.price)) + "</td><td class=\"num\"><span class=\"lb\">ต่อคน</span>" + esc(baht(per))
+        + "</td><td class=\"wide\"><a class=\"b line\" href=\"request.html?kind=" + encodeURIComponent(kind)
+        + "&amp;seats="
         + seats + "\">ขอใบเสนอราคา</a></td></tr>";
     }).join("") || "<tr><td colspan=\"4\"><span>ขอใบเสนอราคา</span></td></tr>";
   }
