@@ -822,6 +822,30 @@ window.BUILD.itemHref = function (x) {
   var file = it && it.id === id ? B.pageOf(it) : "", keep = B.preview;
   return file ? file + keep : "product.html" + (keep ? keep + "&" : "?") + "id=" + encodeURIComponent(id);
 };
+/* 29 Nov 2026: a strip of n check-point pictures of a pack or a sheet. The pictures only decorate: the text beside them says the same. */
+window.BUILD.pics = function (x, n) {
+  var BEST = {
+    "F-01A": 4,
+    "F-02": 3,
+    "F-04": 3,
+    "F-06": 5,
+    "F-07": 5,
+    "F-08": 5,
+    "F-10": 4,
+    "F-15": 3,
+    "F-18": 5,
+    "F-20": 2,
+    "F-24": 4,
+    "T-01": 2
+  };
+  var ids = (x && x.items) || [String((x && x.id) || x)], forms = ids.filter(function (id) {
+    return /^F-/.test(id);
+  }), list = forms.length >= n ? forms : ids, k = Math.min(n, list.length), out = [];
+  for (var i = 0; i < k; i++) out.push(list[k < 2 ? 0 : Math.round(i * (list.length - 1) / (k - 1))]);
+  return '<span class="pics" aria-hidden="true">' + out.map(function (id) {
+    return '<img src="sheets/draw/' + encodeURIComponent(id) + "-" + (BEST[id] || 1) + '.svg" width="240" height="170" alt="" loading="lazy" decoding="async">';
+  }).join("") + "</span>";
+};
 /* True when the file name is the product page or the page file of one item (the same page under another name). */
 window.BUILD.isItemPage = function (file) {
   return /^(product|(sheet|pack)-[\w-]+)\.html$/i.test(String(file || ""));

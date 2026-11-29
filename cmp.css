@@ -1,0 +1,29 @@
+/* cmp.css (30 Nov 2026): the table of all ways to use the check sheets (cmp.js). A wide screen shows 5 columns, a phone shows 1 chosen column. */
+.cx-tabs { display:none; flex-wrap:wrap; gap:6px; margin:0 0 10px; }
+.cx-wrap { border:1px solid var(--line); border-radius:var(--r); background:var(--card); box-shadow:var(--shadow); overflow:hidden; }
+table.cx { width:100%; border-collapse:collapse; font-size:14.5px; line-height:1.45; table-layout:fixed; }
+table.cx th, table.cx td { border-bottom:1px solid var(--line); padding:9px 10px; text-align:center; vertical-align:middle; overflow-wrap:anywhere; }
+table.cx tr > :first-child { width:25%; text-align:start; }
+table.cx thead th { background:var(--navy); color:#fff; font-weight:700; vertical-align:top; }
+table.cx thead small { display:block; font-weight:400; font-size:12.5px; color:#C9D8E6; }
+table.cx tbody th[scope="row"] { font-weight:600; color:var(--ink); }
+table.cx tr.gr th { background:#EEF2F6; color:var(--navy); font-weight:700; text-align:start; padding:8px 10px; }
+table.cx [data-c="1"] { background:#FFF8F3; }
+table.cx thead [data-c="1"] { background:var(--orange-d); }
+table.cx thead [data-c="1"] small { color:#FFE9DC; }
+table.cx .y { font-style:normal; font-weight:700; font-size:18px; color:var(--ok); }
+table.cx .n { font-style:normal; color:var(--mute); }
+table.cx td b { color:var(--navy); }
+table.cx td small { font-size:12.5px; color:var(--mute); }
+table.cx tfoot td { border-bottom:0; padding:12px 8px; }
+table.cx tfoot .b { width:100%; padding:6px 8px; }
+table.cx .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+@media (max-width:760px) {
+  .cx-tabs { display:flex; }
+  .cx-tabs .chip { min-height:44px; }
+  table.cx { font-size:15px; table-layout:auto; }
+  table.cx tr > :first-child { width:52%; }
+  table.cx [data-c] { display:none; width:48%; }
+  table.cx[data-show="0"] [data-c="0"], table.cx[data-show="1"] [data-c="1"], table.cx[data-show="2"] [data-c="2"], table.cx[data-show="3"] [data-c="3"], table.cx[data-show="4"] [data-c="4"] { display:table-cell; }
+}
+@media print { .cx-tabs, table.cx tfoot { display:none; } }

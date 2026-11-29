@@ -39,13 +39,39 @@
   }
   if (store("build_k_big") === "1") root.classList.add("k-big");
 
+  /* 30 Nov 2026: the print button opens the choice of parts (kprint.js). The files load at the first press. A file that does not load = the plain print. */
+  function printDoc() {
+    if (window.KPRINT) {
+      window.KPRINT.open();
+      return;
+    }
+    var css = doc.createElement("link");
+    css.rel = "stylesheet";
+    css.href = "kprint.css";
+    css.onload = function () {
+      load("qr.js", function () {
+        load("kprint.js", function () {
+          if (window.KPRINT) window.KPRINT.open();
+          else window.print();
+        });
+      });
+    };
+    css.onerror = function () {
+      window.print();
+    };
+    doc.head.appendChild(css);
+  }
+  function load(src, next) {
+    var s = doc.createElement("script");
+    s.src = src;
+    s.onload = s.onerror = next;
+    doc.head.appendChild(s);
+  }
   doc.addEventListener("click", function (ev) {
     var t = ev.target.closest("[data-k]");
     if (!t) return;
     var a = t.getAttribute("data-k");
-    if (a === "print") {
-      window.print();
-    }
+    if (a === "print") printDoc();
     if (a === "big") {
       var on = root.classList.toggle("k-big");
       store("build_k_big", on ? "1" : "0");

@@ -101,3 +101,8 @@
 }
 /* 29 Nov 2026: a long label in another language wraps, so a 320 px phone does not scroll sideways */
 .k-ex { grid-template-columns:minmax(0, 1fr); } .k-ex li { min-width:0; } .k-pill { white-space:normal; }
+/* 30 Nov 2026: the how-to-check pages (gen_how_pages.ps1) */
+.k-st { margin:16px 0 6px; font:700 17px "Kanit","IBM Plex Sans Thai",sans-serif; color:var(--navy); }
+.k-docs small { display:block; font-size:15px; color:#3B4654; line-height:1.55; } .k-docs b { font-weight:600; color:var(--ink); } .k-docs .k-pill { font-style:normal; display:inline-block; }
+.k-next { list-style:none; margin:0; padding:0; display:grid; gap:8px; grid-template-columns:repeat(auto-fit, minmax(min(260px, 100%), 1fr)); } .k-steps .k-next { margin:8px 0 0 -44px; } .k-steps .k-next a { font-size:15px; line-height:1.35; } .k-steps .k-next li { padding:0; border:0; background:none; } .k-steps .k-next li::before { display:none; }
+.k-next a { display:flex; align-items:center; min-height:50px; padding:8px 14px; background:#fff; border:1px solid var(--line); border-radius:12px; color:var(--navy); font-weight:600; text-decoration:none; } .k-next a:hover { border-color:var(--orange); }

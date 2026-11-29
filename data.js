@@ -749,8 +749,8 @@ window.SITE = {
     },
     {
       "q": "ใบตรวจงานฟรีจริงไหม",
-      "a": "ฟรีจริง ดาวน์โหลดฉบับฟรีได้ทุกใบโดยไม่ต้องสมัคร เป็นภาษาไทยหรืออังกฤษ ภาษาอื่นสร้างได้ที่ระบบเอกสารอัจฉริยะเมื่อเป็นสมาชิก (สมัครฟรี) ฉบับฟรีมี 1 ภาษา ฉบับมืออาชีพมีรายการครบกว่า มี 2 ภาษาได้ และมีค่าใช้จ่าย ดูความต่างได้ที่หน้าใบตรวจงาน",
-      "aEn": "Yes. You can download the free edition of every sheet without signing up, in Thai or English. Other languages are on the smart document page for members (membership is free). The free edition has 1 language. The professional edition has more items, can have 2 languages, and has a price. See the difference on the check sheet page."
+      "a": "ฟรีจริง ดาวน์โหลดฉบับฟรีได้ทุกใบโดยไม่ต้องสมัคร เป็นภาษาไทยหรืออังกฤษ ฉบับมืออาชีพมีรายการครบกว่า มี 2 ภาษาได้ และมีค่าใช้จ่าย ดูความต่างได้ที่หน้าใบตรวจงาน",
+      "aEn": "Yes. You can download the free edition of every sheet without signing up, in Thai or English. The professional edition has more items, can have 2 languages, and has a price. See the difference on the check sheet page."
     }
   ],
   "posts": {
@@ -1033,7 +1033,7 @@ window.SITE = {
     {
       "title": "แพ็กเกจและชุดรวมใบตรวจงาน (ไฟล์ PDF)",
       "text": "เลือกตามงาน: รับโอนบ้านและคอนโด · สร้างบ้านใหม่ · ต่อเติมและรีโนเวท · ตกแต่งคอนโด · อาคาร · โรงงานและโกดัง · หรือชุดตามหมวดงาน และครบชุด 29 ใบ · ทุกชุดถูกกว่าซื้อแยก",
-      "price": "ครบชุด เริ่มต้น ฿2,390",
+      "price": "เริ่มต้น ฿169",
       "status": "เปิดขายแล้ว",
       "url": "",
       "page": "sheets.html#packs",
