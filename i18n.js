@@ -103,7 +103,7 @@
     })();
   /* Full dictionary English -> this language, built by the back end (i18nBuildAll) and fetched once a day. Kept in this browser only. */
   var EV = window.EnVar ? window.EnVar.cur() : "US", LOC = window.REGION ? window.REGION.loc(LANG) : LANG; /* 3 Nov 2026: English of the US or the UK */
-  var I18N_VER = "20261103b"; /* change this when the dictionaries change, so a returning visitor gets them at once */
+  var I18N_VER = "20261129a"; /* change this when the dictionaries change, so a returning visitor gets them at once */
   var FULL = {}, FIX = (window.I18N_FIX || {})[LANG] || {}; /* 2 Nov 2026: corrections by reviewers per language (i18n-fix.js) win over the machine dictionary */
   (function () {
     if (LANG === "en") return;
@@ -115,6 +115,16 @@
       }
     } catch (e) {}
   })();
+  /* 29 Nov 2026: the dictionaries are also files of this website (i18n/<lang>.json, gen_i18n_static.ps1). A file arrives in about 0.5 second,
+     the back end needs 3 seconds. A first visit takes the file. The back end is asked after that, in the background, so new text still arrives. */
+  var HERE = ((document.currentScript || {}).src || "").replace(/[^\/]*$/, ""), DICT = null;
+  function dictFile() {
+    if (!DICT) DICT = fetch(HERE + "i18n/" + encodeURIComponent(LANG) + ".json?v=" + I18N_VER).then(function (r) {
+      if (!r.ok) throw new Error("no dictionary file");
+      return r.json();
+    });
+    return DICT;
+  }
   function fetchFull() {
     var api = S.member && S.member.api;
     if (!api || LANG === "en") return;
@@ -130,21 +140,38 @@
       if (at && ver === I18N_VER && Date.now() - at < 216e5) return; /* 22 Nov 2026: ask again after 6 hours (was 24), so new text reaches a returning visitor the same day */
     var first = !Object.keys(FULL).length; /* a first visit has no dictionary yet: the page waits for it, so it counts in the progress bar */
     if (first) pgAdd(PG_FULL);
-    fetch(api + "?action=i18n&lang=" + encodeURIComponent(LANG), { redirect: "follow" }).then(function (r) {
-      return r.json();
-    }).then(function (j) {
-      if (j && j.ok && j.map) {
-        try {
-          localStorage.setItem("build_i18n_" + LANG, JSON.stringify({ at: Date.now(), v: I18N_VER,
-            built: j.built, map: j.map }));
-        } catch (e) {}
-          FULL = j.map;
-        again();
-        doNav();
-      }
+    var keep = function (map, built, when) {
+      try {
+        localStorage.setItem("build_i18n_" + LANG, JSON.stringify({ at: when, v: I18N_VER, built: built,
+          map: map }));
+      } catch (e) {}
+        FULL = map;
+      again();
+      doNav();
+    };
+    var ask = function () {
+      return fetch(api + "?action=i18n&lang=" + encodeURIComponent(LANG), { redirect: "follow" }).then(function (r) {
+        return r.json();
+      }).then(function (j) {
+        if (j && j.ok && j.map) keep(j.map, j.built, Date.now());
+      });
+    };
+    var end = function () {
       if (first) pgDone(PG_FULL);
+      first = false;
+    };
+    if (!first && at && ver === I18N_VER) {
+      ask().then(end, end);
+      return;
+    }
+    dictFile().then(function (j) {
+      keep(j.map, j.built, 1); /* 1 = very old: the back end is asked again until it answers */
+      end();
+      setTimeout(function () {
+        ask().catch(function () {});
+      }, 4000);
     }).catch(function () {
-      if (first) pgDone(PG_FULL);
+      ask().then(end, end);
     });
   }
   var BRAND = /^(BUILD|BUILD TH|TH|สร้าง \| BUILD TH|นายห้าง AI)$/; /* 2 Nov 2026: brand words are never translated */
@@ -507,29 +534,47 @@
       if (at && ver === I18N_VER && Date.now() - at < 864e5) return;
     TRXP = true;
     pgAdd(PG_TRX);
-    fetch(api + "?action=trx&lang=" + encodeURIComponent(LANG), { redirect: "follow" }).then(function (r) {
-      return r.json();
-    }).then(function (j) {
-      TRXP = false;
-      if (j && j.ok && j.map) {
-        var n = 0;
-        Object.keys(j.map).forEach(function (k) {
-          if (EXTRA[k] !== j.map[k]) {
-            EXTRA[k] = j.map[k];
-            n++;
-          }
-          needDrop(k);
-        }); /* the prepared list wins over an older copy in this browser, so a correction reaches returning visitors */
+    var take = function (map) {
+      var n = 0;
+      Object.keys(map).forEach(function (k) {
+        if (EXTRA[k] !== map[k]) {
+          EXTRA[k] = map[k];
+          n++;
+        }
+        needDrop(k);
+      }); /* the prepared list wins over an older copy in this browser, so a correction reaches returning visitors */
+      try {
+        localStorage.setItem(extraKey, JSON.stringify(EXTRA));
+      } catch (e) {}
+        if (n) again();
+    };
+    var ask = function () {
+      return fetch(api + "?action=trx&lang=" + encodeURIComponent(LANG), { redirect: "follow" }).then(function (r) {
+        return r.json();
+      }).then(function (j) {
+        if (!j || !j.ok || !j.map) return;
+        take(j.map);
         try {
-          localStorage.setItem(extraKey, JSON.stringify(EXTRA));
           localStorage.setItem(key, Date.now() + "|" + I18N_VER);
         } catch (e) {}
-          if (n) again();
-      }
-      pgDone(PG_TRX);
-    }).catch(function () {
+      });
+    };
+    var end = function () {
       TRXP = false;
       pgDone(PG_TRX);
+    };
+    if (LANG === "en" || (at && ver === I18N_VER)) {
+      ask().then(end, end);
+      return;
+    }
+    dictFile().then(function (j) { /* 29 Nov 2026: the file of the website first (see dictFile) */
+      take(j.trx || {});
+      end();
+      setTimeout(function () {
+        ask().catch(function () {});
+      }, 5000);
+    }).catch(function () {
+      ask().then(end, end);
     });
   }
   function fetchExtra() {
