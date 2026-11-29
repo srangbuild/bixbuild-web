@@ -89,7 +89,7 @@
       return '<a class="st' + (th ? "" : " noimg") + '" href="' + esc(B.itemHref(s))
         + '">' + (th ? '<img src="' + esc(th) + '" alt="" loading="lazy" decoding="async" width="300" height="424">' : "")
         + "<span><b>" + esc(B.code(s)) + "</b>" + esc(s.title) + "</span></a>";
-    }).join("") + '</div><figcaption>ชุดนี้มี ' + items.length + " ใบ · กดภาพหรือชื่อใบด้านล่างเพื่อดูรายละเอียดแต่ละใบ</figcaption></figure>";
+    }).join("") + '</div><figcaption><span>ชุดนี้มี ' + items.length + " ใบ</span> · <span>กดภาพหรือชื่อใบด้านล่างเพื่อดูรายละเอียดแต่ละใบ</span></figcaption></figure>";
     var img = src.ok === true && src.img ? src.img : "";
     if (!img) return '<figure class="pd-media"><div class="frame wait"><span>ภาพตัวอย่างหน้าแรกจะแสดง<br>เมื่อร้านตรวจรายการของใบนี้เสร็จ</span></div></figure>';
     return '<figure class="pd-media"><div class="frame"><img src="' + esc(img) + '" alt="ตัวอย่างหน้าแรกของ '
@@ -375,7 +375,9 @@
           + '" height="' + window.DOCDRAW.h + '" alt="" loading="lazy" decoding="async"></button><p><b>'
           + esc(T[1] + " " + p.i) + "</b> " + esc(p[k]) + (k === "th" && p.en
             ? '<small lang="en">' + esc(p.en) + "</small>" : "") + "</p></li>";
-      }).join("") + '</ol><p class="note">' + esc(T[3]) + "</p></section>";
+      }).join("") + '</ol><p class="note">' + esc(T[3]) + '</p><p><a class="b line sm" href="' + (k === "th"
+        ? "" : "en-") + "how-" + esc(src.id || x.id)
+      + '.html">' + (k === "th" ? "วิธีตรวจทีละข้อ" : "How to inspect, item by item") + " ›</a></p></section>";
   }
   function loadDraw() {
     var box = $("sketch");
@@ -538,10 +540,11 @@
   }
 
   function draw() {
-    $("pd").innerHTML = '<div class="pd">' + media() + '<div class="pd-info"><span class="code">'
-      + esc(mk ? x.id : code) + (mk ? " · " + esc(x.kind || "สินค้าฝากขาย") : bundle ? " · ชุดรวม" : " · "
-        + esc(src.group || "")) + "</span><h1>" + esc(title) + "</h1>" + (!bundle && src.titleEn ? '<p class="en" lang="en">'
-          + esc(src.titleEn) + "</p>" : "") + '<p class="lede">' + esc(bundle ? x.text : src.sum)
+    $("pd").innerHTML = '<div class="pd">' + media() + '<div class="pd-info"><span class="code"><span>'
+      + esc(mk ? x.id : code) + "</span> · <span>" + esc(mk ? x.kind || "สินค้าฝากขาย" : bundle ? "ชุดรวม" : src.group
+        || "")
+      + "</span></span><h1>" + esc(title) + "</h1>" + (!bundle && src.titleEn ? '<p class="en" lang="en">'
+        + esc(src.titleEn) + "</p>" : "") + '<p class="lede">' + esc(bundle ? x.text : src.sum)
       + "</p>" + facts() + '<div id="buybox">' + buyBox() + "</div>" + trust() + "</div></div>" +
       (mk ? secMarket() : (bundle ? secIncluded() : secOutline() + secDraw() + secStandards() + secRecords())
         + secBundles()) + secFaq();

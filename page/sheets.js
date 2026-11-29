@@ -13,12 +13,6 @@
     $("join").textContent = "ไปหน้าสมาชิก";
   }
   var sh = B.sheets, groups = [], cur = "ทั้งหมด", term = "", sortBy = "code";
-  var low = sh.filter(B.canSell).map(function (x) {
-    return B.memberPrice(x.price);
-  }).sort(function (a, b) {
-    return a - b;
-  })[0];
-  if (low) $("cmp-price").textContent = "เริ่มต้น " + B.baht(low);
   // 27 Nov 2026: launch scope 3ed makes documents in Thai and English only, so the text says so. The full text comes back when the scope key leaves data.js.
   var s3ed = !!(window.REGION && window.REGION.scope3 && window.REGION.scope3());
   $("hero-pts").innerHTML = [s3ed ? "ฉบับฟรี 1 ภาษา: ไทยหรืออังกฤษ" : "ฉบับฟรี 1 ภาษา เลือกได้ทุกภาษา",
@@ -62,13 +56,6 @@
   $("list-lead").textContent = sh.length + " ใบ · " + (nSell === sh.length ? "เปิดขายทุกใบ" : nSell
     ? "เปิดขาย " + nSell + " ใบ" : "ยังไม่เปิดขาย") + " · ฉบับฟรีดาวน์โหลดได้ " + ready + " ใบ 1 ภาษา"
     + (ready < sh.length ? " · ที่เหลือกำลังตรวจรายการ" : "") + " · กดชื่อใบเพื่อดูรายละเอียด";
-  var pg = sh.map(function (x) {
-    return +x.pages || 0;
-  }).filter(Boolean);
-  if (pg.length) {
-    var lo = Math.min.apply(0, pg), hi = Math.max.apply(0, pg);
-    $("cmp-pages").textContent = lo === hi ? String(lo) : lo + "–" + hi;
-  }
   // ราคาแสดงทุกใบ · ปุ่มใส่ตะกร้ามีเฉพาะรายการที่เปิดขายแล้ว (ตรวจรายการแล้ว + เปิดขาย + เปิดรับชำระ) · ชุดรวมบอกส่วนที่ถูกกว่าซื้อแยก
   // 26 พ.ย. 2026: ป้าย "ถูกกว่าซื้อแยก" อยู่บรรทัดของตัวเอง ราคากับปุ่มจึงอยู่แถวเดียวกันเสมอ แม้ราคา 4 หลัก · noSave = การ์ดที่บอกส่วนต่างไว้แล้ว
   function buy(x, noSave) {
@@ -94,7 +81,8 @@
   function card(x) {
     return '<article class="card sh">' + (x.ok === true ? '<a class="im" style="display:block" href="'
       + esc(pLink(x.id)) + '" tabindex="-1" aria-hidden="true"><img src="' + esc(x.img) + '" alt="" loading="lazy" width="794" height="1123"></a>' : '<div class="im wait"><span>ตัวอย่างจะแสดงเมื่อตรวจรายการเสร็จ</span></div>')
-      + '<div class="tx"><span class="code">' + esc(B.code(x)) + " · " + esc(x.group) + '</span><h3><a href="'
+      + '<div class="tx"><span class="code">' + "<span>" + esc(B.code(x)) + "</span> · <span>" + esc(x.group)
+      + '</span></span><h3><a href="'
       + esc(pLink(x.id)) + '" style="color:inherit;text-decoration:none">' + esc(x.title) + "</a></h3>"
       + (x.titleEn ? '<p lang="en" style="color:var(--mute);font-size:14px;margin-top:-4px">' + esc(x.titleEn)
         + "</p>" : "") + "<p>" + esc(x.sum) + '</p><div class="two"><div class="ver"><b>ฉบับฟรี</b><small>'
@@ -147,7 +135,14 @@
     });
     draw();
   });
-  draw();
+  try { // 29 Nov 2026: the search box of the home page sends its words here
+    term = (new URLSearchParams(location.search).get("q") || "").trim().slice(0, 60);
+  } catch (e) {}
+    draw();
+  if (term) {
+    $("q").value = term;
+    $("list").scrollIntoView();
+  }
   // แพ็กเกจตามกลุ่มผู้ใช้ (สภา 30 ต.ค. 2026): พูดภาษาคนซื้อ ไม่ใช่ภาษางานช่าง · ส่วนต่างคำนวณจริงจากราคารายใบ
   var packs = B.bundles.filter(function (x) {
     return x.aud && x.aud !== "job";
@@ -160,7 +155,7 @@
     return Math.max(0, sum - B.memberPrice(x.price));
   }
   $("packcards").innerHTML = packs.map(function (x) {
-    return '<div class="card pad" style="display:flex;flex-direction:column;gap:6px"><span class="code" style="font-family:Kanit,sans-serif;font-weight:700;color:#C24A08;font-size:14px">'
+    return '<div class="card pad pack">' + (B.pics ? B.pics(x, 3) : "") + '<span class="code">'
       + esc(AUD[x.aud] || "") + " · " + x.items.length + ' ใบ</span><h3 style="margin:0;font-size:19px;color:#0F2A44;font-family:inherit"><a href="'
       + esc(pLink(x.id)) + '" style="color:inherit;text-decoration:none">' + esc(x.title) + '</a></h3><p style="margin:0;font-weight:600;font-size:15px;color:#344054">'
       + esc(x.who || "") + '</p><p style="margin:0;font-size:15px">' + esc(x.text) + '</p><p class="note" style="margin:0">ถูกกว่าซื้อแยก '
@@ -183,8 +178,8 @@
       }), names = thUi ? nm.slice(0, 4).join(" · ") + (nm.length > 4 ? " และอีก " + (nm.length - 4)
         + " ใบ" : "")
       : nm.join(" · ");
-    return '<div class="card pad"><span class="code" style="font-family:Kanit,sans-serif;font-weight:700;color:#C24A08;font-size:14px">'
-      + esc(B.code(x)) + " · " + x.items.length + ' ใบ</span><h3 style="margin:2px 0 4px;font-size:19px;color:#0F2A44;font-family:inherit"><a href="'
+    return '<div class="card pad pack">' + (B.pics ? B.pics(x, 3) : "") + '<span class="code">'
+      + "<span>" + esc(B.code(x)) + "</span> · <span>" + x.items.length + ' ใบ</span></span><h3 style="margin:2px 0 4px;font-size:19px;color:#0F2A44;font-family:inherit"><a href="'
       + esc(pLink(x.id)) + '" style="color:inherit;text-decoration:none">' + esc(x.title) + '</a></h3><p style="margin:0 0 4px;font-size:15.5px">'
       + esc(x.text) + '</p><p class="note" style="margin:0 0 12px">' + esc(names) + ' · <a href="' + esc(pLink(x.id))
       + '">ดูรายละเอียดชุด ›</a></p><div class="sum" style="margin:0">' + buy(x) + "</div></div>";

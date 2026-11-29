@@ -114,7 +114,9 @@
   function drawWho() {
     $("who-btns").innerHTML = packs.map(function (x) {
       return '<button type="button" class="gd-wb" data-for="' + esc(x.id) + '" aria-pressed="' + (x.id === cur
-        ? "true" : "false") + '"><b>' + esc(x.who || x.title) + "</b><small>" + esc(x.title) + "</small></button>";
+        ? "true" : "false") + '">' + (B.pics ? B.pics(x, 3) : "") + "<b>" + esc(x.who || x.title) + "</b><small>"
+        + esc(x.title)
+        + "</small></button>";
     }).join("");
     $("who-note").hidden = !!cur;
   }

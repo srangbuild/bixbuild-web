@@ -22,4 +22,19 @@ ol.pk-steps li { counter-increment: s; position: relative; padding: 8px 12px 8px
 ol.pk-steps li::before { content: counter(s); position: absolute; left: 12px; top: 9px; width: 24px; height: 24px; border-radius: 50%; background: var(--navy); color: #fff; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
 ol.pk-steps b { display: block; }
 ol.pk-steps span { color: var(--mute); font-size: 14.5px; }
-@media (max-width: 600px) { .pk-price b { font-size: 28px; } table.pk-tbl { font-size: 14.5px; } }
+.lb { display: none; }
+.pk-card .pics { max-width: 640px; }
+@media (max-width: 600px) {
+  .pk-price b { font-size: 28px; }
+  .pk-scroll { overflow: visible; border: 0; background: none; box-shadow: none; }
+  table.pk-tbl, table.pk-tbl tbody { display: block; min-width: 0; }
+  table.pk-tbl thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  table.pk-tbl tbody tr { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 2px 14px; padding: 12px 14px; margin: 0 0 10px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); }
+  table.pk-tbl tbody td { display: block; border: 0; padding: 2px 0; }
+  table.pk-tbl td.wide { grid-column: 1 / -1; }
+  table.pk-tbl td.name { font-weight: 700; color: var(--navy); font-size: 17px; }
+  table.pk-tbl td.num { font-size: 17px; color: var(--navy); white-space: normal; overflow-wrap: anywhere; }
+  table.pk-tbl td .b { width: 100%; margin-top: 8px; }
+  .lb { display: block; font-size: 13.5px; font-weight: 400; color: var(--mute); }
+  #pick-tbl td a { display: inline-flex; align-items: center; min-height: 40px; font-weight: 700; color: var(--orange-d); }
+}

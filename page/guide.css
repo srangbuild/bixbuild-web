@@ -2,6 +2,7 @@
 .gd-who { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; }
 @media (min-width:760px) { .gd-who { grid-template-columns:repeat(3, minmax(0, 1fr)); } }
 .gd-wb { display:flex; flex-direction:column; gap:4px; align-items:flex-start; text-align:start; min-height:78px; padding:12px 14px; border:1.5px solid var(--line); border-radius:14px; background:#fff; color:var(--ink); font:inherit; cursor:pointer; }
+.gd-wb .pics { width:calc(100% + 12px); margin:-6px -6px 4px; } @media (max-width:479px) { .gd-wb .pics img:nth-child(3) { display:none; } }
 .gd-wb b { font-family:"Kanit","IBM Plex Sans Thai",sans-serif; font-weight:700; font-size:16.5px; color:var(--navy); line-height:1.3; overflow-wrap:anywhere; }
 .gd-wb small { font-size:13.5px; color:var(--mute); line-height:1.35; }
 .gd-wb b, .gd-wb small { text-wrap:balance; } /* no single short word alone on the last line */

@@ -39,4 +39,6 @@
   @media screen and (max-width:720px) { body:not(.shot) .sheet { width:auto; min-height:0; padding:14px; } body:not(.shot) .hd { grid-template-columns:1fr; } body:not(.shot) .info, body:not(.shot) .sig { grid-template-columns:1fr; } }
   @media print { html { -webkit-print-color-adjust:exact; print-color-adjust:exact; } body { background:#fff; } .bar { display:none; } .sheet { box-shadow:none; margin:0; width:210mm; max-width:none; height:297mm; min-height:0; page-break-after:always; } .sheet:last-child { page-break-after:auto; } }
   /* 29 Nov 2026: the small print of the form is readable on a phone screen (the printed sheet keeps its sizes) */
+  /* 29 Nov 2026 (C95): on a phone the item column was one word wide */
+  @media screen and (max-width:720px) { body:not(.shot) th, body:not(.shot) td { padding:8px 6px; } body:not(.shot) td.n { width:30px; } body:not(.shot) td.c { width:48px; } body:not(.shot) td.r { width:62px; } body:not(.shot) td.it { font-size:16px; } }
   @media screen and (max-width:720px) { body:not(.shot) .sheet .lgd, body:not(.shot) .sheet .note, body:not(.shot) .sheet .more, body:not(.shot) .sheet .info, body:not(.shot) .sheet .cd, body:not(.shot) .sheet .sig > div, body:not(.shot) .sheet .sig h4 { font-size:14px; } body:not(.shot) .sheet .foot, body:not(.shot) .sheet .info i, body:not(.shot) .sheet .note .en { font-size:12.5px; } }

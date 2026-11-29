@@ -37,12 +37,12 @@
     }).join("");
     return '<article class="sheet"><header class="hd"><div class="lg"><img src="img/logo.png" alt=""><div><b>'
       + esc(B.name) + '</b><span>เช็กลิสต์จากคลิป</span></div></div><div class="ti"><small><span>เช็กลิสต์ฟรี</span>'
-      + (no ? " · <span>" + esc(B.show) + "</span> #" + esc(no) : "") + "</small><h1>" /* แยกคำเป็นส่วน ๆ ให้ระบบแปลใช้พจนานุกรมได้ (ไม่ต้องแปลใหม่ทุกเลขตอน) */
+      + (no ? " · <span>" + esc(B.show) + "</span>" : "") + "</small><h1>" /* 29 Nov 2026: the episode number is not shown to customers */
       + esc(pick(f.title, f.titleEn))
       + "</h1>" + '</div><div class="cd"><div>ใบที่</div><div>วันที่</div></div></header>' +
       '<section class="info"><div>บ้าน / โครงการ<span></span></div><div>ผู้ตรวจ<span></span></div></section>'
       +
-      '<table><thead><tr><th>ที่</th><th>รายการ</th><th>ทำแล้ว</th><th>บันทึก</th></tr></thead><tbody>'
+      '<table><thead><tr><th>ข้อ</th><th>รายการ</th><th>ทำแล้ว</th><th>บันทึก</th></tr></thead><tbody>'
       + rows + "</tbody></table>" +
       '<p class="lgd">ติ๊กช่อง “ทำแล้ว” ทีละข้อ · จดสิ่งที่เห็นในช่องบันทึก · เก็บแผ่นนี้ไว้กับเอกสารบ้าน</p>'
       +
