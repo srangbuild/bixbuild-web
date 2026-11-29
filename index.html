@@ -42,18 +42,20 @@
 
 <main class="wrap" id="main">
 
-  <section id="watch">
-    <div class="head"><h2>ดูคลิป</h2><p class="lead" id="schedule"></p></div>
-    <div class="channels" id="channels"></div>
+  <section id="jobs">
+    <div class="head"><h2>เลือกตามงานของคุณ</h2><p class="lead">ไม่ต้องรู้ชื่องานช่าง บอกแค่ว่ากำลังทำอะไร แล้วเลือกชุดที่ตรงงาน · ทุกชุดถูกกว่าซื้อแยก</p></div>
+    <div class="jobs" id="joblist"></div>
+    <p class="more"><a href="how.html">วิธีตรวจงานทีละงาน</a> <a href="guide.html">ดูแผนผังขั้นงาน</a></p>
+    <form class="find" action="sheets.html" method="get" role="search" id="find"><label class="sr" for="find-q">ค้นหาใบตรวจงาน</label><input type="search" id="find-q" name="q" maxlength="60" placeholder="ค้นหา เช่น เสาเข็ม กันซึม แอร์ F-05" autocomplete="off" required><button class="b pri" type="submit">ค้นหา</button></form>
   </section>
 
   <section id="free">
     <div class="head"><h2>ใช้ฟรี ไม่ต้องสมัคร</h2><p class="lead">เริ่มจากเรื่องที่ตรงกับงานของคุณ</p></div>
     <div class="freegrid">
-      <a class="card freeitem" href="sheets.html#compare"><b>ใบตรวจงานฉบับฟรี</b><span data-full="1">พิมพ์ไปตรวจงานเองได้ ทุกงานตั้งแต่เสาเข็มถึงรับมอบบ้าน 1 ภาษา เลือกได้ทุกภาษา</span><span data-s3="1">พิมพ์ไปตรวจงานเองได้ ทุกงานตั้งแต่เสาเข็มถึงรับมอบบ้าน ฉบับไทยหรืออังกฤษ</span><i>ดูใบตรวจงาน ›</i></a>
-      <a class="card freeitem" href="guide.html"><b>ไม่รู้จะเริ่มจากใบไหน</b><span>แผนผังบ้าน 1 หลัง บอกว่าแต่ละขั้นต้องตรวจตอนไหน และใช้ใบไหน</span><i>ดูแผนผัง ›</i></a>
-      <a class="card freeitem" href="knowledge.html"><b>ความรู้ฉบับเข้าใจง่าย</b><span>ต่อเติมบ้านต้องขออนุญาตไหม จะเปิดร้านหรือโรงงานต้องทำอะไรบ้าง ทุกเรื่องมีที่มาของข้อมูล</span><i>เลือกเรื่องที่อยากรู้ ›</i></a>
-      <a class="card freeitem" href="member.html#ask" data-bot-open="1"><b>ถามผู้ช่วย</b><span>พิมพ์คำถามแล้วได้คำตอบทันที ถ้าตอบไม่ได้ ส่งต่อให้ร้านตอบ</span><i>ถามได้เลย ›</i></a>
+      <a class="card freeitem" href="sheets.html#compare"><span class="pics" aria-hidden="true"><img src="sheets/draw/F-18-1.svg" width="240" height="170" alt="" loading="lazy"><img src="sheets/draw/F-08-5.svg" width="240" height="170" alt="" loading="lazy"></span><b>ใบตรวจงานฉบับฟรี</b><span data-full="1">พิมพ์ไปตรวจงานเองได้ ทุกงานตั้งแต่เสาเข็มถึงรับมอบบ้าน 1 ภาษา เลือกได้ทุกภาษา</span><span data-s3="1">พิมพ์ไปตรวจงานเองได้ ทุกงานตั้งแต่เสาเข็มถึงรับมอบบ้าน ฉบับไทยหรืออังกฤษ</span><i>ดูใบตรวจงาน ›</i></a>
+      <a class="card freeitem" href="guide.html"><span class="pics" aria-hidden="true"><img src="sheets/draw/F-02-3.svg" width="240" height="170" alt="" loading="lazy"><img src="sheets/draw/F-07-5.svg" width="240" height="170" alt="" loading="lazy"></span><b>ไม่รู้จะเริ่มจากใบไหน</b><span>แผนผังบ้าน 1 หลัง บอกว่าแต่ละขั้นต้องตรวจตอนไหน และใช้ใบไหน</span><i>ดูแผนผัง ›</i></a>
+      <a class="card freeitem" href="knowledge.html"><span class="pics" aria-hidden="true"><img src="img/know/extend-1.svg" width="240" height="170" alt="" loading="lazy"><img src="img/know/build-1.svg" width="240" height="170" alt="" loading="lazy"></span><b>ความรู้ฉบับเข้าใจง่าย</b><span>ต่อเติมบ้านต้องขออนุญาตไหม จะเปิดร้านหรือโรงงานต้องทำอะไรบ้าง ทุกเรื่องมีที่มาของข้อมูล</span><i>เลือกเรื่องที่อยากรู้ ›</i></a>
+      <a class="card freeitem" href="member.html#ask" data-bot-open="1"><span class="pics" aria-hidden="true"><img src="img/ask.svg" width="240" height="170" alt="" loading="lazy"><img src="img/know/who-signs-1.svg" width="240" height="170" alt="" loading="lazy"></span><b>ถามผู้ช่วย</b><span>พิมพ์คำถามแล้วได้คำตอบทันที ถ้าตอบไม่ได้ ส่งต่อให้ร้านตอบ</span><i>ถามได้เลย ›</i></a>
     </div>
     <div hidden><div id="freebies"></div><div id="leadbox"></div></div>
   </section>
@@ -63,8 +65,12 @@
     <div class="card leadbox" id="sheetbox"></div>
   </section>
 
+  <section id="watch">
+    <div class="head"><h2>ดูคลิป</h2><p class="lead" id="schedule"></p></div>
+    <div class="channels" id="channels"></div>
+  </section>
   <section id="episodes">
-    <div class="head"><h2 id="ep-title">ตอนทั้งหมด</h2><div class="chips" id="chips" role="group" aria-label="กรองตามหัวข้อ"></div><p class="lead">ตอนที่ปล่อยแล้ว และตอนของสัปดาห์ถัดไป · ทุกตอนมีเวอร์ชันเล่าและเวอร์ชันเพลง</p></div>
+    <div class="head"><h2 id="ep-title">ตอนทั้งหมด</h2><div class="chips" id="chips" role="group" aria-label="กรองตามหัวข้อ"></div><p class="lead">ตอนที่ปล่อยแล้ว และตอนของสัปดาห์ถัดไป</p></div>
     <div class="eps" id="eps"></div>
   </section>
 

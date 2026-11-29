@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Kanit:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="site.css">
-<link rel="stylesheet" href="page/packages.css">
+<link rel="stylesheet" href="page/packages.css"><link rel="stylesheet" href="cmp.css">
 <script src="util.js"></script><script src="region.js"></script><script src="data.js"></script><script src="mode.js"></script>
 <script src="app.js"></script>
 <link rel="stylesheet" href="nav.css">
@@ -43,19 +43,25 @@
     <div class="pk-scroll"><table class="pk-tbl" id="pick-tbl">
       <thead><tr><th scope="col">ถ้าคุณ</th><th scope="col">เลือก</th><th scope="col">ราคา</th><th scope="col">เป็นของคุณ</th></tr></thead>
       <tbody>
-        <tr><td>ต้องใช้ 1–3 ใบ สำหรับงานเดียว</td><td><a href="sheets.html#list">ใบเดี่ยว</a></td><td data-p="sheet"></td><td>ตลอดไป</td></tr>
-        <tr><td>ทำงานประเภทเดียว เช่น สร้างบ้าน หรือตรวจรับบ้าน</td><td><a href="sheets.html#bundle">ชุดรวม</a></td><td data-p="pack"></td><td>ตลอดไป</td></tr>
-        <tr><td>ทำหลายงานต่อปี ต้องการ 2 ภาษาและฉบับล่าสุดเสมอ</td><td><a href="#plan">แผนรายปี บุคคล</a></td><td data-p="plan"></td><td>ระหว่างแผน</td></tr>
-        <tr><td>ทีมของบริษัท 5 คนขึ้นไป</td><td><a href="#b2b">แผนบริษัท</a></td><td data-p="b2b"></td><td>ระหว่างแผน</td></tr>
-        <tr><td>หน่วยงานรัฐ</td><td><a href="#b2g">แผนหน่วยงานรัฐ</a></td><td data-p="b2g"></td><td>ระหว่างแผน</td></tr>
+        <tr><td class="wide name">ต้องใช้ 1–3 ใบ สำหรับงานเดียว</td><td class="wide"><a href="sheets.html#list">ใบเดี่ยว</a></td><td class="num"><span class="lb">ราคา</span><span data-p="sheet"></span></td><td><span class="lb">เป็นของคุณ</span><span>ตลอดไป</span></td></tr>
+        <tr><td class="wide name">ทำงานประเภทเดียว เช่น สร้างบ้าน หรือตรวจรับบ้าน</td><td class="wide"><a href="sheets.html#bundle">ชุดรวม</a></td><td class="num"><span class="lb">ราคา</span><span data-p="pack"></span></td><td><span class="lb">เป็นของคุณ</span><span>ตลอดไป</span></td></tr>
+        <tr><td class="wide name">ทำหลายงานต่อปี ต้องการ 2 ภาษาและฉบับล่าสุดเสมอ</td><td class="wide"><a href="#plan">แผนรายปี บุคคล</a></td><td class="num"><span class="lb">ราคา</span><span data-p="plan"></span></td><td><span class="lb">เป็นของคุณ</span><span>ระหว่างแผน</span></td></tr>
+        <tr><td class="wide name">ทีมของบริษัท 5 คนขึ้นไป</td><td class="wide"><a href="#b2b">แผนบริษัท</a></td><td class="num"><span class="lb">ราคา</span><span data-p="b2b"></span></td><td><span class="lb">เป็นของคุณ</span><span>ระหว่างแผน</span></td></tr>
+        <tr><td class="wide name">หน่วยงานรัฐ</td><td class="wide"><a href="#b2g">แผนหน่วยงานรัฐ</a></td><td class="num"><span class="lb">ราคา</span><span data-p="b2g"></span></td><td><span class="lb">เป็นของคุณ</span><span>ระหว่างแผน</span></td></tr>
       </tbody>
     </table></div>
     <p class="note">ราคาเป็นเงินบาท · ราคาบริษัทและหน่วยงานรัฐเป็นราคาต่อปี ใบเสนอราคาระบุยอดสุดท้ายและภาษี</p>
   </section>
 
+  <section id="compare">
+    <div class="head"><h2>เทียบทุกแบบ ได้อะไร ไม่ได้อะไร</h2></div>
+    <div id="cmpAll"></div>
+  </section>
+
   <section id="plan">
     <div class="head"><h2>2. แผนรายปี บุคคล</h2><p class="lead">ทุกใบตรวจงานที่ร้านเปิดใช้ สำหรับคุณคนเดียว 1 ปี</p></div>
     <div class="pk-card">
+      <div id="plan-pics"></div>
       <div class="pk-price"><b id="plan-price"></b><span>ต่อปี</span></div>
       <ul class="pk-list">
         <li>ทุกใบตรวจงาน <span id="plan-n"></span> ใบ และใบใหม่ที่ร้านเปิดระหว่างปี</li>
@@ -121,7 +127,7 @@
   </div>
 </footer>
 
-<script src="page/packages.js"></script>
+<script src="page/packages.js"></script><script src="cmp.js"></script>
 <script src="cart.js"></script>
 <script src="extras.js"></script>
 </body>

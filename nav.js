@@ -79,12 +79,14 @@
     {
       t: "ความรู้",
       e: "Knowledge",
-      sub: [["knowledge.html", "", "แหล่งความรู้ทั้งหมด", "All guides"]].concat(lawsOpen ? [["laws.html",
-        "",
-        "กฎหมายและมาตรฐานรายประเทศ", "Laws and standards by country"]] : []).concat([["knowledge.html",
-          "permit",
-          "ขออนุญาตก่อสร้างและโรงงาน", "Permits"], ["knowledge.html", "ms", "Method statement",
-            "Method statements"], ["sheets.html", "compare", "ใบตรวจงานฉบับฟรี", "Free check sheets"]])
+      sub: [["knowledge.html", "", "แหล่งความรู้ทั้งหมด", "All guides"], ["how.html", "",
+        "วิธีตรวจงานทีละงาน", "How to inspect"]].concat(lawsOpen ? [["laws.html",
+          "",
+          "กฎหมายและมาตรฐานรายประเทศ", "Laws and standards by country"]] : []).concat([["knowledge.html",
+            "permit",
+            "ขออนุญาตก่อสร้างและโรงงาน", "Permits"], ["knowledge.html", "ms", "Method statement",
+              "Method statements"], ["sheets.html", "compare", "ใบตรวจงานฉบับฟรี",
+                "Free check sheets"]])
     },
     {
       t: musicOpen ? "คลิปและเพลง" : "คลิป",

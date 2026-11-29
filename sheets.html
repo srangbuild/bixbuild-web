@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Kanit:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="site.css">
-<link rel="stylesheet" href="page/sheets.css">
+<link rel="stylesheet" href="page/sheets.css"><link rel="stylesheet" href="cmp.css">
 <script src="util.js"></script><script src="region.js"></script><script src="data.js"></script><script src="mode.js"></script>
 <script src="app.js"></script>
 <link rel="stylesheet" href="nav.css">
@@ -59,25 +59,8 @@
   </section>
 
   <section id="compare">
-    <div class="head"><h2>สองฉบับต่างกันอย่างไร</h2></div>
-    <div class="card" style="overflow:auto">
-      <table class="cmp">
-        <thead><tr><th>สิ่งที่ได้</th><th>ฉบับฟรี</th><th>ฉบับมืออาชีพ</th></tr></thead>
-        <tbody>
-          <tr><td>จุดสำคัญที่เจ้าของบ้านควรดูเอง</td><td>✓</td><td>✓</td></tr>
-          <tr><td>รายการตรวจครบทุกขั้นของงาน</td><td>–</td><td>✓</td></tr>
-          <tr><td>จุดหยุดรอตรวจ (H) ที่ห้ามทำต่อจนกว่าจะผ่าน</td><td>–</td><td>✓</td></tr>
-          <tr><td>ตารางบันทึกค่าที่วัดได้</td><td>–</td><td>✓</td></tr>
-          <tr><td>ใบรายการข้อบกพร่องและการตรวจซ้ำ</td><td>–</td><td>✓</td></tr>
-          <tr><td>บันทึกรูปถ่ายอ้างอิงรายข้อ</td><td>–</td><td>✓</td></tr>
-          <tr><td>ช่องลงชื่อ</td><td>2 ฝ่าย</td><td>3 ฝ่าย</td></tr>
-          <tr><td>ภาษาบนใบ</td><td><span data-full="1">1 ภาษา เลือกได้ทุกภาษา</span><span data-s3="1">1 ภาษา ไทยหรืออังกฤษ</span></td><td>2 ภาษา อังกฤษ-ไทย หรือ 1 ภาษา ตามฉบับที่ซื้อ</td></tr>
-          <tr><td>ชื่อผู้ซื้อและเลขสิทธิ์ท้ายทุกหน้า</td><td>–</td><td>✓</td></tr>
-          <tr><td>จำนวนหน้า A4</td><td>1–2</td><td id="cmp-pages">3</td></tr>
-          <tr><td>ราคา</td><td>ฟรี</td><td id="cmp-price">–</td></tr>
-        </tbody>
-      </table>
-    </div>
+    <div class="head"><h2>เทียบทุกแบบ ได้อะไร ไม่ได้อะไร</h2></div>
+    <div id="cmpAll"></div>
     <p class="note">เกณฑ์ยอมรับทุกข้อเว้นช่องให้เติมค่าจากแบบและข้อกำหนดของงานคุณ ใบตรวจงานไม่ใส่ตัวเลขแทนแบบ</p>
   </section>
 
@@ -119,7 +102,7 @@
   </div>
 </footer>
 
-<script src="page/sheets.js"></script>
+<script src="page/sheets.js"></script><script src="cmp.js"></script>
 <script src="cart.js"></script>
 <script src="extras.js"></script>
 </body>
