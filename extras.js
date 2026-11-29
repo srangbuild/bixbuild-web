@@ -31,6 +31,9 @@
     +
     ".bx-ck p{margin:0 0 10px}.bx-ck a{color:#FFB98F}.bx-ck .r{display:flex;flex-wrap:wrap;gap:8px}.bx-ck button{border:0;border-radius:999px;padding:9px 18px;font:700 15px/1.2 \"Kanit\",\"Leelawadee UI\",sans-serif;cursor:pointer}"
     +
+    /* 29 Nov 2026 (owner: too much text on a phone): on a phone the notice is one short row, and it sits above the buy bar */
+    "@media (max-width:520px){.bx-ck{display:flex;align-items:center;gap:10px;padding:10px 12px 10px 14px;border-radius:14px;font-size:13.5px;line-height:1.5}.bx-ck p{margin:0;flex:1;min-width:0}.bx-ck .r{flex:none;flex-direction:column}.bx-ck button{padding:11px 14px;font-size:14px}}@media (max-width:859px){body:has(.mbar.on) .bx-ck{bottom:88px}}"
+    +
     ".bx-ck .a{background:#C24A08;color:#fff}.bx-ck .n{background:#fff;color:#0F2A44}" +
     ".bx-ad{border:1px dashed #C9D2DC;border-radius:16px;padding:14px 16px;background:#fff;display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:18px 0}.bx-ad .tg{font:700 12.5px/1 \"Kanit\",sans-serif;background:#E8ECF1;color:#475466;border-radius:999px;padding:5px 10px;flex:none}"
     +
@@ -91,7 +94,7 @@
       ckRoom();
     }
     if (getC() && !force) return;
-    var txt = (S.consent && S.consent.text) || "เว็บนี้เก็บข้อมูลในเบราว์เซอร์ของคุณเท่าที่จำเป็นต่อการใช้งาน เช่น การเข้าสู่ระบบสมาชิกและตะกร้า";
+    var txt = (S.consent && S.consent.text) || "เว็บนี้เก็บข้อมูลในเบราว์เซอร์เท่าที่จำเป็นต่อการใช้งาน";
     bar = el("div", "bx-ck", "<p>" + esc(txt) + (hasStats ? " และจะเก็บสถิติการเข้าชมแบบไม่ระบุตัวตนก็ต่อเมื่อคุณอนุญาต" : " ไม่มีคุกกี้โฆษณาและไม่มีการติดตามข้ามเว็บ")
       + ' · <a href="privacy.html' + pv + '">นโยบายความเป็นส่วนตัว</a></p><div class="r">' +
       (hasStats ? '<button type="button" class="n" data-c="need">ยอมรับเฉพาะที่จำเป็น</button><button type="button" class="a" data-c="all">ยอมรับสถิติด้วย</button>' : '<button type="button" class="a" data-c="need">รับทราบ</button>')

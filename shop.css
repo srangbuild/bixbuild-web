@@ -201,4 +201,5 @@
 .skl li b { color:var(--navy); font-weight:700; white-space:nowrap; }
 .skl li small { display:block; color:var(--mute); font-size:13px; }
 .skn { width:26px; height:26px; border-radius:50%; border:2px solid var(--orange-d); color:var(--orange-d); background:#fff; font:700 14px/22px "Kanit",sans-serif; text-align:center; }
-.skf .note { margin:12px 0 0; font-size:13px; }
+.skf .note { margin:12px 0 0; font-size:13px; }/* 29 Nov 2026 (owner: too much text on a phone): the sample picture is a short strip on a phone, so the name and the price are on the first screen. The zoom button opens the whole page. */
+@media (max-width:600px) { .pd-media .frame:not(.set):not(.wait) { max-height:230px; } }

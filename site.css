@@ -343,3 +343,16 @@ body.on-chat .bt-fab, body.on-chat .bc-fab { display:none !important; }
 .rp-what { margin:6px 0 0; overflow-wrap:anywhere; white-space:pre-line; }
 .rp-list .note { margin:6px 0 0; overflow-wrap:anywhere; white-space:pre-line; }
 @media (max-width:420px) { .rp-two { grid-template-columns:1fr; } }
+/* 29 Nov 2026 (owner: too much text on a phone): a sheet card is a short block on a phone. Every thumbnail shows the same form, so the picture goes; the two editions sit under each other, each with its buttons on one line. */
+@media (max-width:600px) {
+  .sh .im:not(.wait) { display:none !important; } /* the card script sets display:block on this link */
+  .sh p[lang="en"] { display:none; }
+  .sh .tx { padding:12px 14px 14px; gap:6px; }
+  .sh .two { grid-template-columns:1fr; gap:6px; }
+  .sh .ver { flex-direction:row; flex-wrap:wrap; align-items:center; gap:4px 10px; padding:8px 12px; }
+  .sh .ver > b { flex:none; }
+  .sh .ver > small { flex:1 1 150px; }
+  .sh .ver .fl3, .sh .ver .note { flex:1 1 100%; }
+  .sh .ver .price { flex:1 1 auto; }
+  .sh .ver > .b { flex:none; }
+}
