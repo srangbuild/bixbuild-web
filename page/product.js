@@ -1,6 +1,9 @@
 (function () {
   "use strict";
   var B = window.BUILD, esc = B.esc, q = B.preview, P = B.P;
+  // 28 Nov 2026 (hub Q14): the site root, from the address of this script (page/product.js), for doc-draw.js and sheets/draw/
+  var ROOT = (document.currentScript && document.currentScript.src || "").replace(/[?#].*$/, "").replace(/page\/[^\/]*$/,
+    "");
   var $ = function (id) {
     return document.getElementById(id);
   };
@@ -340,6 +343,48 @@
       '</ol><p class="note">ทุกข้อมีเกณฑ์ยอมรับ วิธีตรวจ (ตา วัด ทดสอบ เอกสาร) ช่อง C / NC / N/A และช่องหมายเหตุ · ช่องค่าตัวเลขเว้นให้เติมจากแบบและข้อกำหนดของงานคุณ · H = จุดหยุดรอตรวจ ห้ามทำงานขั้นต่อไปจนกว่าจะผ่าน</p>'
       + guide() + "</section>";
   }
+  /* 28 Nov 2026 (hub Q14): the line drawing of the check points with its numbered legend (doc-draw.js, made by gen_draw_web.ps1).
+     The data file loads only on a sheet page. Until it is there the section stays hidden, then it shows below the outline.
+     The text of this section is written in the language of the page here (data-noi18n): Thai, or English for every other language. */
+  var DRAW_TX = {
+    th: ["ภาพประกอบจุดตรวจ", "ข้อ", "ขยายภาพ",
+      "ภาพลายเส้นแสดงตำแหน่งตรวจโดยประมาณ ไม่มีมาตราส่วน และไม่ใช่แบบก่อสร้าง · ตัวเลขในภาพตรงกับรายการ · ข้อ = เลขข้อในฉบับมืออาชีพ · เอกสารที่ซื้อมีภาพนี้พร้อมรายการ",
+      "ภาพลายเส้นจุดตรวจ ", " มีหมายเลข 1 ถึง ", " ตรงกับรายการใต้ภาพ"],
+    en: ["Check point sketch", "Item", "Enlarge image",
+      "Line sketch of the check points, not to scale and not a construction drawing · The numbers on the sketch match the list · Item = item number in the professional edition · The document you buy holds this sketch with the list",
+      "Line sketch of the check points: ", ". Numbers 1 to ", " match the list below the sketch"]
+  };
+  function secDraw() {
+    if (mk || bundle || !ROOT) return "";
+    var g = window.DOCDRAW && window.DOCDRAW.sheets ? window.DOCDRAW.sheets[src.id || x.id] : null;
+    if (!g) return '<section class="pd-sec sk" id="sketch" hidden></section>';
+    if (!g.p || !g.p.length) return "";
+    var k = uiLang() === "th" ? "th" : "en", T = DRAW_TX[k], url = ROOT + "sheets/draw/" + g.svg,
+      alt = T[4] + (g[k] || g.th) + T[5] + g.p.length + T[6];
+    return '<section class="pd-sec sk" id="sketch" data-noi18n="1" lang="' + k + '"><h2>' + esc(T[0])
+      + '</h2><figure class="card pad skf"><div class="skp"><img src="' + esc(url) + '" width="'
+      + (window.DOCDRAW.w || 520) + '" height="' + (window.DOCDRAW.h || 320) + '" alt="' + esc(alt)
+      + '" loading="lazy" decoding="async"><button class="b line sm zoom" type="button" data-zoom="'
+      + esc(url)
+      + '" data-zoom-alt="' + esc(alt) + '">' + esc(T[2]) + '</button></div><figcaption><ol class="skl">'
+      + g.p.map(function (p) {
+        return '<li><span class="skn">' + esc(p.n) + "</span><span><b>" + esc(T[1] + " " + p.i) + "</b> "
+          + esc(p[k]) + (k === "th" && p.en ? '<small lang="en">' + esc(p.en) + "</small>" : "") + "</span></li>";
+      }).join("") + '</ol><p class="note">' + esc(T[3]) + "</p></figcaption></figure></section>";
+  }
+  function loadDraw() {
+    var box = $("sketch");
+    if (!box || !box.hidden || window.DOCDRAW || loadDraw.on) return;
+    loadDraw.on = true;
+    var s = document.createElement("script");
+    s.src = ROOT + "doc-draw.js";
+    s.async = true;
+    s.onload = function () {
+      var b = $("sketch");
+      if (b && b.hidden) b.outerHTML = secDraw();
+    };
+    document.head.appendChild(s);
+  }
   // คู่มือวิธีกรอก 8 ขั้น + ตัวอย่างที่กรอกแล้ว (ขึ้นเว็บเมื่อใบ F-02 ที่ใช้ในตัวอย่างผ่านการตรวจ)
   function guide() {
     var f2 = B.find("F-02");
@@ -489,7 +534,7 @@
         + esc(src.group || "")) + "</span><h1>" + esc(title) + "</h1>" + (!bundle && src.titleEn ? '<p class="en" lang="en">'
           + esc(src.titleEn) + "</p>" : "") + '<p class="lede">' + esc(bundle ? x.text : src.sum)
       + "</p>" + facts() + '<div id="buybox">' + buyBox() + "</div>" + trust() + "</div></div>" +
-      (mk ? secMarket() : (bundle ? secIncluded() : secOutline() + secStandards() + secRecords())
+      (mk ? secMarket() : (bundle ? secIncluded() : secOutline() + secDraw() + secStandards() + secRecords())
         + secBundles()) + secFaq();
     Array.prototype.forEach.call(document.querySelectorAll(".pd-media .frame.set img"), function (im) {
       im.addEventListener("error", function () { // no small picture for this sheet: show the plain tile
@@ -499,6 +544,7 @@
       });
     });
     mountPicker();
+    loadDraw();
     mbar();
   }
   function redrawBuy() {
@@ -539,7 +585,8 @@
       lb.setAttribute("aria-modal", "true");
       lb.setAttribute("aria-label", "ภาพตัวอย่างขนาดใหญ่");
       lb.innerHTML = '<button class="b line sm" type="button" data-lbx="1">ปิด ✕</button><img src="'
-        + esc(z.getAttribute("data-zoom")) + '" alt="ตัวอย่างหน้าแรกขนาดใหญ่">';
+        + esc(z.getAttribute("data-zoom")) + '" alt="' + esc(z.getAttribute("data-zoom-alt") || "ตัวอย่างหน้าแรกขนาดใหญ่")
+        + '">';
       document.body.appendChild(lb);
       lb.querySelector("button").focus();
       return;
