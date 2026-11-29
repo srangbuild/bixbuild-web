@@ -728,28 +728,23 @@
     var d = D, L = d.lab;
     return d.machine ? '<p class="fine">' + One(L.flag) + "</p>" : "";
   }
-  /* 28 Nov 2026 (hub Q14, owner approved the 29 drawings): the line drawing of the check points with its numbered legend.
-     Data: doc-draw.js (window.DOCDRAW, made by gen_draw_web.ps1) · picture: sheets/draw/<id>.svg next to this script.
+  /* 28 Nov 2026 (hub Q14) · 29 Nov 2026 (owner: the line drawings were hard to read): one picture for each check point, with its text.
+     Data: doc-draw.js (window.DOCDRAW, made by gen_draw_web.ps1) · pictures: sheets/draw/<id>-<n>.svg next to this script.
      Professional edition: bold = item number of the check table · free edition: its own row number ("—" = professional edition only).
-     The legend has Thai and English text. A document in another language uses the English line. The drawing cites no standard. */
+     The text is Thai and English. A document in another language uses the English line. A picture cites no standard.
+     The picture has an empty alt text, because the text under it says the same thing. */
   var DRAW_ROOT = (document.currentScript && document.currentScript.src || "").replace(/[?#].*$/, "").replace(/[^\/]*$/,
     "");
   var FIG = {
     th: {
       t: "ภาพประกอบจุดตรวจ",
       pro: "เฉพาะฉบับมืออาชีพ",
-      note: "ภาพลายเส้นแสดงตำแหน่งตรวจโดยประมาณ ไม่มีมาตราส่วน และไม่ใช่แบบก่อสร้าง · ตัวเลขในภาพตรงกับรายการ · เลขตัวหนา = เลขข้อในตารางตรวจ",
-      alt: function (t, n) {
-        return "ภาพลายเส้นจุดตรวจ " + t + " มีหมายเลข 1 ถึง " + n + " ตรงกับรายการข้างภาพ";
-      }
+      note: "✓ ควรเป็น · ✕ ต้องแก้ · วงส้ม = จุดที่ต้องดู · เลขตัวหนา = เลขข้อในตารางตรวจ · ภาพช่วยอธิบาย ไม่มีมาตราส่วน ไม่ใช่แบบก่อสร้าง ให้ยึดแบบและข้อกำหนดของงาน"
     },
     en: {
-      t: "CHECK POINT SKETCH", // capitals like the other headings of the English sheet
+      t: "CHECK POINT PICTURES", // capitals like the other headings of the English sheet
       pro: "professional edition only",
-      note: "Line sketch of the check points, not to scale and not a construction drawing · The numbers on the sketch match the list · Bold number = item number in the check table",
-      alt: function (t, n) {
-        return "Line sketch of the check points: " + t + ". Numbers 1 to " + n + " match the list beside it";
-      }
+      note: "✓ as it should be · ✕ needs correction · Orange ring = where to look · Bold number = item number in the check table · The pictures explain. They are not to scale and not construction drawings. The drawings and the specification of the job come first."
     }
   };
   function figKey(c) {
@@ -772,17 +767,14 @@
       var no = d.owned ? p.i : p.f, txt = ks.map(function (k, i) {
         return "<span" + (i ? ' class="l2"' : "") + ' lang="' + k + '">' + esc(p[k]) + "</span>";
       }).join("");
-      return '<li data-s="' + esc((p.s || []).join(" ")) + '"><span class="fn">' + esc(p.n) + '</span><span class="ft"><b class="fi">'
+      return '<li data-s="' + esc((p.s || []).join(" ")) + '"><span class="fp"><img src="' + esc(DRAW_ROOT
+        + "sheets/draw/" + d.id + "-" + p.n + ".svg") + '" width="' + window.DOCDRAW.w + '" height="'
+        + window.DOCDRAW.h + '" alt=""></span><span class="ft"><b class="fi">'
         + esc(no || "—") + "</b> " + txt + (no ? "" : ' <span class="pro" lang="' + ks[0] + '">(' + esc(FIG[ks[0]].pro)
           + ")</span>") + "</span></li>";
     }).join("");
-    return '<div class="fig keep"><h3>' + tx("t") + '</h3><div class="figb"><img src="' + esc(DRAW_ROOT
-      + "sheets/draw/"
-      + g.svg) + '" width="' + (window.DOCDRAW.w || 520) + '" height="' + (window.DOCDRAW.h || 320)
-      + '" alt="'
-      + esc(FIG[ks[0]].alt(g[ks[0]] || d.id, g.p.length)) + '" lang="' + ks[0] + '"><div class="figr"><ol class="figl">'
-      + rows
-      + '</ol><p class="fnote">' + tx("note") + "</p></div></div></div>"; // the note sits under the list, beside the picture (less paper)
+    return '<div class="fig keep"><h3>' + tx("t") + '</h3><ol class="figl n' + g.p.length + '">' + rows
+      + '</ol><p class="fnote">' + tx("note") + "</p></div>";
   }
   function proForm(m) {
     var d = D, L = d.lab, isT = /^T-/.test(d.id), intl = (d.ccs || []).some(function (c) {

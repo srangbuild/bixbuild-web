@@ -187,19 +187,34 @@
 .sumc dd { white-space:normal; }
 @media (max-width:520px) { .opt { grid-template-columns:auto 1fr; } .opt em { grid-column:2; text-align:start; font-size:19px; } }
 .inc li a em, .outl li em { white-space:normal; text-align:end; }
-/* 28 Nov 2026 (hub Q14): line drawing of the check points + numbered legend on the sheet page (product.js secDraw) */
-.skf { margin:0; display:grid; gap:14px 22px; }
-@media (min-width:760px) { .skf { grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); align-items:start; } }
-.skp { border:1px solid var(--line); border-radius:12px; overflow:hidden; background:#fff; }
-.skp img { display:block; width:100%; height:auto; aspect-ratio:520/320; }
-.skp { display:flex; flex-direction:column; }
-.skp .zoom { position:static; align-self:flex-end; margin:0 8px 8px; } /* under the picture: it never covers a number */
-.skf figcaption { margin:0; min-width:0; }
-.skl { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
-.skl li { display:grid; grid-template-columns:28px 1fr; gap:10px; align-items:start; line-height:1.45; }
-.skl li > span:last-child { min-width:0; overflow-wrap:anywhere; color:var(--ink); }
-.skl li b { color:var(--navy); font-weight:700; white-space:nowrap; }
-.skl li small { display:block; color:var(--mute); font-size:13px; }
-.skn { width:26px; height:26px; border-radius:50%; border:2px solid var(--orange-d); color:var(--orange-d); background:#fff; font:700 14px/22px "Kanit",sans-serif; text-align:center; }
-.skf .note { margin:12px 0 0; font-size:13px; }/* 29 Nov 2026 (owner: too much text on a phone): the sample picture is a short strip on a phone, so the name and the price are on the first screen. The zoom button opens the whole page. */
+/* 28 Nov 2026 (hub Q14) · 29 Nov 2026 (owner: pictures that everybody understands): one picture per check point on the sheet page (product.js secDraw) */
+.skl { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(min(150px, 100%), 1fr)); gap:10px; }
+@media (min-width:760px) { .skl { grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:14px; } }
+@media (min-width:1000px) { .skl { grid-template-columns:repeat(5, minmax(0, 1fr)); } }
+.skl li { display:flex; flex-direction:column; overflow:hidden; }
+.skb { position:relative; display:block; width:100%; padding:0; border:0; border-bottom:1px solid var(--line); background:#fff; cursor:zoom-in; }
+.skb img { display:block; width:100%; height:auto; aspect-ratio:240/170; }
+.skb:focus-visible { outline:3px solid var(--orange); outline-offset:-3px; }
+.skl p { margin:0; padding:10px 12px 12px; font-size:14.5px; line-height:1.45; color:var(--ink); overflow-wrap:anywhere; }
+.skl b { color:var(--navy); font-weight:700; }
+.skl small { display:block; margin-top:3px; color:var(--mute); font-size:13px; }
+@media (max-width:600px) { .skl small { display:none; } } /* on a phone the Thai page shows the Thai line only */
+.sk .note { margin:12px 0 0; font-size:13.5px; }
+/* 29 Nov 2026 (owner: too much text on a phone): the sample picture is a short strip on a phone, so the name and the price are on the first screen. The zoom button opens the whole page. */
 @media (max-width:600px) { .pd-media .frame:not(.set):not(.wait) { max-height:230px; } }
+/* 29 Nov 2026: sections of the product page that open and close at the heading (phone only, product.js fold) */
+.cmpd { margin:0 0 12px; }
+.cmpd > summary { cursor:pointer; font-weight:700; color:var(--navy); padding:12px 0; }
+.pd-sec .fold { flex:1; display:flex; align-items:center; gap:12px; min-height:48px; padding:0; border:0; background:none; color:inherit; font:inherit; text-align:start; cursor:pointer; }
+.pd-sec .fold::after { content:""; flex:none; width:9px; height:9px; margin-inline:auto 5px; border:solid var(--orange-d); border-width:0 2.5px 2.5px 0; transform:rotate(45deg) translate(-3px,-3px); }
+.pd-sec .fold[aria-expanded="true"]::after { transform:rotate(225deg) translate(-3px,-3px); }
+.pd-sec .fold:focus-visible { outline:3px solid var(--orange); outline-offset:3px; border-radius:6px; }
+@media (max-width:600px) {
+.pd-sec:not(.faq) { padding:14px 0 4px; border-top:1px solid var(--line); margin-top:10px; }
+.pd-sec:not(.faq) h2 { display:flex; align-items:center; }
+.pd-sec:not(.faq) h2::before { flex:none; }
+.pd-sec.shut { padding-bottom:0; }
+.pd-sec.shut h2 { margin:0; }
+}
+.pd-sec.shut .pd-body { display:none; }
+@media print { .pd-sec.shut .pd-body { display:block; } }

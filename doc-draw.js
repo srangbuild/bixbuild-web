@@ -1,11 +1,11 @@
 /*! (c) 2026 Srang | BUILD TH - srangbuild.com - All rights reserved. No copying, scraping, redistribution, model training or reuse in another product or data set without written permission. BTH-OWN-2026 */
-/* doc-draw.js: line drawings of the check points, one per check sheet. Made by gen_draw_web.ps1 from สินค้า\เช็กชีต\ภาพประกอบ (do not edit here).
-   Picture: sheets/draw/<svg> (520 x 320, black lines, orange numbers). p = points: n = number on the picture, i = item number(s) of the professional edition,
+/* doc-draw.js: pictures of the check points, one picture per point. Made by gen_draw_web.ps1 from สินค้า\เช็กชีต\ภาพประกอบ (do not edit here).
+   Picture: sheets/draw/<sheet>-<n>.svg (240 x 170) · svg = all pictures of the sheet together. p = points: n = number of the picture, i = item number(s) of the professional edition,
    s = stage numbers, f = row number(s) of the free edition ("" = the item is only in the professional edition). Used by doc.js and page/product.js. */
 window.DOCDRAW = {
-  made:"2026-11-28",
-  w:520,
-  h:320,
+  made:"2026-11-29",
+  w:240,
+  h:170,
   sheets:{
     "F-01A":{
       svg:"F-01A.svg",
@@ -16,36 +16,36 @@ window.DOCDRAW = {
         i:"1.5",
         s:[1],
         f:"2",
-        th:"สภาพเสาเข็มก่อนใช้งาน: ไม่ร้าว ไม่บิ่น ไม่โก่ง หัวเข็มได้ฉาก",
-        en:"Pile condition before use: no cracks, chips or bends, square head"
+        th:"ดูเสาเข็มก่อนใช้: ไม่ร้าว ไม่บิ่น ไม่โก่ง หัวเข็มตัดตรง",
+        en:"Look at the pile before use: no cracks, no chips, not bent, head cut square"
       },{
         n:2,
         i:"1.7, 3.1",
         s:[1,3],
         f:"3, 6",
-        th:"ตำแหน่งเข็มเทียบแนวกริด ก่อนตอกและหลังตอก",
-        en:"Pile position against the grid, before and after driving"
+        th:"มองจากด้านบน: เข็มต้องตรงจุดตัดเส้น (กรอบเขียว) ถ้าเยื้อง ให้วัดระยะแล้วจด",
+        en:"Seen from above: the pile belongs on the crossing lines (green frame). If it is off, measure and write it down"
       },{
         n:3,
         i:"2.3",
         s:[2],
         f:"",
-        th:"รอยเชื่อมรอบหัวต่อเต็มแนว แนวเข็มสองท่อนตรงกัน",
-        en:"Splice weld all round; segments in line"
+        th:"รอยต่อเข็มสองท่อน: เชื่อมเต็มรอบ และสองท่อนตรงแนวกัน",
+        en:"Joint of two pile parts: weld all the way round, both parts in one line"
       },{
         n:4,
         i:"2.4",
         s:[2],
         f:"5",
-        th:"ระยะจมของการตอก 10 ครั้งสุดท้าย",
-        en:"Set of the last 10 blows"
+        th:"ตอก 10 ครั้งสุดท้าย วัดว่าเข็มจมลงเท่าไร แล้วเทียบกับแบบ",
+        en:"Last 10 blows: measure how far the pile goes down and compare with the drawing"
       },{
         n:5,
         i:"3.3",
         s:[3],
         f:"7",
-        th:"ทดสอบความสมบูรณ์ของเข็ม",
-        en:"Pile integrity test"
+        th:"เคาะหัวเข็ม ให้เครื่องอ่านเสียงสะท้อน เพื่อดูว่าเข็มมีรอยแตกข้างในไหม",
+        en:"Tap the pile head. The meter reads the echo to show a break inside the pile"
       }]
     },
     "F-01B":{
@@ -57,36 +57,36 @@ window.DOCDRAW = {
         i:"1.5, 3.1",
         s:[1,3],
         f:"2, 6",
-        th:"ตำแหน่งเข็มเทียบแนวกริด",
-        en:"Pile position against the grid"
+        th:"มองจากด้านบน: เข็มต้องตรงจุดตัดเส้น (วงเขียว) ถ้าเยื้อง ให้วัดระยะแล้วจด",
+        en:"Seen from above: the pile belongs on the crossing lines (green ring). If it is off, measure and write it down"
       },{
         n:2,
         i:"2.2",
         s:[2],
         f:"3",
-        th:"แนวปลอกเหล็กกันดิน",
-        en:"Alignment of the temporary casing"
+        th:"ปลอกเหล็กกันดินต้องตั้งตรง ไม่เอียง",
+        en:"The steel casing stands straight, not tilted"
       },{
         n:3,
         i:"2.2",
         s:[2],
         f:"3",
-        th:"ก้นหลุมสะอาดก่อนลงเหล็ก",
-        en:"Clean hole bottom before the cage"
+        th:"ก้นหลุมต้องสะอาด ไม่มีดินโคลนค้าง ก่อนลงเหล็ก",
+        en:"The bottom of the hole is clean, no mud, before the steel goes in"
       },{
         n:4,
         i:"2.3",
         s:[2],
         f:"4",
-        th:"โครงเหล็กเสริม ระยะปลอก ลูกปูนหนุน",
-        en:"Cage, tie spacing and spacer blocks"
+        th:"โครงเหล็ก: ระยะห่างเท่ากัน และมีลูกปูนกันเหล็กชิดดิน",
+        en:"Steel cage: even spacing, with round spacers that keep the steel away from the soil"
       },{
         n:5,
         i:"3.3",
         s:[3],
         f:"7",
-        th:"ทดสอบความสมบูรณ์ของเข็ม",
-        en:"Pile integrity test"
+        th:"เคาะหัวเข็ม ให้เครื่องอ่านเสียงสะท้อน เพื่อดูว่าเข็มมีรอยแตกข้างในไหม",
+        en:"Tap the pile head. The meter reads the echo to show a break inside the pile"
       }]
     },
     "F-02":{
@@ -98,36 +98,36 @@ window.DOCDRAW = {
         i:"1.3",
         s:[1],
         f:"2",
-        th:"ระดับก้นหลุมขุดเทียบระดับอ้างอิง",
-        en:"Excavation level against the benchmark"
+        th:"วัดก้นหลุมว่าลึกตามแบบ โดยเล็งกล้องไปที่ไม้วัด",
+        en:"Measure the depth of the pit: aim the level at the measuring staff"
       },{
         n:2,
         i:"1.6",
         s:[1],
         f:"3",
-        th:"ระดับตัดหัวเข็ม และระยะฝังในฐาน",
-        en:"Pile cut-off level and embedment"
+        th:"หัวเข็มตัดเท่ากัน และโผล่เข้าไปในฐานตามแบบ",
+        en:"Pile heads are cut level and go into the footing as the drawing shows"
       },{
         n:3,
         i:"2.2",
         s:[2],
         f:"5",
-        th:"เหล็กตะแกรงฐาน ขนาด จำนวน ระยะห่าง ทิศทาง",
-        en:"Bottom mat: size, number, spacing, direction"
+        th:"เหล็กตะแกรง: ขนาด จำนวน และช่องห่างเท่ากัน",
+        en:"Steel grid: size, number, and even gaps"
       },{
         n:4,
         i:"2.3",
         s:[2],
         f:"",
-        th:"ระยะหุ้มคอนกรีตด้านล่าง (ลูกปูนหนุน)",
-        en:"Bottom cover (spacer blocks)"
+        th:"หนุนลูกปูนใต้เหล็ก ให้มีคอนกรีตหุ้มเหล็กด้านล่าง",
+        en:"Put concrete blocks under the steel, so concrete covers it from below"
       },{
         n:5,
         i:"2.4",
         s:[2],
         f:"6",
-        th:"เหล็กตอม่อ จำนวน ตำแหน่ง ขางอ ระยะทาบ",
-        en:"Starter bars: number, position, bent legs, lap"
+        th:"เหล็กเสาที่ตั้งจากฐาน: นับเส้น ดูตำแหน่ง และขางอ",
+        en:"Column bars that start in the footing: count them, check position and bent legs"
       }]
     },
     "F-03":{
@@ -139,36 +139,36 @@ window.DOCDRAW = {
         i:"2.2",
         s:[2],
         f:"3",
-        th:"ขนาดและจำนวนเหล็กหลัก (ภาพตัดเสา)",
-        en:"Size and number of main bars (column section)"
+        th:"นับเหล็กให้ครบ และวัดขนาดทุกเส้น (ภาพตัดเสา)",
+        en:"Count all bars and measure their size (cut through a column)"
       },{
         n:2,
         i:"2.3",
         s:[2],
         f:"4",
-        th:"ระยะเหล็กปลอก ช่วงถี่ใกล้จุดรองรับ",
-        en:"Stirrup spacing, closer near supports"
+        th:"เหล็กรัด: ใกล้เสาต้องถี่กว่า (กรอบส้ม)",
+        en:"Ties: closer together near the column (orange frame)"
       },{
         n:3,
         i:"2.4",
         s:[2],
         f:"5",
-        th:"ตำแหน่งและความยาวระยะทาบ",
-        en:"Lap position and length"
+        th:"เหล็กสองเส้นต่อกัน ต้องซ้อนทับยาวพอ วัดด้วยตลับเมตร",
+        en:"Two bars that join must overlap enough. Measure with a tape"
       },{
         n:4,
         i:"2.6",
         s:[2],
         f:"6",
-        th:"เหล็กเสริมพิเศษ เช่น เหล็กบนเหนือจุดรองรับ",
-        en:"Extra bars, such as top bars over the support"
+        th:"เหล็กเสริมพิเศษด้านบนตรงหัวเสา (เส้นส้ม) ต้องมี",
+        en:"The extra top steel over the column (orange bar) must be there"
       },{
         n:5,
         i:"2.9",
         s:[2],
         f:"7",
-        th:"ระยะหุ้มคอนกรีต ลูกปูนและขาตั้ง",
-        en:"Cover: spacer blocks and chairs"
+        th:"เหล็กต้องไม่แตะไม้แบบ: ล่างหนุนลูกปูน บนมีขาตั้ง",
+        en:"Steel must not touch the mould: blocks below, stands for the top steel"
       }]
     },
     "F-04":{
@@ -180,36 +180,36 @@ window.DOCDRAW = {
         i:"1.5",
         s:[1],
         f:"2",
-        th:"พื้นรองรับค้ำยัน ดินแน่น มีแผ่นรอง",
-        en:"Prop base: firm ground and sole boards"
+        th:"ค้ำยันต้องตั้งบนพื้นแน่น มีแผ่นไม้รอง ไม่จมดิน",
+        en:"Props stand on firm ground with a board under them, not sinking"
       },{
         n:2,
         i:"2.1",
         s:[2],
         f:"3",
-        th:"แนว ระดับ และขนาดภายในแบบ",
-        en:"Line, level and inside size of forms"
+        th:"วัดความกว้างข้างในแบบ และดูระดับน้ำว่าไม่เอียง",
+        en:"Measure the inside width of the mould and check that it is level"
       },{
         n:3,
         i:"2.2",
         s:[2],
         f:"4",
-        th:"ความดิ่งของแบบเสา",
-        en:"Plumb of the column form"
+        th:"แบบเสาต้องตั้งตรงเท่าลูกดิ่ง ไม่เอียง",
+        en:"The column mould stands as straight as the plumb line"
       },{
         n:4,
         i:"2.10",
         s:[2],
         f:"7",
-        th:"ความสะอาดภายในแบบ (ช่องทำความสะอาด)",
-        en:"Clean inside the forms (clean-out opening)"
+        th:"ล้างเศษไม้ ใบไม้ ตะปู ออกจากก้นแบบก่อนเท",
+        en:"Clean wood chips, leaves and nails out of the mould before the pour"
       },{
         n:5,
         i:"4.1, 4.2",
         s:[4],
         f:"9, 10",
-        th:"อายุคอนกรีตก่อนถอด ลำดับถอดค้ำยันและค้ำกลับ",
-        en:"Concrete age before striking; prop removal and back-props"
+        th:"ครบอายุคอนกรีตก่อน แล้วถอดค้ำยันตามลำดับ ไม่ถอดพร้อมกัน",
+        en:"Wait for the concrete age, then take out the props in order, not all at once"
       }]
     },
     "F-05":{
@@ -221,36 +221,36 @@ window.DOCDRAW = {
         i:"1.2",
         s:[1],
         f:"1",
-        th:"ใบตรวจผ่านเหล็กเสริม ไม้แบบ และงานระบบก่อนเท",
-        en:"Approvals of rebar, forms and services before pouring"
+        th:"ก่อนสั่งปูน เหล็ก ไม้แบบ และท่อ ต้องตรวจผ่านครบ",
+        en:"Before you order concrete: steel, mould and pipes have all passed"
       },{
         n:2,
         i:"2.1, 2.2",
         s:[2],
         f:"3, 4",
-        th:"ใบส่งคอนกรีตทุกคัน และค่ายุบตัว",
-        en:"Delivery ticket of every truck and slump"
+        th:"ดูใบส่งทุกคันรถ และวัดว่าปูนยุบลงเท่าไร",
+        en:"Read the ticket of every truck and measure how far the concrete slumps"
       },{
         n:3,
         i:"2.4",
         s:[2],
         f:"5",
-        th:"เก็บก้อนตัวอย่างพร้อมป้าย",
-        en:"Test specimens with labels"
+        th:"เก็บก้อนตัวอย่าง ติดป้ายทุกก้อน",
+        en:"Make sample cylinders, with a label on each one"
       },{
         n:4,
         i:"2.7",
         s:[2],
         f:"7",
-        th:"การจี้เขย่าทั่วถึง แนวดิ่ง",
-        en:"Vibration: complete, vertical"
+        th:"จี้ปูนตั้งตรง ไม่เอียง ไม่ลากไปมา",
+        en:"Hold the vibrator upright, do not drag it"
       },{
         n:5,
         i:"3.2",
         s:[3],
         f:"8",
-        th:"เริ่มบ่มทันทีที่ผิวเริ่มแข็ง",
-        en:"Start curing as soon as the surface sets"
+        th:"ผิวเริ่มแข็ง รีบรดน้ำหรือคลุมให้ชื้น กันแตก",
+        en:"When the surface sets, keep it wet or covered at once"
       }]
     },
     "F-06":{
@@ -262,36 +262,36 @@ window.DOCDRAW = {
         i:"1.3",
         s:[1],
         f:"1",
-        th:"แนวผนังและตำแหน่งช่องเปิด ดีดเส้นบนพื้น",
-        en:"Wall line and openings marked on the floor"
+        th:"ตีเส้นบนพื้นก่อนก่อ ดูแนวผนังและช่องประตู",
+        en:"Draw the wall lines and the door opening on the floor before the bricks"
       },{
         n:2,
         i:"2.3",
         s:[2],
         f:"4",
-        th:"เสาเอ็นและคานทับหลัง ตำแหน่ง ขนาด",
-        en:"Tie columns and lintels: position, size"
+        th:"รอบช่องหน้าต่างต้องมีเสาและคานปูน (กรอบส้ม)",
+        en:"Around the opening there is a concrete post and beam (orange frame)"
       },{
         n:3,
         i:"1.4",
         s:[1],
         f:"2",
-        th:"เหล็กหนวดกุ้งที่เสาและผนังคอนกรีต",
-        en:"Wall ties at concrete columns and walls"
+        th:"เสามีเหล็กยื่นออกมาเสียบในผนังอิฐ",
+        en:"Steel bars from the column reach into the brick wall"
       },{
         n:4,
         i:"3.2",
         s:[3],
         f:"7",
-        th:"ลวดตาข่ายที่รอยต่อวัสดุต่างชนิด",
-        en:"Mesh at joints of different materials"
+        th:"รอยต่อเสากับอิฐ ติดตาข่ายลวดก่อนฉาบ กันร้าว",
+        en:"Wire mesh over the joint of column and brick before plaster, against cracks"
       },{
         n:5,
         i:"4.2",
         s:[4],
         f:"8",
-        th:"ความเรียบและความดิ่งของผิวฉาบ",
-        en:"Flatness and plumb of the plaster"
+        th:"ผนังฉาบต้องเรียบและตรง ไม้บรรทัดทาบแล้วไม่มีช่อง",
+        en:"The plaster is flat and straight: no gap behind a straight edge"
       }]
     },
     "F-07":{
@@ -303,36 +303,36 @@ window.DOCDRAW = {
         i:"1.3",
         s:[1],
         f:"1",
-        th:"ขนาดหน้าตัดและความหนาเหล็กโครงหลังคา",
-        en:"Section size and thickness of roof members"
+        th:"วัดขนาดและความหนาเหล็กให้ตรงแบบ",
+        en:"Measure the size and the thickness of the steel"
       },{
         n:2,
         i:"1.4",
         s:[1],
         f:"2",
-        th:"ระยะห่างจันทันและแป",
-        en:"Spacing of rafters and purlins"
+        th:"วัดช่องห่างของโครงเหล็กและแป",
+        en:"Measure the spacing of the roof frame and the battens"
       },{
         n:3,
         i:"1.5",
         s:[1],
         f:"3",
-        th:"รอยเชื่อมหรือจุดยึดสกรูทุกจุดต่อ",
-        en:"Welds or screws at every joint"
+        th:"จุดต่อทุกจุดขันน็อตหรือเชื่อมครบ ไม่ขาดสักตัว",
+        en:"Every joint has all its bolts or welds, none missing"
       },{
         n:4,
         i:"1.7",
         s:[1],
         f:"",
-        th:"การยึดโครงหลังคากับโครงสร้าง",
-        en:"Fixing of the roof frame to the structure"
+        th:"โครงหลังคาต้องยึดกับคานบ้านแน่นทุกจุด",
+        en:"The roof frame is fixed to the house beam at every point"
       },{
         n:5,
         i:"2.5",
         s:[2],
         f:"7",
-        th:"ครอบสัน ครอบข้าง และแผ่นปิดรอยต่อ",
-        en:"Ridge, side caps and flashings"
+        th:"ครอบสันหลังคาต้องปิดสนิท น้ำไม่ลงในบ้าน",
+        en:"The ridge cap closes the gap, no water gets in"
       }]
     },
     "F-08":{
@@ -344,30 +344,37 @@ window.DOCDRAW = {
         i:"1.3",
         s:[1],
         f:"1",
-        th:"ผิวพื้นแห้ง สะอาด ไม่มีฝุ่น",
-        en:"Substrate dry, clean, no dust"
+        th:"พื้นต้องแห้งและสะอาดก่อนทากันซึม",
+        en:"The floor is dry and clean before the coating"
       },{
         n:2,
         i:"1.4",
         s:[1],
         f:"2",
-        th:"ความลาดเอียงพื้นลงท่อระบาย",
-        en:"Floor slope to the drain"
+        th:"พื้นต้องลาดลงท่อ น้ำไหลไปเอง ไม่ขัง",
+        en:"The floor slopes to the drain, so water runs away"
       },{
         n:3,
         i:"2.2",
         s:[2],
         f:"5",
-        th:"แผ่นเสริมที่มุมและรอยต่อ",
-        en:"Reinforcement at corners and joints"
+        th:"เสริมแผ่นที่มุมและรอยต่อพื้นกับผนัง",
+        en:"Add a strip in the corners and where floor meets wall"
       },{
         n:4,
         i:"2.5",
         s:[2],
         f:"7",
-        th:"ความสูงการทาขึ้นผนัง",
-        en:"Height of the membrane up the wall"
-      },{n:5,i:"3.1",s:[3],f:"8",th:"ทดสอบขังน้ำ",en:"Ponding test"}]
+        th:"ทาขึ้นผนังให้สูงตามแบบ วัดจากพื้น",
+        en:"Coat up the wall to the height of the drawing, measured from the floor"
+      },{
+        n:5,
+        i:"3.1",
+        s:[3],
+        f:"8",
+        th:"อุดท่อ ขังน้ำ จับเวลา แล้วดูว่าน้ำลดหรือรั่วไหม",
+        en:"Block the drain, fill with water, wait, and see if the water goes down or leaks"
+      }]
     },
     "F-09":{
       svg:"F-09.svg",
@@ -378,36 +385,36 @@ window.DOCDRAW = {
         i:"1.5",
         s:[1],
         f:"4",
-        th:"แนวเริ่มปูและผังการจัดแผ่น",
-        en:"Setting-out line and tile layout"
+        th:"เริ่มปูจากเส้นที่ตีไว้ วางผังแผ่นก่อน",
+        en:"Start from the marked lines and plan the tiles first"
       },{
         n:2,
         i:"2.1",
         s:[2],
         f:"5",
-        th:"ปาดปูนกาวด้วยเกรียงหวีเต็มพื้นที่",
-        en:"Full adhesive bed with a notched trowel"
+        th:"ปาดปูนกาวให้เต็มแผ่น ไม่แปะเป็นก้อน",
+        en:"Spread the glue over the whole tile, not in lumps"
       },{
         n:3,
         i:"2.3",
         s:[2],
         f:"6",
-        th:"ความกว้างและความตรงของร่องยาแนว",
-        en:"Width and straightness of joints"
+        th:"ร่องกระเบื้องต้องตรงและกว้างเท่ากัน",
+        en:"The joints are straight and have the same width"
       },{
         n:4,
         i:"2.4",
         s:[2],
         f:"7",
-        th:"ความต่างระดับระหว่างแผ่น",
-        en:"Lippage between tiles"
+        th:"แผ่นต่อแผ่นต้องเรียบเสมอ ไม่สะดุด",
+        en:"Tile next to tile is level, no step"
       },{
         n:5,
         i:"3.3",
         s:[3],
         f:"9",
-        th:"เคาะฟังเสียงทุกแผ่น",
-        en:"Tap test of every tile"
+        th:"เคาะทุกแผ่น เสียงโปร่งคือข้างใต้กลวง",
+        en:"Tap every tile. A hollow sound means a gap below"
       }]
     },
     "F-10":{
@@ -419,29 +426,36 @@ window.DOCDRAW = {
         i:"2.3",
         s:[2],
         f:"3",
-        th:"ขนาดสายไฟแต่ละวงจรเทียบเบรกเกอร์",
-        en:"Cable size of each circuit against its breaker"
+        th:"สายไฟต้องใหญ่พอกับเบรกเกอร์ สายเล็กไปจะร้อน",
+        en:"The wire is thick enough for its breaker. A thin wire gets hot"
       },{
         n:2,
         i:"2.4",
         s:[2],
         f:"4",
-        th:"รหัสสีสาย เส้นไฟ นิวทรัล สายดิน",
-        en:"Colour code: line, neutral, earth"
+        th:"ดูสีสายไฟ: สายไฟ (L) สายกลับ (N) สายดิน",
+        en:"Check the wire colours: live (L), return (N) and earth"
       },{
         n:3,
         i:"3.1",
         s:[3],
         f:"6",
-        th:"เมนเบรกเกอร์และเบรกเกอร์ย่อย",
-        en:"Main and branch breakers"
-      },{n:4,i:"3.2",s:[3],f:"7",th:"เครื่องตัดไฟรั่ว",en:"RCD"},{
+        th:"ตู้ไฟมีตัวตัดใหญ่ 1 ตัว (กรอบส้ม) และตัวตัดแยกแต่ละวงจร",
+        en:"The panel has 1 main switch (orange frame) and one switch for each circuit"
+      },{
+        n:4,
+        i:"3.2",
+        s:[3],
+        f:"7",
+        th:"กดปุ่ม T บนเครื่องตัดไฟรั่ว ไฟต้องตัดทันที",
+        en:"Press the T button of the leak switch: the power must cut off at once"
+      },{
         n:5,
         i:"3.3",
         s:[3],
         f:"8",
-        th:"ระบบสายดิน หลักดิน สายต่อหลักดิน",
-        en:"Earthing: earth rod and earth conductor"
+        th:"มีสายดินต่อลงหลักดินหน้าบ้าน และขันแน่น",
+        en:"The earth wire goes to a rod in the ground and is tight"
       }]
     },
     "F-11":{
@@ -453,29 +467,29 @@ window.DOCDRAW = {
         i:"1.6",
         s:[1],
         f:"2",
-        th:"ความลาดเอียงท่อระบายน้ำ",
-        en:"Slope of the drain pipes"
+        th:"ท่อน้ำทิ้งต้องลาดลง น้ำไหลไปเอง ไม่แอ่นขังน้ำ",
+        en:"The drain pipe slopes down, with no sag that holds water"
       },{
         n:2,
         i:"1.7",
         s:[1],
         f:"3",
-        th:"ท่ออากาศ ที่ดักกลิ่น ช่องล้างท่อ",
-        en:"Vent, trap and clean-out"
+        th:"ใต้อ่างมีท่อโค้งกันกลิ่น มีท่อระบายอากาศ และช่องล้างท่อ",
+        en:"Under the sink: a bend that stops smell, a vent pipe and a cleaning cap"
       },{
         n:3,
         i:"2.1",
         s:[2],
         f:"4",
-        th:"ทดสอบแรงดันท่อน้ำดีก่อนปิดงาน",
-        en:"Pressure test of supply pipes before closing"
+        th:"อัดแรงดันน้ำก่อนปิดผนัง เข็มต้องนิ่ง ไม่มีหยดน้ำ",
+        en:"Press the water pipe before you close the wall: the needle stays, no drops"
       },{
         n:4,
         i:"2.2",
         s:[2],
         f:"5",
-        th:"ทดสอบท่อระบายด้วยการขังน้ำ",
-        en:"Water test of the drains"
+        th:"อุดปลายท่อ เติมน้ำให้เต็ม จับเวลา น้ำต้องไม่ลด",
+        en:"Close the pipe end, fill it, wait: the water level must not go down"
       }]
     },
     "F-12":{
@@ -487,29 +501,29 @@ window.DOCDRAW = {
         i:"1.3",
         s:[1],
         f:"2",
-        th:"ตำแหน่งชุดในและชุดนอก ระยะเว้น",
-        en:"Indoor and outdoor unit positions and clearances"
+        th:"เว้นที่รอบเครื่องทั้งตัวในและตัวนอก ให้ลมออกได้",
+        en:"Leave space around both units, so the air can move"
       },{
         n:2,
         i:"2.6",
         s:[2],
         f:"6",
-        th:"ท่อน้ำทิ้งลาดลงตลอดแนว",
-        en:"Drain pipe slopes down all the way"
+        th:"ท่อน้ำทิ้งต้องลาดลงตลอด ไม่ตกท้องช้าง",
+        en:"The water pipe slopes down all the way, with no sag"
       },{
         n:3,
         i:"3.1",
         s:[3],
         f:"7",
-        th:"ทดสอบรั่วด้วยแรงดัน",
-        en:"Pressure leak test"
+        th:"อัดแก๊สแล้วทาน้ำสบู่ที่ข้อต่อ มีฟองคือรั่ว",
+        en:"Fill with test gas and put soap water on the joint. Bubbles mean a leak"
       },{
         n:4,
         i:"3.2",
         s:[3],
         f:"8",
-        th:"ทำสุญญากาศก่อนเปิดน้ำยา",
-        en:"Vacuum before releasing refrigerant"
+        th:"ดูดอากาศออกจากท่อให้หมด ก่อนเปิดน้ำยา",
+        en:"Pump all air out of the pipe before you open the refrigerant"
       }]
     },
     "F-13":{
@@ -521,29 +535,29 @@ window.DOCDRAW = {
         i:"2.2",
         s:[2],
         f:"3",
-        th:"ระยะและการยึดลวดแขวน",
-        en:"Hanger spacing and fixing"
+        th:"ลวดแขวนฝ้ายึดแน่น และห่างเท่ากัน",
+        en:"The ceiling wires are tight and have even spacing"
       },{
         n:2,
         i:"3.1",
         s:[3],
         f:"6",
-        th:"งานระบบเหนือฝ้าผ่านการตรวจก่อนปิด",
-        en:"Services above the ceiling checked before closing"
+        th:"เหนือฝ้า: สายไฟ ท่อน้ำ ท่อลม ตรวจผ่านก่อนปิดแผ่น",
+        en:"Above the ceiling: wires, pipes and ducts have passed before the boards close"
       },{
         n:3,
         i:"3.2",
         s:[3],
         f:"7",
-        th:"ฉนวนกันความร้อนหรือกันเสียง",
-        en:"Thermal or sound insulation"
+        th:"ฉนวนปูเต็ม ไม่มีช่องให้ร้อนหรือเสียงผ่าน",
+        en:"The insulation covers everything, no gap for heat or noise"
       },{
         n:4,
         i:"5.1",
         s:[5],
         f:"10",
-        th:"ความเรียบและระดับของฝ้า",
-        en:"Flatness and level of the ceiling"
+        th:"ฝ้าต้องเรียบเสมอแนวเลเซอร์ ไม่แอ่น",
+        en:"The ceiling is level with the laser line, no sag"
       }]
     },
     "F-14":{
@@ -555,29 +569,29 @@ window.DOCDRAW = {
         i:"2.1",
         s:[2],
         f:"3",
-        th:"อายุปูนฉาบและความชื้นของผิว",
-        en:"Plaster age and surface moisture"
+        th:"ผนังต้องแห้งพอและครบวันก่อนทาสี วัดด้วยเครื่องวัดชื้น",
+        en:"The wall is dry and old enough before paint. Use a moisture meter"
       },{
         n:2,
         i:"3.1",
         s:[3],
         f:"6",
-        th:"สีรองพื้นชนิดที่ถูกกับผิว",
-        en:"Correct primer for the surface"
+        th:"ทาสีรองพื้นก่อน และใช้ชนิดที่ถูกกับผนัง",
+        en:"Prime first, with the right primer for the wall"
       },{
         n:3,
         i:"3.4",
         s:[3],
         f:"9",
-        th:"จำนวนชั้นสีทับหน้า",
-        en:"Number of top coats"
+        th:"ทาให้ครบจำนวนชั้นตามที่ตกลง",
+        en:"Paint all the coats that were agreed"
       },{
         n:4,
         i:"4.1",
         s:[4],
         f:"10",
-        th:"ผิวสำเร็จ สีสม่ำเสมอ ไม่ด่าง",
-        en:"Even finish without patches"
+        th:"สีต้องเสมอกันทั้งผนัง ไม่ด่าง ไม่เป็นรอย",
+        en:"The colour is even, no stains, no marks"
       }]
     },
     "F-15":{
@@ -589,22 +603,22 @@ window.DOCDRAW = {
         i:"2.2",
         s:[2],
         f:"4",
-        th:"เสาเอ็นและคานทับหลังรอบช่องเปิด",
-        en:"Tie columns and lintel around the opening"
+        th:"รอบประตูหน้าต่างต้องมีเสาและคานปูน (กรอบส้ม)",
+        en:"Around the opening there is a concrete post and beam (orange frame)"
       },{
         n:2,
         i:"2.5",
         s:[2],
         f:"7",
-        th:"อุดช่องว่างรอบวงกบและยาแนว",
-        en:"Gap filling and sealant around the frame"
+        th:"อุดช่องรอบวงกบ แล้วยิงยาแนวให้เต็ม",
+        en:"Fill the gap around the frame and seal it fully"
       },{
         n:3,
         i:"4.1",
         s:[4],
         f:"11",
-        th:"ฉีดน้ำทดสอบรั่วซึม",
-        en:"Water spray test"
+        th:"ฉีดน้ำจากข้างนอก ข้างในต้องแห้ง",
+        en:"Spray water outside. The inside stays dry"
       }]
     },
     "F-16":{
@@ -616,36 +630,36 @@ window.DOCDRAW = {
         i:"2.2",
         s:[2],
         f:"4",
-        th:"การยึดโครงรองรับกับโครงหลังคา",
-        en:"Fixing of the rails to the roof structure"
+        th:"ขายึดแผงต้องขันลงถึงโครงหลังคา ไม่ใช่แค่กระเบื้อง",
+        en:"The bracket goes down to the roof frame, not only into the tile"
       },{
         n:2,
         i:"2.3",
         s:[2],
         f:"5",
-        th:"กันรั่วทุกจุดที่เจาะหรือยึดผ่านหลังคา",
-        en:"Sealing at every roof penetration"
+        th:"รูทุกรูที่เจาะหลังคาต้องปิดกันน้ำ",
+        en:"Every hole in the roof is sealed"
       },{
         n:3,
         i:"3.3",
         s:[3],
         f:"7",
-        th:"อุปกรณ์ตัดตอนและป้องกันฝั่งกระแสตรงและสลับ",
-        en:"DC and AC isolators and protection"
+        th:"มีตัวตัดไฟทั้งฝั่งแผง (DC) และฝั่งบ้าน (AC)",
+        en:"There is a switch on the panel side (DC) and on the house side (AC)"
       },{
         n:4,
         i:"3.4",
         s:[3],
         f:"8",
-        th:"การต่อลงดินของโครงแผงและอินเวอร์เตอร์",
-        en:"Earthing of frames and inverter"
+        th:"แผงและเครื่องแปลงไฟต้องต่อสายดิน",
+        en:"Panels and inverter are connected to earth"
       },{
         n:5,
         i:"1.3",
         s:[1],
         f:"2",
-        th:"ผลตรวจความแข็งแรงของโครงหลังคา",
-        en:"Strength check of the roof structure"
+        th:"มีใบตรวจว่าหลังคารับน้ำหนักแผงได้ ก่อนติดตั้ง",
+        en:"A report shows that the roof can carry the panels, before the work starts"
       }]
     },
     "F-17":{
@@ -657,36 +671,36 @@ window.DOCDRAW = {
         i:"1.2",
         s:[1],
         f:"1",
-        th:"ขนาดมิเตอร์ สายเมน และเมนเบรกเกอร์",
-        en:"Meter, main cable and main breaker size"
+        th:"มิเตอร์ สายไฟ และเบรกเกอร์ใหญ่ ต้องรับไฟได้พอกัน",
+        en:"Meter, main cable and main breaker have matching sizes"
       },{
         n:2,
         i:"2.1",
         s:[2],
         f:"3",
-        th:"วงจรเฉพาะสำหรับเครื่องชาร์จ",
-        en:"Dedicated circuit for the charger"
+        th:"เครื่องชาร์จต้องมีเบรกเกอร์ของตัวเอง ไม่แบ่งกับของอื่น",
+        en:"The charger has its own breaker, not shared"
       },{
         n:3,
         i:"2.3",
         s:[2],
         f:"5",
-        th:"เครื่องตัดไฟรั่วชนิดที่กำหนด",
-        en:"RCD of the required type"
+        th:"มีเครื่องตัดไฟรั่วสำหรับเครื่องชาร์จ กดปุ่ม T ทดสอบได้",
+        en:"There is a leak switch for the charger, with a T button to test"
       },{
         n:4,
         i:"2.4",
         s:[2],
         f:"6",
-        th:"สายดินของวงจรและหลักดิน",
-        en:"Circuit earth conductor and earth rod"
+        th:"เครื่องชาร์จต่อสายดินลงหลักดิน",
+        en:"The charger is connected to the earth rod"
       },{
         n:5,
         i:"4.1",
         s:[4],
         f:"10",
-        th:"วัดความต้านทานฉนวนและความต้านทานดิน",
-        en:"Insulation and earth resistance tests"
+        th:"ให้ช่างวัดสายไฟและสายดินด้วยเครื่องวัด แล้วจดค่า",
+        en:"The electrician measures the wires and the earth, and writes the values down"
       }]
     },
     "F-18":{
@@ -698,36 +712,36 @@ window.DOCDRAW = {
         i:"2.1",
         s:[2],
         f:"3",
-        th:"รอยร้าวที่เสา คาน พื้น ผนังรับน้ำหนัก",
-        en:"Cracks in columns, beams, slabs, load-bearing walls"
+        th:"หารอยร้าวที่เสา คาน และผนัง ถ่ายรูปเก็บไว้",
+        en:"Look for cracks in columns, beams and walls, and take photos"
       },{
         n:2,
         i:"5.1",
         s:[5],
         f:"8",
-        th:"ตู้ไฟมีเครื่องตัดไฟรั่ว กดปุ่มทดสอบ",
-        en:"Consumer unit RCD and test button"
+        th:"กดปุ่ม T ที่ตู้ไฟ ไฟต้องดับ",
+        en:"Press the T button in the panel: the light must go off"
       },{
         n:3,
         i:"6.1",
         s:[6],
         f:"10",
-        th:"ปิดก๊อกทุกจุดแล้วดูมิเตอร์น้ำ",
-        en:"All taps closed, check the water meter"
+        th:"ปิดก๊อกทุกตัว แล้วดูมิเตอร์น้ำ ถ้ายังหมุนแปลว่ารั่ว",
+        en:"Close every tap and look at the water meter. If it turns, there is a leak"
       },{
         n:4,
         i:"2.3",
         s:[2],
         f:"4",
-        th:"ใต้หลังคาและฝ้า คราบน้ำรั่ว",
-        en:"Roof space and ceiling: leak stains"
+        th:"ส่องไฟดูฝ้าและใต้หลังคา หาคราบน้ำ",
+        en:"Shine a light on the ceiling and under the roof to find water stains"
       },{
         n:5,
         i:"3.2",
         s:[3],
         f:"6",
-        th:"เคาะกระเบื้องพื้นและผนังทุกแผ่น",
-        en:"Tap every floor and wall tile"
+        th:"เคาะกระเบื้องทุกแผ่น เสียงโปร่งคือข้างใต้กลวง",
+        en:"Tap every tile. A hollow sound means a gap below"
       }]
     },
     "F-19":{
@@ -739,22 +753,22 @@ window.DOCDRAW = {
         i:"2.1",
         s:[2],
         f:"3",
-        th:"ตำแหน่งและระดับสลักยึดฐาน",
-        en:"Anchor bolt position and level"
+        th:"น็อตยึดโคนเสาต้องถูกตำแหน่งและได้ระดับ",
+        en:"The bolts at the column foot are in the right place and level"
       },{
         n:2,
         i:"3.4",
         s:[3],
         f:"8",
-        th:"รอยต่อสลักเกลียวและรอยเชื่อมหน้างาน",
-        en:"Site bolted and welded connections"
+        th:"จุดต่อ: น็อตครบ และแนวเชื่อมเต็ม",
+        en:"Joint: all bolts and a full weld"
       },{
         n:3,
         i:"4.5",
         s:[4],
         f:"10",
-        th:"ตรวจรับรวม แนว ดิ่ง ระดับ",
-        en:"Final check: line, plumb, level"
+        th:"เสาตั้งตรง คานได้ระดับ ตรวจด้วยลูกดิ่งและระดับน้ำ",
+        en:"Columns straight, beam level: use a plumb line and a level"
       }]
     },
     "F-20":{
@@ -766,36 +780,36 @@ window.DOCDRAW = {
         i:"2.1",
         s:[2],
         f:"3",
-        th:"การเตรียมขอบรอยต่อ ช่องว่าง มุมบาก",
-        en:"Edge preparation, gap and bevel"
+        th:"ก่อนเชื่อม: บากขอบเหล็กและเว้นช่องตามแบบ",
+        en:"Before the weld: cut the edges and leave the gap of the drawing"
       },{
         n:2,
         i:"3.1",
         s:[3],
         f:"4",
-        th:"ตรวจด้วยตาทุกแนวเชื่อม ขนาดขาเชื่อม",
-        en:"Visual check of every weld, leg size"
+        th:"แนวเชื่อมต้องเต็มและเรียบ ไม่มีรูหรือรอยแตก",
+        en:"The weld is full and smooth, no holes, no cracks"
       },{
         n:3,
         i:"3.2",
         s:[3],
         f:"5",
-        th:"ตรวจแบบไม่ทำลายตามที่กำหนด",
-        en:"Non-destructive testing as specified"
+        th:"ใช้เครื่องส่งเสียงหาโพรงข้างในแนวเชื่อม",
+        en:"A sound meter looks for holes inside the weld"
       },{
         n:4,
         i:"4.1",
         s:[4],
         f:"6",
-        th:"จำนวนสลักและตำแหน่งรู",
-        en:"Number of bolts and hole positions"
+        th:"รูตรงกัน น็อตครบทุกตัว",
+        en:"Holes line up and every bolt is there"
       },{
         n:5,
         i:"4.2",
         s:[4],
         f:"7",
-        th:"วิธีขันแน่นตามข้อกำหนด",
-        en:"Tightening method as specified"
+        th:"ขันน็อตด้วยประแจที่มีหน้าปัดวัดแรง",
+        en:"Tighten with a wrench that shows the force"
       }]
     },
     "F-21":{
@@ -807,22 +821,22 @@ window.DOCDRAW = {
         i:"2.1",
         s:[2],
         f:"2",
-        th:"ตำแหน่งและระดับสลักยึดหรือช่องเว้น",
-        en:"Anchor bolt or pocket position and level"
+        th:"น็อตยึดเครื่องถูกระยะ และฐานได้ระดับ",
+        en:"Machine bolts at the right distance, base level"
       },{
         n:2,
         i:"3.2",
         s:[3],
         f:"5",
-        th:"การตั้งศูนย์เพลาระหว่างตัวขับกับเครื่อง",
-        en:"Shaft alignment between driver and machine"
+        th:"แกนของมอเตอร์กับเครื่องต้องอยู่แนวเดียวกัน",
+        en:"The shaft of the motor and of the machine are in one line"
       },{
         n:3,
         i:"4.1",
         s:[4],
         f:"6",
-        th:"งานไฟฟ้า ท่อ และระบบควบคุมต่อครบ",
-        en:"Electrical, piping and controls connected"
+        th:"ไฟฟ้า ท่อ และตู้ควบคุม ต่อครบ",
+        en:"Power, pipe and control box are all connected"
       }]
     },
     "F-22":{
@@ -834,29 +848,29 @@ window.DOCDRAW = {
         i:"1.4",
         s:[1],
         f:"3",
-        th:"ฐานรองรับ พื้นแน่น มีแผ่นรอง",
-        en:"Base: firm ground and sole boards"
+        th:"ขานั่งร้านตั้งบนแผ่นไม้บนดินแน่น ไม่วางบนอิฐ",
+        en:"Scaffold legs stand on a board on firm ground, not on bricks"
       },{
         n:2,
         i:"1.5",
         s:[1],
         f:"4",
-        th:"ระยะห่างเสา คานรับ และค้ำยันทแยง",
-        en:"Spacing of standards, ledgers and bracing"
+        th:"มีเหล็กทแยง (สีส้ม) ทุกช่อง และเสาห่างเท่ากัน",
+        en:"Diagonal braces (orange) in every bay, posts evenly spaced"
       },{
         n:3,
         i:"3.1",
         s:[3],
         f:"8",
-        th:"ค้ำยันใต้แบบพื้นและคานก่อนเท",
-        en:"Props under slab and beam forms before pouring"
+        th:"ก่อนเทปูน ค้ำยันต้องครบ ขาดต้นเดียวพื้นแอ่น",
+        en:"Before the pour all props are there. One missing prop makes the floor sag"
       },{
         n:4,
         i:"3.3",
         s:[3],
         f:"",
-        th:"การถอดค้ำยัน ตามอายุหรือกำลังคอนกรีต",
-        en:"Prop removal by concrete age or strength"
+        th:"ครบวันหรือผลทดสอบปูนผ่าน จึงถอดค้ำยัน",
+        en:"Take props out only after the days or the strength test"
       }]
     },
     "F-23":{
@@ -868,36 +882,36 @@ window.DOCDRAW = {
         i:"1.1",
         s:[1],
         f:"1",
-        th:"ผู้ออกแบบและผู้คำนวณ ชื่อ เลขใบอนุญาต",
-        en:"Designer and checker: name, licence number"
+        th:"แบบมีชื่อและลายเซ็นผู้ออกแบบ ตรงกับบัตรใบอนุญาต",
+        en:"The drawing has the name and signature of the designer, the same as on the licence card"
       },{
         n:2,
         i:"1.2",
         s:[1],
         f:"2",
-        th:"รายการแบบตรงกับชุดแบบ",
-        en:"Drawing list matches the set"
+        th:"นับแบบเทียบกับสารบัญ ต้องไม่ขาดแผ่น",
+        en:"Count the drawings against the list, no sheet missing"
       },{
         n:3,
         i:"1.4",
         s:[1],
         f:"3",
-        th:"ข้อกำหนดวัสดุในแบบ",
-        en:"Material specification in the drawings"
+        th:"แบบบอกชนิดวัสดุ: คอนกรีต เหล็กเส้น เหล็กรูปพรรณ",
+        en:"The drawing names the materials: concrete, bars, steel sections"
       },{
         n:4,
         i:"1.6",
         s:[1],
         f:"4",
-        th:"ข้อมูลดินหรือรายงานสำรวจดิน",
-        en:"Soil data or site investigation report"
+        th:"มีรายงานเจาะดิน บอกชั้นดินใต้บ้าน",
+        en:"There is a soil report that shows the layers under the building"
       },{
         n:5,
         i:"2.1",
         s:[2],
         f:"5",
-        th:"สมมติฐานการออกแบบ น้ำหนักบรรทุก",
-        en:"Design assumptions: loads"
+        th:"แบบบอกน้ำหนักที่คิดไว้: คน ของ และลม",
+        en:"The drawing states the loads: people, things and wind"
       }]
     },
     "F-24":{
@@ -909,29 +923,29 @@ window.DOCDRAW = {
         i:"1.4",
         s:[1],
         f:"3",
-        th:"ตำแหน่งป้ายและระยะห่างแนวเขต",
-        en:"Sign position and distance to the boundary"
+        th:"ป้ายห่างจากแนวเขตและถนน (เส้นแดง) ตามแบบ",
+        en:"The sign keeps its distance to the boundary and the road (red line)"
       },{
         n:2,
         i:"2.1",
         s:[2],
         f:"4",
-        th:"ฐานราก ตำแหน่งสลักยึด และระดับ",
-        en:"Footing, anchor bolt position and level"
+        th:"ฐานป้าย: น็อตถูกตำแหน่งและได้ระดับ",
+        en:"Sign base: bolts in place and level"
       },{
         n:3,
         i:"2.3",
         s:[2],
         f:"5",
-        th:"โครงเหล็ก ขนาดหน้าตัด รอยเชื่อม",
-        en:"Steel frame: sections and welds"
+        th:"วัดขนาดเหล็ก และดูรอยเชื่อมทุกจุด",
+        en:"Measure the steel and look at every weld"
       },{
         n:4,
         i:"2.6",
         s:[2],
         f:"6",
-        th:"การยึดแผ่นป้ายกับโครงทุกจุด",
-        en:"Fixing of the panel at every point"
+        th:"แผ่นป้ายขันสกรูครบทุกตัว ไม่งั้นลมพัดหลุด",
+        en:"Every screw of the panel is there, or the wind pulls it off"
       }]
     },
     "T-01":{
@@ -943,15 +957,22 @@ window.DOCDRAW = {
         i:"2.1",
         s:[2],
         f:"2",
-        th:"ใบส่งคอนกรีต กำลังอัด ปริมาณ เวลา",
-        en:"Delivery ticket: strength, volume, time"
-      },{n:2,i:"2.2",s:[2],f:"3",th:"ค่ายุบตัว",en:"Slump"},{
+        th:"ใบส่งปูน: ดูความแข็งแรง ปริมาณ และเวลา ให้ตรงที่สั่ง",
+        en:"Concrete ticket: strength, volume and time match the order"
+      },{
+        n:2,
+        i:"2.2",
+        s:[2],
+        f:"3",
+        th:"ยกกรวยขึ้น แล้ววัดว่าปูนยุบลงเท่าไร",
+        en:"Lift the cone and measure how far the concrete goes down"
+      },{
         n:3,
         i:"3.1",
         s:[3],
         f:"4",
-        th:"จำนวนก้อนตัวอย่าง",
-        en:"Number of specimens"
+        th:"นับก้อนตัวอย่างให้ครบ และติดป้ายทุกก้อน",
+        en:"Count the samples and label each one"
       }]
     },
     "T-02":{
@@ -963,29 +984,29 @@ window.DOCDRAW = {
         i:"1.1",
         s:[1],
         f:"1",
-        th:"รายงานจากห้องทดสอบ",
-        en:"Report from the laboratory"
+        th:"ขอรายงานผลกดก้อนปูนจากห้องทดสอบ",
+        en:"Ask for the report of the crushing test from the laboratory"
       },{
         n:2,
         i:"2.1",
         s:[2],
         f:"2",
-        th:"กำลังอัดเฉลี่ยแต่ละชุดเทียบกำลังที่กำหนด",
-        en:"Average strength of each set against the specified strength"
+        th:"ค่าเฉลี่ยของชุด (แท่งเขียว) เทียบกับค่าที่กำหนด (เส้นแดง)",
+        en:"Compare the average of the set (green bar) with the required value (red line)"
       },{
         n:3,
         i:"2.2",
         s:[2],
         f:"3",
-        th:"ค่าของก้อนที่ต่ำที่สุดในชุด",
-        en:"Lowest single result in a set"
+        th:"ดูก้อนที่ต่ำที่สุดในชุด (แท่งแดง) แล้วเทียบเกณฑ์",
+        en:"Look at the lowest sample (red bar) and compare it with the limit"
       },{
         n:4,
         i:"3.1",
         s:[3],
         f:"4",
-        th:"ชุดที่ไม่ผ่าน แจ้งผู้ออกแบบ",
-        en:"Failed set: notify the designer"
+        th:"ชุดที่ไม่ผ่าน ต้องแจ้งผู้ออกแบบเป็นหนังสือ",
+        en:"Tell the designer in writing about every set that fails"
       }]
     },
     "T-03":{
@@ -997,29 +1018,29 @@ window.DOCDRAW = {
         i:"1.1",
         s:[1],
         f:"1",
-        th:"ใบรับรองผลิตภัณฑ์และผลทดสอบจากโรงงาน",
-        en:"Product and mill test certificates"
+        th:"เหล็กทุกมัดมีป้าย และมีใบรับรองจากโรงงาน",
+        en:"Every bundle has a tag and a certificate from the factory"
       },{
         n:2,
         i:"2.1",
         s:[2],
         f:"2",
-        th:"จำนวนตัวอย่างต่อล็อต แยกตามขนาด",
-        en:"Number of samples per lot and size"
+        th:"ตัดตัวอย่างแยกตามขนาดเหล็ก ให้ครบจำนวน",
+        en:"Cut samples from each bar size, the full number"
       },{
         n:3,
         i:"2.3",
         s:[2],
         f:"3",
-        th:"ป้ายตัวอย่าง เลข ขนาด ล็อต",
-        en:"Sample tag: number, size, lot"
+        th:"ป้ายบอกเลข ขนาด และล็อตของเหล็ก",
+        en:"The tag shows number, size and lot"
       },{
         n:4,
         i:"3.1",
         s:[3],
         f:"4",
-        th:"ผลทดสอบแรงดึง",
-        en:"Tensile test results"
+        th:"ดึงเหล็กจนขาด เพื่อดูว่ารับแรงได้เท่าไร",
+        en:"Pull the bar until it breaks to see its strength"
       }]
     },
     "T-04":{
@@ -1031,28 +1052,28 @@ window.DOCDRAW = {
         i:"1.1",
         s:[1],
         f:"1",
-        th:"ห้องทดสอบที่ได้รับความเห็นชอบ",
-        en:"Approved laboratory"
+        th:"ใช้ห้องทดสอบที่ได้รับความเห็นชอบ",
+        en:"Use a laboratory that has been approved"
       },{
         n:2,
         i:"2.1",
         s:[2],
         f:"2",
-        th:"ผู้เก็บและผู้ควบคุมงานลงชื่อ",
-        en:"Sampler and supervisor sign"
+        th:"คนเก็บตัวอย่างและผู้คุมงาน ลงชื่อทั้งสองคน",
+        en:"The sample taker and the site supervisor both sign"
       },{
         n:3,
         i:"2.3",
         s:[2],
         f:"3",
-        th:"ได้ผลทดสอบตามกำหนดและลงทะเบียน",
-        en:"Results received on time and logged"
+        th:"ถึงกำหนด ตามผล แล้วจดลงตารางทุกครั้ง",
+        en:"On the due date get the result and write it in the table"
       },{
         n:4,
         i:"3.1",
         s:[3],
         f:"4",
-        th:"ผลไม่ผ่านทุกรายการมีหนังสือแจ้ง",
+        th:"ผลไม่ผ่านทุกรายการ ต้องมีหนังสือแจ้ง",
         en:"Every failed result has a letter"
       }]
     }

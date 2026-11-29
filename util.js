@@ -19,6 +19,16 @@
       }
     }
   }
+  /* 29 Nov 2026: a page made for one language (data-lang on the html tag) and a link with ?hl=xx
+     set the language of the site before any other script reads it. */
+  try {
+    var pageLang = document.documentElement.getAttribute("data-lang") || (/[?&]hl=([a-z]{2})(?:&|$)/.exec(location.search)
+      || [])[1];
+    if (pageLang && localStorage.getItem("build_lang") !== pageLang) localStorage.setItem("build_lang",
+      pageLang);
+  } catch (e3) {
+    /* no storage in this browser: the page shows in Thai */
+  }
   window.escHtml = function (s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
