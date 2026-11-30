@@ -1642,7 +1642,7 @@ window.SITE = {
     }
   ],
   "termsDate": "30 พ.ย. 2026",
-  "privacyDate": "27 พ.ย. 2026",
+  "privacyDate": "30 พ.ย. 2026",
   "scope": "3ed",
   "sheets": [
     {

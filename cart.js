@@ -90,8 +90,8 @@
     }
   }
   function planTx(id) {
-    return B.isMarket(B.find(id)) ? "สินค้าฝากขาย" : (B.isUpd(id) ? "รับฉบับใหม่ตลอด" : "ซื้อฉบับนี้ เก็บได้ตลอด")
-      + " · " + B.LANGS[B.varOf(id)];
+    return B.isMarket(B.find(id)) ? "สินค้าฝากขาย" : "<bdi>" + (B.isUpd(id) ? "รับฉบับใหม่ตลอด" : "ซื้อฉบับนี้ เก็บได้ตลอด")
+      + "</bdi> · <bdi>" + B.LANGS[B.varOf(id)] + "</bdi>";
   }
   function draw() {
     var ids = B.cart.get(), n = ids.length, total = B.cart.total();
