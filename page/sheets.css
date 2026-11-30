@@ -23,3 +23,9 @@
 .shg[open] > summary::after { transform:rotate(225deg) translate(-2px,-2px); }
 .shg > summary:focus-visible { outline:3px solid var(--orange); outline-offset:2px; border-radius:14px; }
 .shg > .sh { margin:0 10px 10px; }
+/* 30 Nov 2026: the knowledge topics that match a search (page/sheets.js) */
+.kfind { background:#fff; border:1.5px solid var(--line); border-radius:14px; padding:12px 16px; margin:0 0 14px; }
+.kfind b { color:var(--navy); }
+.kfind ul { list-style:none; margin:6px 0 0; padding:0; display:grid; gap:8px; }
+.kfind a { font-weight:600; color:#8A3A06; }
+.kfind span { display:block; font-size:15px; color:#3B4654; }
