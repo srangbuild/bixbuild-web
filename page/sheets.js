@@ -27,6 +27,7 @@
   }
   function hit(x) {
     if (!term) return true;
+    if (B.findSheet) return B.findSheet(x, term); // 30 Nov 2026: common words and spelling mistakes (find.js)
     var t = norm(term);
     return [x.id, x.title, x.titleEn, x.group, x.sum].some(function (v) {
       return norm(v).indexOf(t) >= 0;
@@ -98,7 +99,21 @@
   /* 29 Nov 2026 (owner: too much text on a phone): on a phone the whole list shows as work groups that open and close.
      A search, a chosen group or another order shows the sheets in one list, as on a wide screen. */
   var PHONE = window.matchMedia ? window.matchMedia("(max-width:600px)") : { matches: false }, openG = {};
+  function topics() { // the knowledge topics that match the words
+    var box = $("kfind"), was = term;
+    if (!box || !B.findBox) return;
+    if (B.findNorm(term).length < 2) {
+      box.hidden = true;
+      return;
+    }
+    B.findLoad(function () {
+      if (was !== term) return;
+      box.innerHTML = B.findBox(term);
+      box.hidden = !box.innerHTML;
+    });
+  }
   function draw() {
+    topics();
     var list = sh.filter(function (x) {
       return (cur === "ทั้งหมด" || x.group === cur) && hit(x);
     }).slice().sort(order), byGroup = PHONE.matches && cur === "ทั้งหมด" && !term && sortBy === "code";
