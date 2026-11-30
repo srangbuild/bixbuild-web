@@ -392,17 +392,59 @@
     [].forEach.call(document.querySelectorAll("input[name=nlang]"), function (i) {
       i.disabled = true;
     });
-    if ($("rightInfo")) {
-      $("rightInfo").hidden = false;
-      $("rightInfo").textContent = "ล็อกตามฉบับที่ซื้อ: ใบ ภาษา และมาตรฐานเปลี่ยนไม่ได้ · กรอกข้อมูลงาน แล้วกด สร้างเอกสาร ได้เลย";
+    try { // the card is an extra: a fault in it must not stop the document that the buyer opens
+      ownView(v);
+    } catch (e) {
+      document.body.classList.remove("doc-own");
     }
+  }
+  /* 30 Nov 2026 (owner): a bought document is not "made" again. The page shows the document, what the purchase fixed (locked),
+     and only the job data that prints on its head. */
+  function chip(t, val) {
+    return '<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span><small>'
+      + t + "</small><b>" + val + "</b></span></li>";
+  }
+  function goHref(id, v) {
+    return "doc.html?item=" + encodeURIComponent(id) + "&cc=" + encodeURIComponent(v) + "&go=1";
+  }
+  function ownView(v) {
+    var id = $("sheet").value, x = sheets.filter(function (y) {
+      return y.id === id;
+    })[0] || {}, f = $("f-doc"), box = $("ownCard"), others = (OWN[id] || []).filter(function (o) {
+      return o !== v;
+    }), sv = $("site"), site = sv && sv.selectedOptions && sv.selectedOptions[0] ? sv.selectedOptions[0].textContent.trim() : "",
+      img = String(x.img || "").replace("sheets/img/", "sheets/thumb/").replace(/\.png$/, ".jpg");
+    document.body.classList.add("doc-own");
+    $("dh").innerHTML = "เอกสารของคุณ";
+    $("dp").textContent = "ค่าที่เลือกตอนซื้อล็อกไว้ให้แล้ว กรอกข้อมูลงาน ติ๊กหน้างาน แล้วพิมพ์ได้เลย";
+    box.hidden = false;
+    box.innerHTML = '<div class="card ownc">' + (img ? '<img src="' + esc(img) + '" alt="" width="300" height="424">' : "")
+      + '<div><p class="code">' + esc(B.code(x) || id) + "</p><h2>" + esc(x.title || "") + '</h2><ul class="lockl">'
+      + chip("ภาษา", esc(B.LANGS[v] || v || "")) + chip("มาตรฐาน", "ไทย") + (site ? chip("กฎหมายที่ตั้งงาน", esc(site)) : "")
+      + (x.nPro ? chip("จำนวนข้อ", esc(x.nPro)) : "") + '</ul><p class="ownb"><a class="b line sm" href="member.html#docs">เอกสารทั้งหมดของฉัน</a>'
+      + (/^[FT]-/.test(id) ? '<a class="b line sm" href="how-' + esc(id) + '.html">วิธีตรวจทีละจุด มีภาพ</a>' : "")
+      + others.map(function (o) {
+        return '<a class="b line sm" href="' + esc(goHref(id, o)) + '"><span>เปิดฉบับ</span> <span>' + esc(B.LANGS[o] || o) + "</span></a>";
+      }).join("") + "</p></div></div>";
+    if (!$("jobFold")) {
+      var d = document.createElement("details");
+      d.id = "jobFold";
+      d.innerHTML = "<summary>ข้อมูลงานบนหัวเอกสาร (ไม่บังคับ)</summary>";
+      [].slice.call(f.children).forEach(function (c) {
+        if (!c.classList.contains("opt") && c.id !== "rightInfo" && c.id !== "freeNow") d.appendChild(c);
+      });
+      f.insertBefore(d, f.firstChild);
+    }
+    $("makeBtn").textContent = "ใส่ข้อมูลนี้ในเอกสาร";
+    $("rightInfo").hidden = true;
   }
   function drawRight() {
     var vs = OWN[$("sheet").value], el = $("rightInfo");
+    if (document.body.classList.contains("doc-own")) return;
     el.hidden = !vs;
-    el.textContent = vs ? "คุณมีสิทธิ์ใบนี้: " + vs.map(function (v) {
-      return B.LANGS[v] || v;
-    }).join(" · ") + " · สร้างได้ครบทุกข้อ ในภาษาและมาตรฐานของฉบับนี้" : "";
+    el.innerHTML = vs ? "<span>คุณซื้อใบนี้แล้ว เปิดฉบับเต็มได้เลย</span> " + vs.map(function (v) {
+      return '<a class="b pri sm" href="' + esc(goHref($("sheet").value, v)) + '"><span>เปิดฉบับ</span> <span>' + esc(B.LANGS[v] || v) + "</span></a>";
+    }).join(" ") : "";
   }
   $("sheet").addEventListener("change", drawRight);
   if (B.token.get()) B.call("me", { token: B.token.get() }).then(function (r) {
@@ -1131,6 +1173,7 @@
     META = meta;
     draw();
     $("result").scrollIntoView({ block: "start" });
+    if (q.get("book") === "1" && $("bookBtn") && !$("bookBtn").hidden) $("bookBtn").click(); // from the member page: the handbook of this document
   }
   function drawPicks() {
     var el = $("pickN");

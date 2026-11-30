@@ -1,9 +1,14 @@
 /* Knowledge pages: large text, one idea per block, works on a phone and on paper */
 .k-body { font-size:17px; line-height:1.75; }
 .k-big .k-body, .k-big.k-body { font-size:20px; }
-.k-tools { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 0; }
-.k-tools button, .k-tools a { font:inherit; font-size:14.5px; font-weight:600; color:#fff; background:rgba(255,255,255,.12); border:1.5px solid rgba(255,255,255,.35); border-radius:11px; min-height:42px; padding:0 14px; cursor:pointer; display:inline-flex; align-items:center; text-decoration:none; }
-.k-tools button:hover, .k-tools a:hover { background:rgba(255,255,255,.22); }
+.k-tools { position:relative; display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 0; }
+.k-tools button, .k-tools > a, .k-share > summary, .k-share a { font:inherit; font-size:16px; font-weight:600; color:#fff; background:rgba(255,255,255,.12); border:1.5px solid rgba(255,255,255,.35); border-radius:12px; min-height:46px; padding:0 16px; cursor:pointer; display:inline-flex; align-items:center; gap:9px; text-decoration:none; }
+.k-tools svg { width:22px; height:22px; flex:none; } .k-tools .k-go { background:#C24A08; border-color:#C24A08; } .k-tools .k-go:hover { background:#A83F05; } .k-tools .k-aa { padding:0 12px; }
+@media (max-width:520px) { .k-share { position:static; } .k-share > div { left:0 !important; right:0; } }
+.k-big .k-aa { background:#fff; color:#0F2A44; } .k-share { position:relative; } .k-share > summary { list-style:none; } .k-share > summary::-webkit-details-marker { display:none; }
+.k-share > div { position:absolute; left:0; top:calc(100% + 6px); z-index:20; min-width:230px; display:grid; gap:2px; padding:6px; background:#fff; border-radius:14px; box-shadow:0 16px 40px rgba(0,0,0,.35); }
+.k-tools .k-share > div button, .k-tools .k-share > div a { background:none; border:0; color:#0F2A44; justify-content:flex-start; width:100%; box-sizing:border-box; } .k-tools .k-share > div button:hover, .k-tools .k-share > div a:hover { background:#F1F4F8; }
+.k-tools > button:hover, .k-tools > a:hover, .k-share > summary:hover { background:rgba(255,255,255,.22); }
 .k-sec { margin:26px 0; }
 .k-sec > h2 { margin-bottom:12px; }
 .k-short { background:#FFF6EF; border:1.5px solid #FFD2B3; border-radius:16px; padding:16px 18px; }

@@ -306,30 +306,71 @@
     if (b) b.focus();
   }
 
-  // ---------- 4) ลิงก์ท้ายหน้า ----------
+  // ---------- 4) ท้ายหน้า (30 พ.ย. 2026): เมนู ความปลอดภัย ลิขสิทธิ์ ชุดเดียวกันทุกหน้า ----------
+  var FI = {
+    lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+    card: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/>',
+    user: '<circle cx="12" cy="8" r="3.5"/><path d="M5 21c0-4 3-6.500 7-6.500s7 2.500 7 6.500"/>',
+    eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><path d="m4 4 16 16"/>'
+  };
   function foot() {
-    var w = document.querySelector("footer .wrap");
-    if (!w || w.querySelector(".bx-fl")) return;
-    var mail = (S.links && S.links.email) || "", adOn = !(S.ads && S.ads.on === false);
-    var p = el("p", "bx-fl", '<a href="terms.html' + pv + '">ข้อตกลงการใช้งาน</a> · <a href="privacy.html'
-      + pv + '">นโยบายความเป็นส่วนตัว</a>' + (S.consent && S.consent.on === false ? "" : ' · <button type="button" data-ck="1">ตั้งค่าคุกกี้</button>')
-      + (adOn && mail ? ' · <a href="mailto:' + esc(mail) + "?subject=" + encodeURIComponent("สนใจลงโฆษณากับ สร้าง | BUILD TH")
-        + '">ลงโฆษณา</a>' : ""));
+    var f = document.querySelector("footer"), main = document.getElementById("main");
+    if (!f && main) {
+      f = el("footer", "", '<div class="wrap"></div>');
+      main.parentNode.insertBefore(f, main.nextSibling);
+    }
+    var w = f && f.querySelector(".wrap");
+    if (!w || w.querySelector(".ft-g")) return;
+    var L = S.links || {}, mail = L.email || "", shop = Array.isArray(S.sheets) && S.sheets.length, adOn = !(S.ads
+      && S.ads.on === false);
+    var a = function (p, h, t) {
+      return '<li><a href="' + (p === here && h ? "" : p + pv) + (h ? "#" + h : "") + '">' + t + "</a></li>";
+    }, col = function (t, items) {
+      return "<div><h2>" + t + "</h2><ul>" + items.join("") + "</ul></div>";
+    }, tr = function (k, t) {
+      return '<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+        + FI[k] + "</svg><span>" + t + "</span></li>";
+    };
+    var cols = [];
+    if (shop) cols.push(col("ใบตรวจงาน", [a("guide.html", "", "งานไหนใช้ใบไหน"), a("sheets.html", "packs",
+      "แพ็กเกจตามงาน"), a("sheets.html", "list", "เลือกทีละใบ"), a("packages.html", "", "แผนรายปี บริษัท และหน่วยงานรัฐ"),
+      a("index.html", "free", "ใบฟรี ไม่ต้องสมัคร")]));
+    cols.push(col("ความรู้", [a("knowledge.html", "", "ความรู้ทั้งหมด"), a("how.html", "", "วิธีตรวจงานทีละงาน"),
+      a("knowledge.html", "permit", "ขออนุญาตก่อสร้างและโรงงาน"), a("index.html", "episodes", "คลิปทุกตอน")]));
+    cols.push(col("ซื้อและช่วยเหลือ", (shop ? [a("member.html", "", "บัญชีของฉัน และคำสั่งซื้อ"), a("cart.html", "",
+      "ตะกร้า")] : []).concat([a("member.html", "ask", "ติดต่อร้าน")], /^https:\/\//.test(L.line || "")
+        ? ['<li><a href="' + esc(L.line) + '" target="_blank" rel="noopener">LINE' + (L.lineId ? " " + esc(L.lineId) : "")
+          + "</a></li>"] : [], mail ? ['<li><a href="mailto:' + esc(mail) + '">' + esc(mail) + "</a></li>"] : [])));
+    cols.push(col("เกี่ยวกับ", [a("index.html", "about", "เกี่ยวกับเรา")].concat(shop ? [a("market.html", "",
+      "ร้านฝากขาย")] : [], [a("trust.html", "", "ความปลอดภัยและลิขสิทธิ์")], adOn && mail ? ['<li><a href="mailto:' + esc(mail)
+        + "?subject=" + encodeURIComponent("สนใจลงโฆษณากับ สร้าง | BUILD TH") + '">ลงโฆษณา</a></li>'] : [])));
+    // the notes of the page itself: one stays open, more than one folds
+    var own = [].filter.call(w.children, function (e) {
+      return e.tagName === "P" && e.textContent.trim() && !e.querySelector("#yr") && !/^©/.test(e.textContent.trim());
+    }), lg = w.querySelector(".langs"), n = own.length > 1 ? el("details", "ft-n", "<summary>ข้อควรทราบ</summary>")
+      : el("div", "ft-n");
+    own.forEach(function (p) {
+      n.appendChild(p);
+    });
+    [].forEach.call(w.children, function (e) {
+      if (e !== lg) e.hidden = true; // the old copyright line stays in the page, the scripts of the page fill its year
+    });
+    w.appendChild(el("nav", "ft-g", cols.join("")));
+    w.lastChild.setAttribute("aria-label", "เมนูท้ายหน้า");
+    w.appendChild(el("ul", "ft-t", tr("lock", "เชื่อมต่อแบบเข้ารหัส HTTPS") + tr("card",
+      "ชำระผ่าน Stripe เลขบัตรไม่ผ่านเว็บร้าน") + tr("user", "เก็บข้อมูลเท่าที่จำเป็น ขอลบได้") + tr("eye",
+        "ไม่มีคุกกี้โฆษณา ไม่ติดตามข้ามเว็บ")));
+    if (n.children.length) w.appendChild(n);
+    if (lg) w.appendChild(lg);
+    var p = el("div", "ft-l", "<p><span>© " + new Date().getFullYear() + " BUILD TH</span> <span>สงวนลิขสิทธิ์</span> · <span>ห้ามคัดลอก ดัดแปลง หรือขายต่อโดยไม่ได้รับอนุญาต ไฟล์ฉบับฟรีส่งต่อได้โดยไม่ดัดแปลง</span></p>"
+      + '<p class="bx-fl"><a href="terms.html' + pv + '">ข้อตกลงการใช้งาน</a> <a href="privacy.html' + pv
+      + '">นโยบายความเป็นส่วนตัว</a> <a href="trust.html' + pv + '">ลิขสิทธิ์และการอ้างอิง</a>' + (S.consent
+        && S.consent.on === false ? "" : ' <button type="button" data-ck="1">ตั้งค่าคุกกี้</button>') + "</p>");
     p.addEventListener("click", function (ev) {
       if (ev.target && ev.target.getAttribute && ev.target.getAttribute("data-ck")) consent(true);
     });
-    // แถวร้านและช่วยเหลือ (24 ต.ค. 2026): เข้าร้าน ตะกร้า บัญชี และช่องทางติดต่อ จากท้ายทุกหน้า
-    var L = S.links || {}, shop = Array.isArray(S.sheets) && S.sheets.length;
-    var help = [];
-    if (shop) help.push('<a href="sheets.html' + pv + '">ร้านใบตรวจงาน</a>', '<a href="cart.html'
-      + pv + '">ตะกร้า</a>', '<a href="member.html' + pv + '">บัญชีของฉัน และคำสั่งซื้อ</a>');
-    if (/^https:\/\//.test(L.line || "")) help.push('<a href="' + esc(L.line) + '" target="_blank" rel="noopener">ติดต่อร้านทาง LINE'
-      + (L.lineId ? " " + esc(L.lineId) : "") + "</a>");
-    if (mail) help.push('<a href="mailto:' + esc(mail) + '">' + esc(mail) + "</a>");
-    if (help.length) w.appendChild(el("p", "bx-fl", help.join(" · ")));
     w.appendChild(p);
   }
-
   function start() {
     foot();
     ads();

@@ -377,6 +377,7 @@
       if (r && r.width > 0 && r.height > 0) top = Math.min(top, r.top);
     });
     fab.style.bottom = top < window.innerHeight ? Math.round(window.innerHeight - top + 10) + "px" : "";
+    document.documentElement.style.setProperty("--fab-w", fab.offsetWidth + "px"); // 30 Nov 2026: the bar of the home page (.dock) keeps this space free
   }
   function start() {
     document.body.appendChild(fab);

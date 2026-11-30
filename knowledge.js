@@ -104,6 +104,18 @@
     }
   });
 
+  /* 30 Nov 2026 (owner: fewer buttons): print, share and text size stay; LINE, copy and the picture are inside "share" */
+  doc.addEventListener("click", function (ev) {
+    var d = doc.querySelector(".k-share[open]");
+    if (d && !d.contains(ev.target)) d.open = false;
+  });
+  doc.addEventListener("keydown", function (ev) {
+    var d = doc.querySelector(".k-share[open]");
+    if (d && ev.key === "Escape") {
+      d.open = false;
+      d.querySelector("summary").focus();
+    }
+  });
   [].forEach.call(doc.querySelectorAll('[data-k="share"]'), function (b) { // only where the device has a share sheet
     b.hidden = !navigator.share;
   });

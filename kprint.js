@@ -23,11 +23,11 @@
     };
   });
   // each choice: name, the parts (null = every part), pictures, what the reader gets
-  var SETS = [["ฉบับสั้น ส่งต่อได้", ["short", "law", "facts", "docs"], false,
-    "สรุป ตัวเลข และเอกสาร ส่งต่อได้ทันที"],
-    ["พร้อมขั้นตอนและภาพ", ["short", "t", "law", "steps", "docs", "facts", "mistakes"], true,
-      "ทำตามได้ทีละขั้น มีภาพประกอบ"],
-    ["ครบทั้งเรื่อง", null, true, "รวมคำศัพท์ คำถามที่พบบ่อย และแหล่งอ้างอิง"]];
+  var SETS = [["แบบย่อ อ่านจบเร็ว", ["short", "law", "facts", "docs"], false,
+    "เหมาะกับส่งต่อให้คนอื่น"],
+    ["แบบทำตามทีละขั้น มีภาพ", ["short", "t", "law", "steps", "docs", "facts", "mistakes"], true,
+      "เหมาะกับคนที่กำลังจะทำเอง"],
+    ["แบบครบทุกเรื่อง", null, true, "เหมาะกับเก็บเข้าแฟ้ม มีแหล่งอ้างอิง"]];
   function inSet(set, p) {
     if (set === SETS[0] && p.key === "law" && parts.some(function (x) { // the one-page set keeps the short numbers when the page has them
       return x.key === "facts";
@@ -120,11 +120,24 @@
     if (r) r.remove();
     doc.body.classList.remove("kp-on");
   }
-  // 30 Nov 2026 (owner's order: simpler): 3 ready choices and 1 button. The fine choices stay behind "ปรับเพิ่ม".
+  /* 30 Nov 2026 (owner: hard to understand, easy to miss): step 1 = a ready paper with a picture and the list of what is in it,
+     step 2 = a clear row to add or remove parts, step 3 = names on the paper. The print button stays in sight and says what it prints. */
+  function pages(n) { // a small picture of 1, 2 or 3 sheets of paper
+    var s = "";
+    for (var i = n - 1; i >= 0; i--) s += '<g transform="translate(' + (4 + i * 7) + " " + (4 + (n - 1 - i) * 0) + ')"><rect width="34" height="46" rx="3" fill="#fff" stroke="#9FB1C3" stroke-width="1.6"/>'
+      + (i ? "" : '<rect x="5" y="6" width="24" height="5" rx="1" fill="#0F2A44"/>' + (n > 1 ? '<rect x="5" y="15" width="24" height="11" rx="1.5" fill="#FFD9B8"/>'
+        : '<path d="M5 17h24M5 22h24" stroke="#C9D6E3" stroke-width="2"/>') + '<path d="M5 31h24M5 36h24M5 41h14" stroke="#C9D6E3" stroke-width="2"/>')
+      + "</g>";
+    return '<svg viewBox="0 0 58 54" width="58" height="54" aria-hidden="true">' + s + "</svg>";
+  }
   function choice(s, i) {
-    return '<label><input type="radio" name="set" value="' + i + '"' + (i === 0 ? " checked" : "") + "><span><b>"
-      + esc(s[0])
-      + "</b><small>" + esc(s[3]) + "</small></span></label>";
+    var inc = parts.filter(function (p) {
+      return inSet(s, p);
+    }).map(function (p) {
+      return "<span>" + esc(p.title) + "</span>";
+    });
+    return '<label><input type="radio" name="set" value="' + i + '"' + (i === 0 ? " checked" : "") + ">" + pages(i + 1) + "<span><b>"
+      + esc(s[0]) + "</b><small>" + esc(s[3]) + "</small><em>" + inc.join(" · ") + "</em></span></label>";
   }
   function tick(name, value, label, on) {
     return '<label><input type="checkbox" name="' + name + '"' + (value === "" ? "" : ' value="' + value
@@ -138,24 +151,32 @@
     var d = doc.createElement("dialog"), from = doc.activeElement;
     d.className = "kp";
     d.setAttribute("aria-labelledby", "kp-t");
-    d.innerHTML = '<form method="dialog"><div class="kp-hd"><h2 id="kp-t">พิมพ์หรือส่งต่อ</h2><button class="kp-x" value="x" aria-label="ปิด">✕</button></div>'
-      + '<fieldset class="kp-pick" aria-labelledby="kp-t">' + SETS.map(choice).join("") + "</fieldset>"
-      + '<button type="button" class="b pri kp-go" data-go="1">พิมพ์หรือบันทึกเป็น PDF</button>'
-      + '<details class="kp-more"><summary>ปรับเพิ่ม</summary><fieldset class="two"><legend>ส่วนที่จะพิมพ์</legend>'
+    d.innerHTML = '<form method="dialog"><div class="kp-hd"><h2 id="kp-t">พิมพ์ หรือบันทึกเป็น PDF</h2><button class="kp-x" value="x" aria-label="ปิด">✕</button></div>'
+      + '<div class="kp-in"><h3><i>1</i><span>เลือกแบบที่ต้องการ</span></h3><fieldset class="kp-pick" aria-label="เลือกแบบที่ต้องการ">' + SETS.map(choice).join("")
+      + '</fieldset><details class="kp-more"><summary><i>2</i><span><b>เลือกเองว่าจะพิมพ์ส่วนไหน</b><small>ไม่บังคับ แตะเพื่อเพิ่มหรือตัดออก</small></span></summary><fieldset class="two">'
       + parts.map(function (p) {
         return tick("p", p.i, p.title, inSet(SETS[0], p));
-      }).join("") + tick("pics", "", "ภาพประกอบ", SETS[0][2]) + tick("ads", "",
-        "ตัวช่วยที่ตรงกับเรื่องนี้", true)
-      + '</fieldset><div class="kp-who">' + field("to", "ถึง") + field("from", "จาก") + "</div></details></form>";
+      }).join("") + tick("pics", "", "ใส่ภาพประกอบ", SETS[0][2]) + tick("ads", "",
+        "ใส่ใบตรวจงานที่ตรงกับเรื่องนี้ ท้ายกระดาษ", true)
+      + '</fieldset></details><details class="kp-more"><summary><i>3</i><span><b>ใส่ชื่อผู้รับและผู้ส่งบนหัวกระดาษ</b><small>ไม่บังคับ ใช้เมื่อส่งต่อให้คนอื่น</small></span></summary><div class="kp-who">'
+      + field("to", "ส่งถึงใคร") + field("from", "จากใคร") + "</div></details></div>"
+      + '<div class="kp-ft"><button type="button" class="b pri kp-go" data-go="1">พิมพ์ หรือบันทึกเป็น PDF</button><p class="kp-sum"><span>จะพิมพ์</span> <b></b> <span>ส่วน</span></p></div></form>';
     doc.body.appendChild(d);
-    var f = d.querySelector("form");
+    var f = d.querySelector("form"), sum = function () {
+      var n = f.querySelectorAll('[name="p"]:checked').length;
+      d.querySelector(".kp-sum b").textContent = n + " / " + parts.length;
+      d.querySelector(".kp-go").disabled = !n;
+    };
+    sum();
     d.addEventListener("change", function (ev) {
-      if (ev.target.name !== "set") return;
-      var set = SETS[+ev.target.value];
-      [].forEach.call(f.querySelectorAll('[name="p"]'), function (c) {
-        c.checked = inSet(set, parts[+c.value]);
-      });
-      f.elements.pics.checked = set[2];
+      if (ev.target.name === "set") {
+        var set = SETS[+ev.target.value];
+        [].forEach.call(f.querySelectorAll('[name="p"]'), function (c) {
+          c.checked = inSet(set, parts[+c.value]);
+        });
+        f.elements.pics.checked = set[2];
+      }
+      sum();
     });
     d.addEventListener("click", function (ev) {
       if (!ev.target.closest("[data-go]")) return;
@@ -180,8 +201,7 @@
     });
     if (d.showModal) d.showModal();
     else d.setAttribute("open", "");
-  }
-  function print(o) { // print after the pictures are ready (3 seconds at most)
+  }  function print(o) { // print after the pictures are ready (3 seconds at most)
     var r = build(o), im = [].map.call(r.querySelectorAll("img"), function (m) {
       return m.decode ? m.decode().catch(function () {}) : null;
     });

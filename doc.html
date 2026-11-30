@@ -30,21 +30,22 @@
 <div id="hdr"></div><script src="nav.js"></script>
 <div class="demo" id="demo" hidden>โหมดทดลอง: ระบบสมาชิกยังไม่ได้ต่อกับหลังบ้าน ข้อมูลที่กรอกอยู่ในเบราว์เซอร์เครื่องนี้เท่านั้น</div>
 
-<header class="hero noprint"><div class="wrap"><span class="eyebrow">ระบบฟอร์มเอกสารอัจฉริยะ</span><h1>เลือกแล้ว <em>พิมพ์ได้ทันที</em></h1><p>เลือกใบตรวจงาน 1 หรือ 2 ภาษา เลือกมาตรฐานอ้างอิงและประเทศ แล้วกรอกค่าตามข้อกำหนดของโครงการคุณ</p></div></header>
+<header class="hero noprint"><div class="wrap"><span class="eyebrow">ระบบฟอร์มเอกสารอัจฉริยะ</span><h1 id="dh">เลือกแล้ว <em>พิมพ์ได้ทันที</em></h1><p id="dp">เลือกใบตรวจงาน 1 หรือ 2 ภาษา เลือกมาตรฐานอ้างอิงและประเทศ แล้วกรอกค่าตามข้อกำหนดของโครงการคุณ</p></div></header>
 
 <main class="wrap" id="main">
-  <section class="narrow noprint">
+  <section class="narrow noprint" id="mk">
     <div class="head"><h2 class="kn">สร้างเอกสาร</h2><p class="lead">เลือกใบตรวจงาน ภาษา มาตรฐาน และกฎหมายท้องถิ่น แล้วได้เอกสารพร้อมพิมพ์ทันที ไม่ต้องรอใบเสนอราคา</p></div>
     <p class="msg" id="msg" role="status" aria-live="polite" hidden></p>
     <div class="dn" id="loginBar" hidden><span><b>ฉบับฟรีภาษาไทยและอังกฤษ ดาวน์โหลดได้เลย ไม่ต้องสมัคร</b> · ภาษาอื่นและฉบับที่ซื้อแล้ว เข้าสู่ระบบก่อน (สมัครฟรี)</span><a class="b pri sm" id="loginLink" href="member.html">เข้าสู่ระบบหรือสมัครสมาชิก</a></div>
+    <div id="ownCard" hidden></div>
     <form class="f card pad docform" id="f-doc" novalidate>
-      <label>ใบตรวจงาน<select name="sheet" id="sheet"></select></label><p class="note" id="rightInfo" style="margin:0" hidden></p>
-      <fieldset style="border:0;padding:0;margin:0"><legend style="font-weight:600;font-size:15px;margin:0 0 2px">จำนวนภาษาบนเอกสาร</legend><div class="langpick"><label><input type="radio" name="nlang" value="1" checked> 1 ภาษา (ฟรีทุกภาษา เฉพาะข้อหลัก)</label> <label><input type="radio" name="nlang" value="2"> 2 ภาษา (จับคู่ได้ทุกคู่ ต้องซื้อ)</label></div></fieldset>
-      <div class="g3"><label><span id="l1txt">ภาษาที่ 1 (ข้อความหลัก)</span><select name="lang1" id="lang1"></select></label><label id="l2wrap">ภาษาที่ 2<select name="lang2" id="lang2"></select></label></div><p id="swapWrap" style="margin:0" hidden><button class="b line sm" type="button" id="swapPick">สลับภาษา 1 ↔ 2</button></p>
-      <fieldset style="border:0;padding:0;margin:0"><legend style="font-weight:600;font-size:15px;margin:0 0 2px">มาตรฐานและกฎหมายของประเทศ</legend><p class="note" style="margin:0 0 6px">ระบบตั้งตามประเทศของภาษาให้ เปลี่ยนได้ · ค่าตรงกันพิมพ์ค่าเดียวและอ้างอิงร่วม · ค่าต่างกันให้คุณเลือกในเอกสาร · การเทียบ 2 ประเทศต้องซื้อ</p>
+      <label class="opt">ใบตรวจงาน<select name="sheet" id="sheet"></select></label><p class="note" id="rightInfo" style="margin:0" hidden></p>
+      <fieldset class="opt" style="border:0;padding:0;margin:0"><legend style="font-weight:600;font-size:15px;margin:0 0 2px">จำนวนภาษาบนเอกสาร</legend><div class="langpick"><label><input type="radio" name="nlang" value="1" checked> 1 ภาษา (ฟรี เฉพาะข้อหลัก)</label> <label><input type="radio" name="nlang" value="2"> 2 ภาษา (จับคู่ได้ทุกคู่ ต้องซื้อ)</label></div></fieldset>
+      <div class="g3 opt"><label><span id="l1txt">ภาษาที่ 1 (ข้อความหลัก)</span><select name="lang1" id="lang1"></select></label><label id="l2wrap">ภาษาที่ 2<select name="lang2" id="lang2"></select></label></div><p class="opt" id="swapWrap" style="margin:0" hidden><button class="b line sm" type="button" id="swapPick">สลับภาษา 1 ↔ 2</button></p>
+      <fieldset class="opt" style="border:0;padding:0;margin:0"><legend style="font-weight:600;font-size:15px;margin:0 0 2px">มาตรฐานและกฎหมายของประเทศ</legend><p class="note" style="margin:0 0 6px">ระบบตั้งตามประเทศของภาษาให้ เปลี่ยนได้ · ค่าตรงกันพิมพ์ค่าเดียวและอ้างอิงร่วม · ค่าต่างกันให้คุณเลือกในเอกสาร · การเทียบ 2 ประเทศต้องซื้อ</p>
       <div class="g3"><label>ประเทศที่ 1<select name="c1" id="c1"></select></label><label>ประเทศที่ 2 (เทียบค่า)<select name="c2" id="c2"></select></label></div></fieldset>
-      <div class="note" id="ccInfo" style="margin:0"></div><div class="note" id="lawInfo" style="margin:0"></div><div id="stdBox" hidden></div><div class="note" id="c2wrapNote" style="margin:0" hidden>ทั้ง 2 ประเทศจะพิมพ์กรอบกฎหมายในภาคผนวก ข ท้ายเอกสาร</div>
-      <label data-full="1">ชื่อมาตรฐานที่โครงการใช้ (ไม่บังคับ)<input type="text" name="stdName" maxlength="80" list="stds" placeholder="เช่น ACI, Eurocode, JIS"><datalist id="stds"><option value="ACI 318"><option value="Eurocode 2"><option value="BS EN 206"><option value="JIS A 5308"><option value="ASTM C94"><option value="IEC 60364"></datalist></label>
+      <div class="note opt" id="ccInfo" style="margin:0"></div><div class="note opt" id="lawInfo" style="margin:0"></div><div class="opt" id="stdBox" hidden></div><div class="note opt" id="c2wrapNote" style="margin:0" hidden>ทั้ง 2 ประเทศจะพิมพ์กรอบกฎหมายในภาคผนวก ข ท้ายเอกสาร</div>
+      <label class="opt" data-full="1">ชื่อมาตรฐานที่โครงการใช้ (ไม่บังคับ)<input type="text" name="stdName" maxlength="80" list="stds" placeholder="เช่น ACI, Eurocode, JIS"><datalist id="stds"><option value="ACI 318"><option value="Eurocode 2"><option value="BS EN 206"><option value="JIS A 5308"><option value="ASTM C94"><option value="IEC 60364"></datalist></label>
       <div class="g3"><label>ชื่อโครงการ (ไม่บังคับ)<input type="text" name="project" maxlength="100"></label><label>ผู้รับเหมา (ไม่บังคับ)<input type="text" name="contractor" maxlength="100"></label><label>พื้นที่ตรวจ (ไม่บังคับ)<input type="text" name="location" maxlength="100"></label></div>
       <details class="jobmore"><summary>ข้อมูลงานเพิ่มเติม (ไม่บังคับ): รายละเอียด ผู้ควบคุมงาน แบบ วันที่ บริษัทหรือหน่วยงาน ที่ตั้งงาน</summary>
       <label>รายละเอียดโครงการ (ไม่บังคับ)<input type="text" name="detail" maxlength="160" placeholder="เช่น อาคาร 3 ชั้น · ชั้น 2 โซน A"></label>
@@ -52,14 +53,14 @@
       <label>วันที่ตรวจ (ไม่บังคับ)<input type="date" name="chkDate"></label>
       <div class="g3"><label>บริษัทหรือหน่วยงาน (ไม่บังคับ)<input type="text" name="org" maxlength="100"></label><label>เลขที่สัญญา / รหัสโครงการ (ไม่บังคับ)<input type="text" name="contractNo" maxlength="60"></label><label>คณะกรรมการตรวจรับ (ไม่บังคับ งานภาครัฐ)<input type="text" name="committee" maxlength="160"></label></div>
       <p class="note" style="margin:0">ข้อมูลงานที่กรอกที่นี่พิมพ์ลงหัวเอกสารให้เอง และเก็บในเครื่องนี้เท่านั้น ไม่ส่งไปที่ร้าน</p>
-      <label>ประเทศที่ตั้งงาน (กฎหมายในภาคผนวก ข ใช้ประเทศนี้)<select id="site" data-country-name="1"></select></label>
+      <label class="opt">ประเทศที่ตั้งงาน (กฎหมายในภาคผนวก ข ใช้ประเทศนี้)<select id="site" data-country-name="1"></select></label>
       <div class="g3" style="align-items:end"><label>พิกัดหน้างาน (ไม่บังคับ)<input type="text" id="geo" maxlength="40" inputmode="decimal" autocomplete="off" placeholder="13.7563,100.5018"></label><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:44px"><button class="b line sm" type="button" id="geoBtn">ใช้ตำแหน่งปัจจุบัน</button><a id="geoMap" hidden target="_blank" rel="noopener noreferrer">เปิดใน Google Maps</a><a id="geoCountry" target="_blank" rel="noopener noreferrer">เปิดแผนที่ของประเทศที่ตั้งงาน</a></div><p class="note" style="margin:0">พิกัดอยู่ในเครื่องนี้ และพิมพ์บนเอกสารเท่านั้น ระบบไม่เก็บ · แผนที่เปิดตามประเทศที่ตั้งงานที่เลือก</p></div>
       </details>
       <div class="g3" style="align-items:end"><label>งานที่บันทึกไว้ในเครื่องนี้<select id="jobPick"><option value="">งานใหม่</option></select></label><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:44px"><button class="b line sm" type="button" id="jobLoad">เปิดงานนี้</button><button class="b line sm" type="button" id="jobDel">ลบงานนี้</button></div><p class="note" style="margin:0">งานที่บันทึกอยู่ในเบราว์เซอร์ของเครื่องนี้เท่านั้น ระบบไม่ส่งขึ้นเซิร์ฟเวอร์</p></div>
-      <button class="b pri" type="submit">สร้างเอกสาร</button><div class="dn" id="freeNow" style="margin:0" hidden></div>
-      <p class="note" style="margin:0" data-full="1">ซื้อใบนี้แล้วสร้างได้ครบทุกข้อ ในภาษาและมาตรฐานของฉบับที่ซื้อ (ฉบับอังกฤษ-ไทย = ไทยและอังกฤษ มาตรฐานไทย) · ภาษาและมาตรฐานอื่นซื้อเป็นฉบับประเทศ · ฉบับฟรีมีข้อหลัก 1 ภาษา เลือกได้ทุกภาษา · 2 ภาษาต้องซื้อ · ค่าเกณฑ์นอกฉบับไทยให้กรอกตามข้อกำหนดของโครงการ ระบบไม่เดาตัวเลขแทนคุณ</p>
-      <p class="note" style="margin:0" data-s3="1">ซื้อใบนี้แล้วสร้างได้ครบทุกข้อ เป็นภาษาไทย อังกฤษ หรือสองภาษา ตามมาตรฐานไทย · ฉบับฟรีมีข้อหลัก 1 ภาษา · 2 ภาษาต้องซื้อ · ค่าเกณฑ์ที่ไม่มีในฉบับไทยให้กรอกตามข้อกำหนดของโครงการ ระบบไม่เดาตัวเลขแทนคุณ</p>
-      <p class="note" style="margin:0" data-full="1">ภาษาอื่นนอกจากไทยและอังกฤษเป็นฉบับแปล ระบบตรวจตัวเลขและช่องกรอกทุกช่อง แต่ไม่แทนการตรวจโดยผู้แปล ถ้าเอกสารไม่มีไทยหรืออังกฤษ ระบบเติมบรรทัดควบคุมอังกฤษตัวเล็กให้</p>
+      <button class="b pri" type="submit" id="makeBtn">สร้างเอกสาร</button><div class="dn" id="freeNow" style="margin:0" hidden></div>
+      <p class="note opt" style="margin:0" data-full="1">ซื้อใบนี้แล้วสร้างได้ครบทุกข้อ ในภาษาและมาตรฐานของฉบับที่ซื้อ (ฉบับอังกฤษ-ไทย = ไทยและอังกฤษ มาตรฐานไทย) · ภาษาและมาตรฐานอื่นซื้อเป็นฉบับประเทศ · ฉบับฟรีมีข้อหลัก 1 ภาษา เลือกได้ทุกภาษา · 2 ภาษาต้องซื้อ · ค่าเกณฑ์นอกฉบับไทยให้กรอกตามข้อกำหนดของโครงการ ระบบไม่เดาตัวเลขแทนคุณ</p>
+      <p class="note opt" style="margin:0" data-s3="1">ซื้อใบนี้แล้วสร้างได้ครบทุกข้อ เป็นภาษาไทย อังกฤษ หรือสองภาษา ตามมาตรฐานไทย · ฉบับฟรีมีข้อหลัก 1 ภาษา · 2 ภาษาต้องซื้อ · ค่าเกณฑ์ที่ไม่มีในฉบับไทยให้กรอกตามข้อกำหนดของโครงการ ระบบไม่เดาตัวเลขแทนคุณ</p>
+      <p class="note opt" style="margin:0" data-full="1">ภาษาอื่นนอกจากไทยและอังกฤษเป็นฉบับแปล ระบบตรวจตัวเลขและช่องกรอกทุกช่อง แต่ไม่แทนการตรวจโดยผู้แปล ถ้าเอกสารไม่มีไทยหรืออังกฤษ ระบบเติมบรรทัดควบคุมอังกฤษตัวเล็กให้</p>
     </form>
   </section>
   <section id="result" hidden>

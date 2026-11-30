@@ -1,27 +1,32 @@
 /* kprint.css (30 Nov 2026): the print dialog of the knowledge pages and the printed A4 document (kprint.js) */
-dialog.kp { width:min(480px, calc(100vw - 24px)); max-height:calc(100dvh - 24px); overflow:auto; border:0; border-radius:18px; padding:18px 20px 20px; color:var(--ink); box-shadow:0 20px 60px rgba(0,0,0,.35); }
-dialog.kp::backdrop { background:rgba(15,42,68,.55); }
-.kp-hd { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0 0 10px; }
+dialog.kp { width:min(560px, calc(100vw - 20px)); max-height:calc(100dvh - 20px); overflow:hidden; border:0; border-radius:20px; padding:0; color:var(--ink); box-shadow:0 20px 60px rgba(0,0,0,.35); }
+dialog.kp[open] { display:flex; } dialog.kp form { display:flex; flex-direction:column; min-height:0; width:100%; }
+dialog.kp::backdrop { background:rgba(15,42,68,.6); }
+.kp-hd { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:14px 18px 10px; border-bottom:1px solid var(--line); }
 .kp h2 { margin:0; font-size:22px; color:var(--navy); }
 .kp-x { font:inherit; font-size:20px; line-height:1; width:44px; height:44px; flex:none; border:0; border-radius:50%; background:#F1F4F8; color:var(--navy); cursor:pointer; }
+.kp-in { overflow:auto; padding:12px 18px 14px; display:grid; gap:12px; align-content:start; }
+.kp h3, .kp-more > summary { display:flex; align-items:center; gap:11px; margin:0; font:700 18px/1.35 "Kanit",sans-serif; color:var(--navy); }
+.kp i { font:700 16px/30px "Kanit",sans-serif; width:30px; height:30px; flex:none; border-radius:50%; background:var(--orange-d); color:#fff; text-align:center; }
 .kp fieldset { border:0; margin:0; padding:0; min-width:0; }
-.kp legend { font-weight:700; color:var(--navy); padding:0; margin:0 0 4px; }
-/* 3 ready choices: one tap, then print */
-.kp-pick { display:grid; gap:8px; }
-.kp-pick label { display:flex; align-items:center; gap:12px; min-height:64px; padding:10px 14px; border:1.5px solid var(--line); border-radius:14px; cursor:pointer; }
-.kp-pick input { width:20px; height:20px; flex:none; accent-color:var(--orange-d); }
-.kp-pick b { display:block; color:var(--navy); line-height:1.35; } .kp-pick small { display:block; font-size:14px; color:var(--mute); line-height:1.4; }
+.kp-pick { display:grid; gap:9px; }
+.kp-pick label { display:grid; grid-template-columns:22px 58px minmax(0,1fr); align-items:center; gap:12px; padding:11px 14px; border:2px solid var(--line); border-radius:16px; cursor:pointer; background:#fff; }
+.kp-pick input { width:22px; height:22px; accent-color:var(--orange-d); }
+.kp-pick b { display:block; color:var(--navy); font-size:17.5px; line-height:1.35; } .kp-pick small { display:block; font-size:15px; color:#3B4654; line-height:1.4; } .kp-pick em { display:block; font-style:normal; font-size:14px; color:var(--mute); line-height:1.45; margin-top:3px; }
 .kp-pick label:has(input:checked) { border-color:var(--orange-d); background:#FFF6EF; }
 .kp-pick label:has(input:focus-visible) { outline:3px solid var(--orange); outline-offset:1px; }
-.kp .kp-go { display:block; width:100%; min-height:52px; margin:14px 0 0; }
-.kp-more { margin:10px 0 0; } .kp-more > summary { min-height:44px; display:flex; align-items:center; gap:8px; color:var(--navy); font-weight:600; cursor:pointer; list-style:none; }
-.kp-more > summary::-webkit-details-marker { display:none; } .kp-more > summary::before { content:"+"; width:24px; height:24px; border-radius:50%; background:#F1F4F8; display:grid; place-items:center; font-weight:700; } .kp-more[open] > summary::before { content:"\2212"; }
-.kp-more fieldset { border-top:1px solid var(--line); padding:10px 0 4px; }
-.kp-more fieldset label { display:flex; align-items:center; gap:10px; min-height:42px; font-size:16px; cursor:pointer; }
-.kp-more input[type="checkbox"] { width:21px; height:21px; flex:none; accent-color:var(--orange-d); }
-.kp-who { display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:4px 0 0; } .kp-who span { display:block; font-size:14px; color:var(--mute); }
-.kp-who input { width:100%; box-sizing:border-box; font:inherit; font-size:16px; padding:9px 11px; border:1.5px solid var(--line); border-radius:11px; }
-@media (min-width:520px) { .kp-more fieldset.two { display:grid; grid-template-columns:1fr 1fr; gap:0 12px; } .kp-more fieldset.two legend { grid-column:1 / -1; } }
+.kp-more { border:2px solid var(--line); border-radius:16px; background:#fff; } .kp-more > summary { min-height:60px; padding:8px 14px; cursor:pointer; list-style:none; }
+.kp-more > summary::-webkit-details-marker { display:none; } .kp-more > summary::after { content:"+"; margin-left:auto; width:34px; height:34px; flex:none; border-radius:50%; background:#FFF1E6; color:var(--orange-d); display:grid; place-items:center; font-size:22px; } .kp-more[open] > summary::after { content:"\2212"; }
+.kp-more b { display:block; font-weight:700; } .kp-more small { display:block; font:400 14.5px/1.35 "IBM Plex Sans Thai",sans-serif; color:var(--mute); }
+.kp-more fieldset, .kp-who { padding:2px 14px 12px; }
+.kp-more fieldset.two { display:grid; grid-template-columns:minmax(0,1fr); }
+.kp-more fieldset label { display:flex; align-items:center; gap:11px; min-height:46px; font-size:16.5px; cursor:pointer; border-top:1px solid #EEF1F5; }
+.kp-more input[type="checkbox"] { width:23px; height:23px; flex:none; accent-color:var(--orange-d); }
+.kp-who { display:grid; grid-template-columns:1fr 1fr; gap:10px; } .kp-who span { display:block; font-size:15px; color:#3B4654; }
+.kp-who input { width:100%; box-sizing:border-box; font:inherit; font-size:16px; min-height:46px; padding:9px 11px; border:1.5px solid #C9D1D9; border-radius:11px; }
+.kp-ft { padding:12px 18px calc(12px + env(safe-area-inset-bottom)); border-top:1px solid var(--line); background:#fff; } .kp .kp-go { display:block; width:100%; min-height:54px; margin:0; font-size:18px; } .kp .kp-go:disabled { opacity:.5; }
+.kp-sum { margin:6px 0 0; text-align:center; font-size:15px; color:#3B4654; } .kp-sum b { color:var(--navy); }
+@media (min-width:520px) { .kp-more fieldset.two { display:grid; grid-template-columns:1fr 1fr; gap:0 14px; } }
 #kpRoot { display:none; }
 @media print {
   @page { size:A4 portrait; margin:0; }
