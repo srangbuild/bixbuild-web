@@ -822,6 +822,18 @@ window.BUILD.itemHref = function (x) {
   var file = it && it.id === id ? B.pageOf(it) : "", keep = B.preview;
   return file ? file + keep : "product.html" + (keep ? keep + "&" : "?") + "id=" + encodeURIComponent(id);
 };
+/* 30 Nov 2026 (council): the price of n users for a year. Each tier has its price per user, and nobody pays more than the start of the next tier. */
+window.BUILD.seatPrice = function (list, n) {
+  var biz = (window.SITE || {}).biz || {}, t = (list || []).slice().sort(function (a, b) {
+    return a.seats - b.seats;
+  }), i = t.length - 1;
+  n = Math.floor(+n || 0);
+  if (!t.length || n < t[0].seats) return 0;
+  while (t[i].seats > n) i--;
+  var one = Math.round(t[i].price / t[i].seats), unit = t[i + 1] ? one : +biz.extraSeat || one;
+  var sum = t[i].price + (n - t[i].seats) * unit;
+  return t[i + 1] ? Math.min(sum, t[i + 1].price) : sum;
+};
 /* 29 Nov 2026: a strip of n check-point pictures of a pack or a sheet. The pictures only decorate: the text beside them says the same. */
 window.BUILD.pics = function (x, n) {
   var BEST = {

@@ -915,7 +915,7 @@ window.SITE = {
     "docOn": true,
     "docFactor": 1.5,
     "edFactor": 1.5,
-    "deliver": "doc"
+    "deliver": "doc", "thOnly": true
   },
   "sheetsNext": [
     "งานรั้วและประตูรั้ว",
@@ -1108,7 +1108,7 @@ window.SITE = {
         "F-15",
         "F-18"
       ],
-      "price": 1290,
+      "price": 1390,
       "sale": true,
       "priceU": 1990
     },
@@ -1641,7 +1641,7 @@ window.SITE = {
       "href": "member.html#ask"
     }
   ],
-  "termsDate": "28 พ.ย. 2026",
+  "termsDate": "30 พ.ย. 2026",
   "privacyDate": "27 พ.ย. 2026",
   "scope": "3ed",
   "sheets": [
@@ -4236,15 +4236,6 @@ window.SITE = {
         "price": 52490
       }
     ],
-    "b2g": [
-      {
-        "seats": 10,
-        "price": 23900
-      },
-      {
-        "seats": 30,
-        "price": 62990
-      }
-    ]
+    "b2g": [ { "seats": 5, "price": 13490 }, { "seats": 10, "price": 23900 }, { "seats": 25, "price": 52490 } ]
   }
 };
