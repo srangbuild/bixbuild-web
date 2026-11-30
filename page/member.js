@@ -2318,7 +2318,13 @@
     }
     if (t.dataset.upg) {
       var uid0 = t.dataset.upg;
-      run(B.call("order", { items: [uid0 + "+U"] }).then(function () {
+      // 30 พ.ย. 2026: ช่วงขายออนไลน์เฉพาะผู้ซื้อในไทย (pay.thOnly) ยืนยันก่อนสร้างคำสั่งซื้ออัปเกรด
+      var upBody = { items: [uid0 + "+U"] };
+      if (B.P.thOnly === true) {
+        if (!confirm("ตอนนี้ร้านขายออนไลน์ให้ผู้ซื้อในประเทศไทย ยืนยันว่าคุณซื้อในประเทศไทย")) return;
+        upBody.inTh = true;
+      }
+      run(B.call("order", upBody).then(function () {
         return refresh(true).then(function () {
           go("orders");
           say("สร้างคำสั่งซื้ออัปเกรด " + uid0 + " แล้ว จ่ายเฉพาะส่วนต่าง");

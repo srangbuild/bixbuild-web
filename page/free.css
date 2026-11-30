@@ -12,8 +12,8 @@
   .lg b { display:block; font-size:14px; color:var(--navy); white-space:nowrap; } .lg span { display:block; font-size:10px; color:var(--mute); line-height:1.3; }
   .ti { padding:8px 12px; text-align:center; display:flex; flex-direction:column; justify-content:center; }
   .ti small { font-size:11px; font-weight:700; color:#C24A08; letter-spacing:.3px; }
-  .ti h1 { font-family:"Kanit","Leelawadee UI",sans-serif; font-size:21px; line-height:1.25; margin:2px 0 0; }
-  .ti h2 { font:700 14px/1.25 Arial,sans-serif; color:#26313F; margin:3px 0 0; }
+  .bar h1 { margin:0; font-size:17px; font-weight:700; line-height:1.3; }
+  .ti h2 { font-family:"Kanit","Leelawadee UI",sans-serif; font-size:21px; line-height:1.25; margin:2px 0 0; }
   .cd { border-left:1.3px solid #111; display:grid; grid-template-rows:1fr 1fr; font-size:10.5px; font-weight:700; }
   .cd div { padding:6px 8px; } .cd div:first-child { border-bottom:1.3px solid #111; }
   .info { display:grid; grid-template-columns:1fr 1fr; border:1.6px solid #111; border-top:0; font-size:12.5px; }
@@ -28,7 +28,7 @@
   .note { margin-top:10px; font-size:12.5px; border:1px solid #C24A08; background:#FFF6EF; padding:8px 12px; break-inside:avoid; } .note .en { font-size:11px; }
   .sig { display:grid; grid-template-columns:1fr 1fr; border:1.6px solid #111; margin-top:10px; break-inside:avoid; }
   .sig > div { font-size:12px; } .sig > div:first-child { border-right:1.2px solid #111; }
-  .sig h4 { margin:0; background:#D9DCE0; font-size:12px; padding:4px 9px; border-bottom:1.2px solid #111; } .sig h4 .en { display:inline; margin-left:6px; }
+  .sig h3 { margin:0; background:#D9DCE0; font-size:12px; padding:4px 9px; border-bottom:1.2px solid #111; } .sig h3 .en { display:inline; margin-left:6px; }
   .sig p { margin:0; padding:7px 9px 0; display:flex; gap:6px; align-items:flex-end; white-space:nowrap; } .sig p:last-child { padding-bottom:9px; }
   .sig p i { font:10px Arial,sans-serif; color:var(--mute); font-style:normal; } .sig p span { flex:1; border-bottom:1px dotted #333; height:20px; }
   .more { margin-top:10px; font-size:12px; border:1.2px solid var(--orange); padding:7px 12px; break-inside:avoid; } .more b { color:#C24A08; }
@@ -39,6 +39,8 @@
   @media screen and (max-width:720px) { body:not(.shot) .sheet { width:auto; min-height:0; padding:14px; } body:not(.shot) .hd { grid-template-columns:1fr; } body:not(.shot) .info, body:not(.shot) .sig { grid-template-columns:1fr; } }
   @media print { html { -webkit-print-color-adjust:exact; print-color-adjust:exact; } body { background:#fff; } .bar { display:none; } .sheet { box-shadow:none; margin:0; width:210mm; max-width:none; height:297mm; min-height:0; page-break-after:always; } .sheet:last-child { page-break-after:auto; } }
   /* 29 Nov 2026: the small print of the form is readable on a phone screen (the printed sheet keeps its sizes) */
+  /* 30 Nov 2026: on a phone the boxes are in one column, so the lines between columns are not needed */
+  @media screen and (max-width:720px) { body:not(.shot) .lg, body:not(.shot) .info div:first-child { border-right:0; } body:not(.shot) .cd { border-left:0; border-top:1.3px solid #111; } body:not(.shot) .sig > div:first-child { border-right:0; border-bottom:1.2px solid #111; } }
   /* 29 Nov 2026 (C95): on a phone the item column was one word wide */
   @media screen and (max-width:720px) { body:not(.shot) th, body:not(.shot) td { padding:8px 6px; } body:not(.shot) td.n { width:30px; } body:not(.shot) td.c { width:48px; } body:not(.shot) td.r { width:62px; } body:not(.shot) td.it { font-size:16px; } }
-  @media screen and (max-width:720px) { body:not(.shot) .sheet .lgd, body:not(.shot) .sheet .note, body:not(.shot) .sheet .more, body:not(.shot) .sheet .info, body:not(.shot) .sheet .cd, body:not(.shot) .sheet .sig > div, body:not(.shot) .sheet .sig h4 { font-size:14px; } body:not(.shot) .sheet .foot, body:not(.shot) .sheet .info i, body:not(.shot) .sheet .note .en { font-size:12.5px; } }
+  @media screen and (max-width:720px) { body:not(.shot) .sheet .lgd, body:not(.shot) .sheet .note, body:not(.shot) .sheet .more, body:not(.shot) .sheet .info, body:not(.shot) .sheet .cd, body:not(.shot) .sheet .sig > div, body:not(.shot) .sheet .sig h3 { font-size:14px; } body:not(.shot) .sheet .foot, body:not(.shot) .sheet .info i, body:not(.shot) .sheet .note .en { font-size:12.5px; } }

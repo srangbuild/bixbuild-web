@@ -69,7 +69,8 @@
     var cl = B.cfg && x ? B.cfg.line(x.id) : "", ed = B.isCtry(B.varOf(id)) ? "" : B.LANGS[B.varOf(id)]
       || "";
     // 30 พ.ย. 2026: แยกข้อความเป็นชิ้น (bdi) เพราะตัวแปลภาษาจับทั้งชิ้นข้อความ ถ้ารวมกันบรรทัดนี้จะค้างเป็นไทย
-    return "<bdi>" + (B.isUpd(id) ? "รับฉบับใหม่ตลอด" : "ซื้อฉบับนี้ เก็บได้ตลอด") + "</bdi>" + (cl || ed
+    return "<bdi>" + (B.isUpd(id) ? "รับฉบับใหม่ตลอด" : "ซื้อฉบับนี้ เก็บได้ตลอด") + "</bdi>" + (cl
+      || ed
       ? " · <bdi>" + esc(cl || ed) + "</bdi>" : "");
   }
   function trackUrl(o) {
@@ -487,8 +488,14 @@
         return (o.status === ST.wait || o.status === ST.reject) && sameItems(o.items, ids);
       })[0];
       var code = $("promo") ? $("promo").value.trim().toUpperCase() : ""; // มีโค้ดส่วนลด = สร้างคำสั่งซื้อใหม่เสมอ เพื่อให้หลังบ้านคิดยอดด้วยโค้ด
-      return reuse && !code ? { order: reuse, reused: true } : B.call("order", code ? { items: ids,
-        code: code } : { items: ids });
+      // 30 พ.ย. 2026: คำยืนยันซื้อในไทยส่งไปเก็บกับคำสั่งซื้อ · คำสั่งซื้อเดิมที่ยังไม่มีคำยืนยัน (inTh === false) บันทึกเพิ่มก่อนชำระ
+      var th = !!(f.elements.inTh && f.elements.inTh.checked), body = { items: ids };
+      if (code) body.code = code;
+      if (th) body.inTh = true;
+      if (!reuse || code) return B.call("order", body);
+      return (th && reuse.inTh === false ? B.call("thOk", { order: reuse.id, inTh: true }) : Promise.resolve(null)).then(function (r) {
+        return { order: (r && r.order) || reuse, reused: true };
+      });
     }).then(function (r) {
       var o = r.order;
       B.cart.clear();

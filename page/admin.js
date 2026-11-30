@@ -1,6 +1,6 @@
 (function () {
   "use strict";
-  var NEED_API = "2026-11-22f"; // รุ่นล่าสุดของ รายได้\หลังบ้านสมาชิก\Code.gs (แก้ทุกครั้งที่เปลี่ยน VERSION ในไฟล์นั้น)
+  var NEED_API = "2026-11-30a"; // รุ่นล่าสุดของ รายได้\หลังบ้านสมาชิก\Code.gs (แก้ทุกครั้งที่เปลี่ยน VERSION ในไฟล์นั้น)
   // 21 Nov 2026 (R3): the working copy of this device has its own key · build_site_draft now belongs to mode.js (preview) and the local test pages
   var KEY = "build_admin_work";
   try {
@@ -819,6 +819,16 @@
       + money(max) + '"><line x1="' + pad + '" x2="' + W + '" y1="' + (H - 18) + '" y2="' + (H - 18)
       + '" stroke="#D8DEE6"/><text x="0" y="12">' + esc(money(max)) + "</text>" + bars + lab + "</svg>";
   }
+  // 30 พ.ย. 2026: คำยืนยันซื้อในไทย และประเทศของผู้จ่ายที่ Stripe รายงาน (หลังบ้าน 30a) · ประเทศอื่นแสดงตัวหนา ร้านตัดสินเอง
+  function thLine(o) {
+    var c = o.cty, far = !!(c && ((c.card && c.card !== "TH") || (c.bill && c.bill !== "TH"))), t = c
+      ? "ประเทศที่ออกบัตร " + esc(c.card || (c.kind === "promptpay" ? "พร้อมเพย์" : "ไม่มีข้อมูล"))
+      + " · ที่อยู่เรียกเก็บเงิน " + esc(c.bill
+        || "ไม่มีข้อมูล") : "";
+    return (o.thAt ? "ผู้ซื้อยืนยันว่าซื้อในไทย " + esc(wh(o.thAt)) + "<br>" : "") + (t ? (far ? "<b>"
+      + t + " (ตรวจ)</b>"
+      : t) + "<br>" : "");
+  }
   function orderRowHtml(o) {
     var acts = o.status === "รอตรวจ" ? '<button class="sm" type="button" data-sh="slip" data-id="'
       + esc(o.id) + '">ดูสลิป</button>' + (SHOP && SHOP.setup && SHOP.setup.slipAuto ? '<button class="sm" type="button" data-sh="autochk" data-id="'
@@ -837,7 +847,8 @@
     if (o.receiptUrl && /\/receipt\.html\?/.test(o.receiptUrl)) acts += '<a class="btn sm" href="'
       + esc(o.receiptUrl) + '" target="_blank" rel="noopener">ใบเสร็จ' + (o.receipt ? " " + esc(o.receipt) : "")
       + "</a>";
-    '<button class="sm" type="button" data-sh="trk" data-url="' + esc(o.trackUrl) + '">คัดลอกลิงก์ติดตาม</button>';
+    if (o.trackUrl) acts += '<button class="sm" type="button" data-sh="trk" data-url="' + esc(o.trackUrl)
+      + '">คัดลอกลิงก์ติดตาม</button>';
     return "<tr><td><b>" + esc(o.id) + "</b><br><small>" + esc(wh(o.created)) + "</small></td><td>"
       + esc(o.email || "(ลบบัญชีแล้ว)") + "</td><td>" + o.items.map(function (id) {
         return esc(id);
@@ -846,6 +857,7 @@
           + (o.payState && o.status !== "ชำระแล้ว" ? " (" + esc({ pending: "รอผล", failed: "ไม่สำเร็จ",
             expired: "หมดอายุ", successful: "สำเร็จ" }[o.payState] || o.payState) + ")" : "") + "<br>" : "")
       + (o.okAt ? "ยืนยัน " + esc(wh(o.okAt)) + (o.okBy ? " โดย " + esc(o.okBy) : "") + "<br>" : "")
+      + thLine(o)
       + (o.dl1 ? "เปิดไฟล์ " + o.dlN + " ครั้ง ครั้งแรก " + esc(wh(o.dl1)) : o.status === "ชำระแล้ว"
         ? "ยังไม่เปิดไฟล์" : "") + (o.ship ? "<br>ส่งพัสดุ " + esc(o.ship.carrier) + " " + esc(o.ship.no)
           + " · " + esc(o.ship.at) : "") + (o.shipTo ? "<br><b>ส่งถึง</b> " + esc(o.shipTo) : "")
@@ -944,8 +956,10 @@
         + "</span><span>" + t + (d ? "<small>" + d + "</small>" : "") + "</span></li>");
     };
     // รุ่นหลังบ้าน (23 ต.ค. 2026): เทียบรุ่นที่ทำงานอยู่จริงกับรุ่นล่าสุดในเครื่อง · ไม่ตรง = ต้องวาง Code.gs ใหม่แล้ว Deploy แบบ New version
-    add(su.version === NEED_API ? "ok" : "no", "รุ่นหลังบ้าน " + esc(su.version || "เก่ากว่า 2026-10-19"),
-      su.version === NEED_API ? "ล่าสุดแล้ว" : "รุ่นล่าสุดคือ " + NEED_API + " · วางไฟล์ รายได้\\หลังบ้านสมาชิก\\Code.gs ทับในโปรเจกต์ Apps Script → บันทึก → รัน setup → Deploy → Manage deployments → New version");
+    // 30 พ.ย. 2026: หลังบ้านรุ่นที่ใหม่กว่า NEED_API ก็ถือว่าล่าสุด (รหัสรุ่นเรียงตามตัวอักษรได้)
+    var apiOk = String(su.version || "") >= NEED_API;
+    add(apiOk ? "ok" : "no", "รุ่นหลังบ้าน " + esc(su.version || "เก่ากว่า 2026-10-19"),
+      apiOk ? "ล่าสุดแล้ว" : "รุ่นล่าสุดคือ " + NEED_API + " · วางไฟล์ รายได้\\หลังบ้านสมาชิก\\Code.gs ทับในโปรเจกต์ Apps Script → บันทึก → รัน setup → Deploy → Manage deployments → New version");
     add(su.site ? "ok" : "no", "SITE_URL ของหลังบ้าน", su.site ? esc(su.site) : "ตั้งใน Script properties ให้ตรงกับที่อยู่เว็บ");
     add(su.payOn ? "ok" : "wa", "เปิดรับชำระเงินในเว็บ", su.payOn ? "" : "ติ๊กในแท็บ สมาชิกและชำระเงิน แล้วบันทึกและอัปโหลด data.js");
     add(su.sellable.length ? "ok" : "wa", "ใบที่ขายได้ตอนนี้ " + su.sellable.length + " ใบ", su.sellable.length
@@ -1467,7 +1481,8 @@
     var head = ["เลขคำสั่งซื้อ", "สร้างเมื่อ", "อีเมล", "รายการ", "ยอด (บาท)", "สถานะ", "หมายเหตุ",
       "แนบสลิปเมื่อ", "ลูกค้าแจ้งโอน", "ยืนยันเมื่อ", "ยืนยันโดย", "เปิดไฟล์ครั้งแรก",
       "เปิดไฟล์ (ครั้ง)", "ช่องทางชำระ", "รหัสรายการชำระ (Opn)", "ขนส่ง", "เลขพัสดุ",
-      "ลิงก์ติดตามคำสั่งซื้อ", "เลขที่ใบเสร็จ"];
+      "ลิงก์ติดตามคำสั่งซื้อ", "เลขที่ใบเสร็จ", "ยืนยันซื้อในไทยเมื่อ", "ประเทศที่ออกบัตร",
+      "ประเทศที่อยู่เรียกเก็บเงิน"];
     var q = function (v) {
       v = String(v == null ? "" : v);
       if (/^[\s]*[=+\-@]|^[\t\r]/.test(v)) v = "'" + v; // กันสูตรในไฟล์ CSV (รวมกรณีขึ้นต้นด้วยช่องว่าง แท็บ หรือขึ้นบรรทัด)
@@ -1476,7 +1491,8 @@
     var lines = [head.map(q).join(",")].concat(SHOP.orders.map(function (o) {
       return [o.id, o.created, o.email, o.items.join(" "), o.amount, o.status, o.note, o.slipAt, o.paidAt,
         o.okAt, o.okBy, o.dl1, o.dlN, o.method || "", o.charge || "", o.ship ? o.ship.carrier : "",
-        o.ship ? o.ship.no : "", o.trackUrl || "", o.receipt || ""].map(q).join(",");
+        o.ship ? o.ship.no : "", o.trackUrl || "", o.receipt || "", o.thAt || "", o.cty ? o.cty.card : "",
+        o.cty ? o.cty.bill : ""].map(q).join(",");
     }));
     var a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob(["﻿" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" }));
