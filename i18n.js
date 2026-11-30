@@ -208,6 +208,7 @@
       + "#i18n-pg i{display:block;height:3px;width:0;background:#FF6B1A;box-shadow:0 0 6px rgba(255,107,26,.6);transition:width .35s ease}"
       + "#i18n-pg b{position:absolute;top:8px;inset-inline-end:10px;background:#0F2A44;color:#fff;border-radius:999px;padding:6px 10px;box-shadow:0 4px 14px rgba(15,42,68,.3);font-weight:600;letter-spacing:.02em}"
       + "#i18n-pg b:before{content:'';display:inline-block;width:10px;height:10px;margin-inline-end:6px;vertical-align:-1px;border:2px solid rgba(255,255,255,.35);border-top-color:#FF6B1A;border-radius:50%;animation:i18npg .8s linear infinite}"
+      + "@media (max-width:760px){#i18n-pg b{top:70px}}" /* 30 Nov 2026: on a phone the chip was over the cart and the menu button */
       + "@keyframes i18npg{to{transform:rotate(360deg)}}"
       + "#i18n-pg.out{opacity:0;transition:opacity .4s ease}@media (prefers-reduced-motion:reduce){#i18n-pg i,#i18n-pg.out{transition:none}#i18n-pg b:before{animation:none}}";
     document.head.appendChild(st);

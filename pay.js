@@ -528,9 +528,25 @@
     }).catch(fail);
   }
   // Stripe Checkout: ลูกค้าจ่ายที่หน้าของ Stripe แล้วกลับมาที่หน้าเดิม หลังบ้านตรวจผลกับ Stripe เอง
+  // 30 พ.ย. 2026: ช่วงขายออนไลน์เฉพาะผู้ซื้อในไทย · คำสั่งซื้อเก่าที่ยังไม่มีคำยืนยัน ถามก่อนพาไปหน้าชำระ (หลังบ้านตรวจซ้ำ)
+  function askTh(order) {
+    if (!(B.P.thOnly === true && order.inTh === false)) return Promise.resolve(true);
+    if (!confirm("ตอนนี้ร้านขายออนไลน์ให้ผู้ซื้อในประเทศไทย ยืนยันว่าคุณซื้อในประเทศไทย")) return Promise.resolve(false);
+    return B.call("thOk", { order: order.id, inTh: true }).then(function () {
+      order.inTh = true;
+      return true;
+    });
+  }
   function stripe(order, ui, pc) {
     if (ui.lock) ui.lock(true);
-    return B.call("stStart", { order: order.id, cur: pc, ret: ui.back || "" }).then(function (r) {
+    return askTh(order).then(function (ok) {
+      if (!ok) return null;
+      return B.call("stStart", { order: order.id, cur: pc, ret: ui.back || "" });
+    }).then(function (r) {
+      if (!r) {
+        if (ui.lock) ui.lock(false);
+        return null;
+      }
       if (ui.lock) ui.lock(false);
       try {
         sessionStorage.setItem("build_pay_wait", order.id);

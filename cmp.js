@@ -70,8 +70,8 @@
     ["การตรวจหน้างานแทนวิศวกรผู้มีใบอนุญาต", 0],
     ["สิทธิ์ขาย แจกจ่าย หรือดัดแปลงแล้วนำไปขาย", 0]];
   function mark(v) {
-    if (v === 1) return '<i class="y" aria-hidden="true">✓</i><span class="sr">ได้</span>';
-    if (v === 0) return '<i class="n" aria-hidden="true">–</i><span class="sr">ไม่ได้</span>';
+    if (v === 1) return '<i class="y" aria-hidden="true">✓</i><span class="sr">มี</span>';
+    if (v === 0) return '<i class="n" aria-hidden="true">–</i><span class="sr">ไม่มี</span>';
     if (!Array.isArray(v)) return "<span>" + esc(v) + "</span>";
     return (v[0] ? "<small>" + esc(v[0]) + "</small> " : "") + "<b>" + esc(v[1]) + "</b> <small>" + esc(v[2])
       + "</small>";
