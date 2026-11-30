@@ -9,6 +9,10 @@
       "k-change-use.html": ["กองช่าง เทศบาล สำนักงานเขต",
         "หาหน่วยงานที่รับคำขอใกล้คุณบน Google Maps"],
       "k-highrise.html": ["กองช่าง เทศบาล สำนักงานเขต", "หาหน่วยงานที่รับคำขอใกล้คุณบน Google Maps"],
+      "k-setback.html": ["กองช่าง เทศบาล สำนักงานเขต", "หาหน่วยงานที่รับคำขอใกล้คุณบน Google Maps"],
+      "k-parking.html": ["กองช่าง เทศบาล สำนักงานเขต", "หาหน่วยงานที่รับคำขอใกล้คุณบน Google Maps"],
+      "k-no-permit.html": ["กองช่าง เทศบาล สำนักงานเขต", "หาหน่วยงานที่รับคำขอใกล้คุณบน Google Maps"],
+      "k-earthwork.html": ["กองช่าง เทศบาล สำนักงานเขต", "หาหน่วยงานที่รับคำขอใกล้คุณบน Google Maps"],
       "k-factory.html": ["สำนักงานอุตสาหกรรมจังหวัด", "หาสำนักงานอุตสาหกรรมจังหวัดบน Google Maps"],
       "k-venue.html": ["สถานีตำรวจ ที่ว่าการอำเภอ", "หาสถานีตำรวจและที่ว่าการอำเภอบน Google Maps"],
       "k-method-statement.html": ["โรงพยาบาล", "หาโรงพยาบาลใกล้หน้างานบน Google Maps"]
@@ -92,10 +96,16 @@
         byHand);
       else byHand();
     }
+    if (a === "share") navigator.share({ title: doc.title, url: location.href }).catch(function () { /* the reader closed the share sheet */
+    });
     if (a === "line") {
       window.open("https://social-plugins.line.me/lineit/share?url=" + encodeURIComponent(location.href),
         "_blank", "noopener");
     }
+  });
+
+  [].forEach.call(doc.querySelectorAll('[data-k="share"]'), function (b) { // only where the device has a share sheet
+    b.hidden = !navigator.share;
   });
 
   /* Step-by-step check. The static list stays as the fallback when scripts do not run. */
@@ -181,17 +191,28 @@
     }
   }
 
-  /* Hub search: filters the tiles by the words a person types. */
+  /* Hub search: filters the tiles by the words a person types. 30 Nov 2026: find.js knows the common words and spelling mistakes;
+     a question with no exact match shows the topics that fit best. */
   var find = doc.getElementById("k-find");
   if (find) {
-    var tiles = doc.querySelectorAll("[data-tags]"), none = doc.getElementById("k-none"), secs = doc.querySelectorAll("[data-ksec]");
-    find.addEventListener("input", function () {
-      var w = find.value.trim().toLowerCase().split(/\s+/).filter(Boolean), seen = 0;
-      tiles.forEach(function (el) {
-        var hay = (el.getAttribute("data-tags") + " " + el.textContent).toLowerCase();
-        var hit = w.every(function (x) {
+    var tiles = [].slice.call(doc.querySelectorAll("[data-tags]")), none = doc.getElementById("k-none"),
+      secs = doc.querySelectorAll("[data-ksec]");
+    var plain = function (s) {
+      return String(s || "").toLowerCase();
+    };
+    var filter = function () {
+      var B = window.BUILD || {}, nz = B.findNorm || plain, w = find.value.trim().split(/\s+/).map(nz).filter(Boolean);
+      var ids = null, seen = 0, show = function (el) {
+        var hay = nz(el.getAttribute("data-tags") + " " + el.textContent);
+        return w.every(function (x) {
           return hay.indexOf(x) >= 0;
         });
+      };
+      if (w.length && !tiles.some(show) && B.findTopics) ids = B.findTopics(find.value, 6).map(function (k) {
+        return "k-" + k.id + ".html";
+      });
+      tiles.forEach(function (el) {
+        var a = el.querySelector("a"), hit = ids ? ids.indexOf(a ? a.getAttribute("href") : "") >= 0 : show(el);
         el.hidden = !hit;
         if (hit) seen += 1;
       });
@@ -199,6 +220,18 @@
         s.hidden = !s.querySelector("[data-tags]:not([hidden])");
       });
       if (none) none.hidden = seen > 0;
+    };
+    var asked = false, prep = function () { // find.js loads at the first use of the box
+      if (asked) return;
+      asked = true;
+      load("find.js", function () {
+        if (window.BUILD && window.BUILD.findLoad) window.BUILD.findLoad(filter);
+      });
+    };
+    find.addEventListener("focus", prep);
+    find.addEventListener("input", function () {
+      prep();
+      filter();
     });
   }
 })();

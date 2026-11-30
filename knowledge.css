@@ -106,3 +106,22 @@
 .k-docs small { display:block; font-size:15px; color:#3B4654; line-height:1.55; } .k-docs b { font-weight:600; color:var(--ink); } .k-docs .k-pill { font-style:normal; display:inline-block; }
 .k-next { list-style:none; margin:0; padding:0; display:grid; gap:8px; grid-template-columns:repeat(auto-fit, minmax(min(260px, 100%), 1fr)); } .k-steps .k-next { margin:8px 0 0 -44px; } .k-steps .k-next a { font-size:15px; line-height:1.35; } .k-steps .k-next li { padding:0; border:0; background:none; } .k-steps .k-next li::before { display:none; }
 .k-next a { display:flex; align-items:center; min-height:50px; padding:8px 14px; background:#fff; border:1px solid var(--line); border-radius:12px; color:var(--navy); font-weight:600; text-decoration:none; } .k-next a:hover { border-color:var(--orange); }
+/* 30 Nov 2026: law table with clause numbers, law figure, contents of the page */
+.k-h3 { margin:18px 0 8px; font-size:18px; color:var(--navy); }
+.k-lawt tbody th { width:36%; }
+.k-lawt td.k-cl { width:22%; font-size:14px; white-space:normal; }
+.k-lawt td.k-cl a { color:#8A3A06; }
+.k-law { margin:0 0 6px; display:grid; gap:10px 18px; align-items:start; }
+.k-law img { display:block; width:100%; height:auto; aspect-ratio:720/440; border:1px solid var(--line); border-radius:14px; background:#fff; }
+.k-law ol { margin:0; padding:0; list-style:none; counter-reset:lw; display:grid; gap:6px; font-size:15.5px; }
+.k-law li { counter-increment:lw; position:relative; padding-left:38px; min-height:28px; }
+.k-law li::before { content:counter(lw); position:absolute; left:0; top:0; width:24px; height:24px; border:2px solid #C24A08; border-radius:50%; color:#C24A08; font:700 14px/24px Arial,sans-serif; text-align:center; background:#fff; }
+@media (min-width:900px) { .k-law { grid-template-columns:minmax(0, 1.25fr) minmax(0, 1fr); } }
+.k-toc { background:#fff; border:1px solid var(--line); border-radius:13px; padding:10px 14px; }
+.k-toc b { display:block; font-size:14px; color:var(--mute); margin-bottom:4px; }
+.k-toc ul { list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:4px 16px; }
+.k-toc a { display:inline-block; padding:6px 0; color:var(--navy); }
+.k-sec[id] { scroll-margin-top:84px; }
+@media (max-width:560px) { .k-lawt, .k-lawt tbody, .k-lawt tr, .k-lawt th, .k-lawt td { display:block; width:auto !important; } .k-lawt tr { border-top:1px solid var(--line); padding:8px 12px; } .k-lawt th, .k-lawt td { border:0; padding:1px 0; background:none !important; } .k-lawt tbody tr:first-child { border-top:0; } }
+@media print { .k-toc { display:none; } .k-law img { max-height:78mm; width:auto; } }
+.k-tools [hidden] { display:none; }

@@ -37,8 +37,10 @@
     if (!lawsOpen && sessionStorage.getItem("build_admin_tok")) lawsOpen = true;
   } catch (e) {}
     if (lang !== "th" && !/[?&]shot=1/.test(location.search)) {
-      (lang === "en" ? ["en-var.js", "i18n-en.js", "i18n.js"] : ["i18n-en.js", "i18n-core.js",
-        "i18n-fix.js", "i18n.js"]).forEach(function (f) {
+      var kn = /(^|\/)(knowledge|k-[\w-]+)\.html$/.test(location.pathname) ? ["i18n-en-know.js"] : []; /* 30 Nov 2026: the English of the knowledge pages */
+      (lang === "en" ? ["en-var.js", "i18n-en.js"].concat(kn, "i18n.js") : ["i18n-en.js"].concat(kn,
+        "i18n-core.js",
+        "i18n-fix.js", "i18n.js")).forEach(function (f) {
           var sc = document.createElement("script");
           sc.src = f;
           sc.async = false;

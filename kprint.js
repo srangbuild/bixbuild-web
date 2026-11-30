@@ -22,10 +22,16 @@
       key: s.querySelector(".k-short") ? "short" : s.id || "t"
     };
   });
-  var SETS = [["แผ่นเดียวส่งต่อ", ["short", "facts", "docs"], false], ["พร้อมขั้นตอนและภาพ", ["short",
-    "t", "steps", "docs",
-    "facts", "mistakes"], true], ["ครบทั้งเรื่อง", null, true]];
+  // each choice: name, the parts (null = every part), pictures, what the reader gets
+  var SETS = [["ฉบับสั้น ส่งต่อได้", ["short", "law", "facts", "docs"], false,
+    "สรุป ตัวเลข และเอกสาร ส่งต่อได้ทันที"],
+    ["พร้อมขั้นตอนและภาพ", ["short", "t", "law", "steps", "docs", "facts", "mistakes"], true,
+      "ทำตามได้ทีละขั้น มีภาพประกอบ"],
+    ["ครบทั้งเรื่อง", null, true, "รวมคำศัพท์ คำถามที่พบบ่อย และแหล่งอ้างอิง"]];
   function inSet(set, p) {
+    if (set === SETS[0] && p.key === "law" && parts.some(function (x) { // the one-page set keeps the short numbers when the page has them
+      return x.key === "facts";
+    })) return false;
     return !set[1] || set[1].indexOf(p.key) >= 0;
   }
   function qr(text) { // a QR picture of an address, made in this browser (qr.js)
@@ -114,58 +120,59 @@
     if (r) r.remove();
     doc.body.classList.remove("kp-on");
   }
+  // 30 Nov 2026 (owner's order: simpler): 3 ready choices and 1 button. The fine choices stay behind "ปรับเพิ่ม".
+  function choice(s, i) {
+    return '<label><input type="radio" name="set" value="' + i + '"' + (i === 0 ? " checked" : "") + "><span><b>"
+      + esc(s[0])
+      + "</b><small>" + esc(s[3]) + "</small></span></label>";
+  }
+  function tick(name, value, label, on) {
+    return '<label><input type="checkbox" name="' + name + '"' + (value === "" ? "" : ' value="' + value
+      + '"') + (on
+        ? " checked" : "") + "><span>" + esc(label) + "</span></label>";
+  }
+  function field(name, label) {
+    return "<label><span>" + esc(label) + '</span><input name="' + name + '" maxlength="60" autocomplete="off"></label>';
+  }
   function open() {
     var d = doc.createElement("dialog"), from = doc.activeElement;
     d.className = "kp";
     d.setAttribute("aria-labelledby", "kp-t");
-    d.innerHTML = '<form method="dialog"><h2 id="kp-t">พิมพ์หรือส่งต่อ</h2><p>เลือกแบบสำเร็จ หรือเลือกทีละส่วน</p><div class="kp-set" role="group">'
-      + SETS.map(function (s, i) {
-        return '<button type="button" class="chip" data-set="' + i + '" aria-pressed="' + (i === 0)
-          + '">' + esc(s[0]) + "</button>";
-      }).join("") + '</div><fieldset><legend>ส่วนที่จะพิมพ์</legend>' + parts.map(function (p) {
-        return '<label><input type="checkbox" name="p" value="' + p.i + '"' + (inSet(SETS[0], p) ? " checked" : "")
-          + "><span>" + esc(p.title) + "</span></label>";
-      }).join("") + '</fieldset><fieldset><legend>ตัวเลือก</legend><label><input type="checkbox" name="pics"><span>ภาพประกอบ</span></label>'
-      + '<label><input type="checkbox" name="ads" checked><span>ตัวช่วยที่ตรงกับเรื่องนี้</span></label></fieldset><div class="kp-who"><label><span>ถึง</span><input name="to" maxlength="60" autocomplete="off"></label>'
-      + '<label><span>จาก</span><input name="from" maxlength="60" autocomplete="off"></label></div><p class="kp-go"><button type="button" class="b pri" data-go="1">พิมพ์หรือบันทึกเป็น PDF</button> <button class="b line" value="x">ปิด</button></p></form>';
+    d.innerHTML = '<form method="dialog"><div class="kp-hd"><h2 id="kp-t">พิมพ์หรือส่งต่อ</h2><button class="kp-x" value="x" aria-label="ปิด">✕</button></div>'
+      + '<fieldset class="kp-pick" aria-labelledby="kp-t">' + SETS.map(choice).join("") + "</fieldset>"
+      + '<button type="button" class="b pri kp-go" data-go="1">พิมพ์หรือบันทึกเป็น PDF</button>'
+      + '<details class="kp-more"><summary>ปรับเพิ่ม</summary><fieldset class="two"><legend>ส่วนที่จะพิมพ์</legend>'
+      + parts.map(function (p) {
+        return tick("p", p.i, p.title, inSet(SETS[0], p));
+      }).join("") + tick("pics", "", "ภาพประกอบ", SETS[0][2]) + tick("ads", "",
+        "ตัวช่วยที่ตรงกับเรื่องนี้", true)
+      + '</fieldset><div class="kp-who">' + field("to", "ถึง") + field("from", "จาก") + "</div></details></form>";
     doc.body.appendChild(d);
     var f = d.querySelector("form");
+    d.addEventListener("change", function (ev) {
+      if (ev.target.name !== "set") return;
+      var set = SETS[+ev.target.value];
+      [].forEach.call(f.querySelectorAll('[name="p"]'), function (c) {
+        c.checked = inSet(set, parts[+c.value]);
+      });
+      f.elements.pics.checked = set[2];
+    });
     d.addEventListener("click", function (ev) {
-      var s = ev.target.closest("[data-set]");
-      if (s) {
-        var set = SETS[+s.getAttribute("data-set")];
-        [].forEach.call(d.querySelectorAll("[data-set]"), function (b) {
-          b.setAttribute("aria-pressed", String(b === s));
-        });
-        [].forEach.call(f.querySelectorAll('[name="p"]'), function (c) {
-          c.checked = inSet(set, parts[+c.value]);
-        });
-        f.elements.pics.checked = set[2];
-      }
-      if (ev.target.closest("[data-go]")) {
-        var o = {
-          pics: f.elements.pics.checked,
-          ads: f.elements.ads.checked,
-          to: f.elements.to.value.trim(),
-          from: f.elements.from.value.trim(),
-          parts: [].filter.call(f.querySelectorAll('[name="p"]'), function (c) {
-            return c.checked;
-          }).map(function (c) {
-            return +c.value;
-          })
-        };
-        if (!o.parts.length) return;
-        d.close();
-        var r = build(o), im = [].map.call(r.querySelectorAll("img"), function (m) {
-          return m.decode ? m.decode().catch(function () {}) : null;
-        });
-        Promise.race([Promise.all(im), new Promise(function (ok) {
-          setTimeout(ok, 3000);
-        })]).then(function () { // print after the pictures are ready (3 seconds at most)
-          window.addEventListener("afterprint", clear, { once: true });
-          window.print();
-        });
-      }
+      if (!ev.target.closest("[data-go]")) return;
+      var o = {
+        pics: f.elements.pics.checked,
+        ads: f.elements.ads.checked,
+        to: f.elements.to.value.trim(),
+        from: f.elements.from.value.trim(),
+        parts: [].filter.call(f.querySelectorAll('[name="p"]'), function (c) {
+          return c.checked;
+        }).map(function (c) {
+          return +c.value;
+        })
+      };
+      if (!o.parts.length) return;
+      d.close();
+      print(o);
     });
     d.addEventListener("close", function () {
       d.remove();
@@ -173,6 +180,17 @@
     });
     if (d.showModal) d.showModal();
     else d.setAttribute("open", "");
+  }
+  function print(o) { // print after the pictures are ready (3 seconds at most)
+    var r = build(o), im = [].map.call(r.querySelectorAll("img"), function (m) {
+      return m.decode ? m.decode().catch(function () {}) : null;
+    });
+    Promise.race([Promise.all(im), new Promise(function (ok) {
+      setTimeout(ok, 3000);
+    })]).then(function () {
+      window.addEventListener("afterprint", clear, { once: true });
+      window.print();
+    });
   }
   window.KPRINT = { open: open, build: build, clear: clear, parts: parts };
 })();

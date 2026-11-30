@@ -189,3 +189,9 @@
   .fm .pgap, .fm .pghd, .fm .pgend { display: none !important; }
   html.pg-force body:not(.pp-split):not(.pp-some) .fm .brk { break-before: page; page-break-before: always; }
 }
+/* 30 Nov 2026: header of the company (yearly plans) and the watermark */
+.fm .lg.own img { width: auto; max-width: 26mm; height: 12mm; }
+.fm .lg.own b { white-space: normal; line-height: 1.2; }
+.fm .lg.own .bf { font-size: 5.6pt; color: #5A6573; }
+#docWm { display: none; }
+@media print { #docWm.on { display: block; position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-32deg); font: 700 54pt/1 "Segoe UI", "Leelawadee UI", Arial, sans-serif; color: rgba(15, 42, 68, .09); white-space: nowrap; z-index: 0; pointer-events: none; } }

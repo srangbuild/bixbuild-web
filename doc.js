@@ -1094,6 +1094,17 @@
       + " · สร้าง | BUILD TH · Licensed to " + esc(d.licensee) + (d.licNo ? " · " + esc(d.licNo) : "")
       + esc(planTo(d))
       + "</p>" : "") + '<p class="fine editedNote" hidden>' + One(d.lab.edited) + "</p>";
+    if (window.DocBrand) window.DocBrand.apply(box, d); // 30 Nov 2026: logo, watermark and own items of the yearly plans
+    if (window.DocBook) window.DocBook.set(d, {
+      M: M,
+      Bi: Bi,
+      cr: crCell,
+      root: DRAW_ROOT,
+      code: docCode(d),
+      project: (META && META.project) || "",
+      lic: docCode(d) + " · สร้าง | BUILD TH · Licensed to " + (d.licensee || "") + (d.licNo ? " · "
+        + d.licNo : "") + planTo(d)
+    }); // the illustrated handbook
     figEl = box.querySelector(":scope > .fig");
     figNext = figEl && figEl.nextSibling;
     noteBar(d);
