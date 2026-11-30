@@ -478,8 +478,10 @@
   var TITLE0 = document.title;
   function again() {
     walk(document.body);
-    var tv = tr(TITLE0);
+    var tv = tr(TITLE0), h = document.querySelector("h1"), t = h ? h.textContent.replace(/\s+/g, " ").trim() : "";
     if (tv !== null) document.title = tv;
+    else if (t && /[\u0e00-\u0e7f]/.test(document.title) && !/[\u0e00-\u0e7f]/.test(t)) document.title = t
+      + " — BUILD TH"; /* 30 Nov 2026: the browser tab takes the translated heading */
   }
   document.documentElement.lang = LOC;
   if (LANG === "ar" || LANG === "ur" || LANG === "he") {
