@@ -177,6 +177,27 @@
   var shs = (Array.isArray(S.sheets) ? S.sheets : []).filter(function (x) {
     return x.hidden !== true;
   });
+  /* 30 Nov 2026 (owner): the free section shows the real sheets of the shop. S.home.hot in data.js can change the choice. */
+  var HOT = (S.home && Array.isArray(S.home.hot) && S.home.hot) || ["F-18", "F-08", "F-10", "F-07", "F-05",
+    "F-12", "F-16", "F-17"], hotTH = true;
+  try {
+    hotTH = (localStorage.getItem("build_lang") || "th") === "th";
+  } catch (e) {}
+  $("hotfree").innerHTML = HOT.map(function (id) {
+    var x = shs.filter(function (y) {
+      return y.id === id && y.ok === true && y.free;
+    })[0];
+    if (!x) return "";
+    var to = esc(window.BUILD.itemHref(x.id)), en = window.BUILD.freeEN(x),
+      pic = String(hotTH || !en ? x.free : en).replace("sheets/free/", "sheets/thumb/").replace(/\.pdf.*$/, ".jpg"); // page 1 of the free file (gen_free_thumbs.ps1)
+    return '<article class="card hot"><a class="im" href="' + to + '" tabindex="-1" aria-hidden="true"><img src="'
+      + esc(pic) + '" alt="" loading="lazy" width="300" height="424"></a><div class="tx"><h3><a href="' + to + '">'
+      + esc(x.title) + "</a></h3><small>" + esc(x.nFree) + " จุดสำคัญ · " + (+x.freePages || 1)
+      + ' หน้า · 1 ภาษา</small><b class="ver">ฉบับฟรี</b><span class="dl"><a class="b line sm" data-noi18n="1" lang="th" href="'
+      + esc(x.free) + '" download>ไทย</a>' + (en ? '<a class="b line sm" data-noi18n="1" lang="en" href="'
+        + esc(en) + '" download>English</a>' : "") + "</span></div></article>";
+  }).join("");
+  $("hotfree").hidden = !$("hotfree").innerHTML;
   if (shs.length) {
     var rdy = shs.filter(function (x) {
       return x.ok === true;
@@ -282,6 +303,15 @@
   function item(x) {
     var open = ok(x.url), pg = /^[a-z0-9_-]+\.html(#[\w-]+)?$/i.test(x.page || "") ? x.page : "",
       live = open || !!pg;
+    if (live && x.points) { // 30 Nov 2026 (owner): easy to read: a picture, for whom, 3 points, the price, one button
+      var pics = x.img ? '<span class="pics"><img src="' + esc(x.img) + '" alt="" loading="lazy" width="240" height="170"></span>' : '<span class="fan">' + (x.pics || []).map(function (id) {
+        return '<img src="sheets/thumb/BUILD_' + esc(id) + '_free' + (hotTH ? "" : "_EN") + '.jpg" alt="" loading="lazy" width="420" height="594">';
+      }).join("") + "</span>";
+      return '<a class="card shc" href="' + esc(open ? x.url : pg) + '"' + (open ? ext : "") + ">" + pics + "<h3>" + esc(x.title) + "</h3><p>" + esc(x.text)
+        + "</p><ul>" + x.points.map(function (t) {
+          return "<li>" + esc(t) + "</li>";
+        }).join("") + '</ul><span class="ft"><b>' + esc(x.price || "") + "</b><i>" + esc(x.cta || "ดูรายการและราคา") + " ›</i></span></a>";
+    }
     return '<div class="card it' + (live ? "" : " soon") + '"><h3>' + esc(x.title) + ' <span class="pill'
       + (live ? " ok" : "") + '">' + esc(open ? (x.price || "เปิดแล้ว") : pg ? (x.price || "เปิดขายแล้ว") : "เร็ว ๆ นี้")
       + "</span></h3>" + (live ? "<p>" + esc(x.text) + "</p>" : "") + (open ? '<a class="b line sm" href="'

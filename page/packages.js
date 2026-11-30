@@ -16,15 +16,17 @@
     return p.length ? [Math.min.apply(null, p), Math.max.apply(null, p)] : [0, 0];
   }
   function cell(k, html) {
-    var td = document.querySelector('#pick-tbl [data-p="' + k + '"]');
-    if (td) td.innerHTML = html;
+    [].forEach.call(document.querySelectorAll('[data-p="' + k + '"]'), function (td) {
+      td.innerHTML = html;
+    });
   }
   var sells = B.sheets.filter(function (x) {
     return B.canSell(x);
   }), packs = B.bundles.filter(function (x) {
     return B.canSell(x);
   }), plan = (B.plans || [])[0] || null, sm = minMax(sells), pm = minMax(packs);
-  cell("sheet", sm[0] ? "<span>ใบละ</span> " + esc(baht(sm[0])) + "–" + esc(baht(sm[1])) : "–");
+  cell("sheet", sm[0] ? esc(baht(sm[0])) : "–");
+  cell("sheet2", sm[0] ? "<span>ใบละ</span> " + esc(baht(sm[0])) + "–" + esc(baht(sm[1])) : "–");
   cell("pack", pm[0] ? "<span>ชุดละ</span> " + esc(baht(pm[0])) + "–" + esc(baht(pm[1])) : "–");
   var planOn = !!(plan && B.canSell(plan));
   cell("plan", planOn ? esc(baht(B.memberPrice(plan.price))) + " <span>ต่อปี</span>" : "<span>ยังไม่เปิดขาย</span>");
@@ -55,30 +57,53 @@
     location.href = "cart.html" + (B.preview || "");
   });
 
-  // company and agency tables: seats, price per year, price per seat, a quote button
-  function rows(list, kind, tb) {
-    tb.innerHTML = list.map(function (r) {
-      var seats = Math.max(1, +r.seats || 1), per = Math.round((+r.price || 0) / seats);
-      return "<tr><td class=\"wide name\">" + seats + " <span>คน</span></td><td class=\"num\"><span class=\"lb\">ราคาต่อปี</span>"
-        + esc(baht(r.price)) + "</td><td class=\"num\"><span class=\"lb\">ต่อคน</span>" + esc(baht(per))
-        + "</td><td class=\"wide\"><a class=\"b line\" href=\"request.html?kind=" + encodeURIComponent(kind)
-        + "&amp;seats="
-        + seats + "\">ขอใบเสนอราคา</a></td></tr>";
-    }).join("") || "<tr><td colspan=\"4\"><span>ขอใบเสนอราคา</span></td></tr>";
+  /* 30 Nov 2026 (owner: easy to understand): one choice opens one plan; the price follows the number of users */
+  function seat(box) {
+    var k = box.getAttribute("data-kind"), list = k === "b2b" ? b2b : b2g, inp = box.querySelector("input"), kind = k === "b2b"
+      ? "สิทธิ์ใช้งานสำหรับบริษัท (หลายผู้ใช้)" : "จัดซื้อสำหรับหน่วยงานรัฐ";
+    function set() {
+      var n = Math.max(5, Math.min(500, Math.floor(+inp.value || 5))), sum = B.seatPrice ? B.seatPrice(list, n) : 0;
+      box.querySelector("output").textContent = String(n);
+      box.querySelector(".pk-sum b").textContent = sum ? baht(sum) : "–";
+      box.querySelector(".pk-sum i").textContent = sum ? baht(Math.round(sum / n)) : "–";
+      box.querySelector("a").href = "request.html?kind=" + encodeURIComponent(kind) + "&seats=" + n;
+    }
+    inp.addEventListener("input", set);
+    box.addEventListener("click", function (ev) {
+      var b = ev.target.closest("[data-n]");
+      if (!b) return;
+      inp.value = b.getAttribute("data-n");
+      set();
+    });
+    set();
   }
-  rows(b2b, "สิทธิ์ใช้งานสำหรับบริษัท (หลายผู้ใช้)", document.querySelector("#b2b-tbl tbody"));
-  rows(b2g, "จัดซื้อสำหรับหน่วยงานรัฐ", document.querySelector("#b2g-tbl tbody"));
-  // 30 Nov 2026 (council): the price of any number of users
-  function calc() {
-    var n = Math.max(5, Math.min(500, Math.floor(+$("calc-n").value || 5))), sum = B.seatPrice ? B.seatPrice(b2b,
-      n) : 0;
-    $("calc-sum").textContent = sum ? baht(sum) : "–";
-    $("calc-per").textContent = sum ? baht(Math.round(sum / n)) : "–";
-    $("calc-go").href = "request.html?kind=" + encodeURIComponent("สิทธิ์ใช้งานสำหรับบริษัท (หลายผู้ใช้)")
-      + "&seats=" + n;
+  [].forEach.call(document.querySelectorAll(".pk-seat"), seat);
+  var panes = [].slice.call(document.querySelectorAll(".pk-pane")), cards = [].slice.call(document.querySelectorAll(".pk-who a"));
+  function show(id, go) {
+    if (!panes.some(function (p) {
+      return p.id === id;
+    })) return;
+    panes.forEach(function (p) {
+      p.hidden = p.id !== id;
+    });
+    cards.forEach(function (c) {
+      c.setAttribute("aria-selected", String(c.getAttribute("href") === "#" + id));
+    });
+    if (go) $(id).scrollIntoView({ block: "start" });
   }
-  if ($("calc-n")) {
-    $("calc-n").addEventListener("input", calc);
-    calc();
-  }
+  cards.forEach(function (c) {
+    c.addEventListener("click", function (ev) {
+      ev.preventDefault();
+      var id = c.getAttribute("href").slice(1);
+      history.replaceState(null, "", "#" + id);
+      show(id, true);
+    });
+  });
+  window.addEventListener("hashchange", function () {
+    show(location.hash.slice(1), true);
+  });
+  var first = location.hash.slice(1);
+  show(panes.some(function (p) {
+    return p.id === first;
+  }) ? first : "one", !!first);
 })();

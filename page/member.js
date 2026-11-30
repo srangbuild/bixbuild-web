@@ -61,6 +61,19 @@
       }
     })() ? "ความปลอดภัย" : "ความปลอดภัยของบัญชี"], ["sell", "ขายของฉัน"]];
   var sellData = null, sellBusy = false; // 21 Nov 2026: seller tab data (loaded when the tab opens) · shown only to members with a consignment application
+  /* 30 Nov 2026 (owner): fewer menu items after the login. The shop is in the main menu of the site, so it is not a tab here;
+     profile, security and selling are one place: account settings. */
+  var NAV = ["home", "docs", "orders", "ask", "profile"], ACC = ["profile", "security", "sell"], NAVI = {
+    home: '<path d="m4 11 8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/>',
+    docs: '<path d="M6 3h9l4 4v14H6z"/><path d="m9 13 2 2 4-4"/>',
+    orders: '<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+    ask: '<path d="M4 5h16v11H10l-5 4v-4H4z"/>',
+    profile: '<circle cx="12" cy="8" r="3.5"/><path d="M5 21c0-4 3-6.5 7-6.5s7 2.5 7 6.5"/>'
+  };
+  function navIcon(k) {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+      + NAVI[k] + "</svg>";
+  }
   function tabsShown() {
     return TABS.filter(function (t) {
       return t[0] !== "sell" || !!(me && me.seller);
@@ -816,7 +829,8 @@
       + cls + '">' + esc(o.status) + '</span><span class="note" style="margin:0">' + esc(B.when(o.created))
       + " · " + B.thb(o.amount) + "</span>" + how + "</div><ul>" + o.items.map(function (id) {
         return "<li>" + esc(title(id)) + "</li>";
-      }).join("") + "</ul>" + tracker(o) + trk2 + body + "</div>";
+      }).join("") + "</ul>" + (o.status === ST.paid ? body + '<details class="dmore"><summary>ดูขั้นตอนและลิงก์ติดตาม</summary>' + tracker(o) + trk2 + "</details>"
+      : tracker(o) + trk2 + body) + "</div>";
   }
   function receipt(o) { // หลักฐานการชำระเงิน (ไม่ใช่ใบกำกับภาษี) เปิดหน้าต่างใหม่แล้วสั่งพิมพ์ หรือบันทึกเป็น PDF
     var w = window.open("", "_blank", "width=760,height=940");
@@ -1186,9 +1200,42 @@
         return '<a href="#' + x[0] + '" class="' + x[2] + '">' + esc(x[1]) + "<i>›</i></a>";
       }).join("") + "</div></section>" : '<section class="sec"><div class="card pad"><p style="margin:0">ทุกอย่างเรียบร้อย ไม่มีงานค้าง</p></div></section>')
       +
-      nextStage() + '<section class="sec"><h2>สิทธิ์สมาชิก</h2><div class="card pad"><ul class="tick">'
-      + perks + '</ul><p style="margin:12px 0 0;display:flex;gap:8px;flex-wrap:wrap"><button class="b dark sm" type="button" data-dl="FREE-ALL" data-lang="TH">ไฟล์รวมฉบับฟรี ภาษาไทย</button><button class="b dark sm" type="button" data-dl="FREE-ALL" data-lang="EN">ไฟล์รวมฉบับฟรี ภาษาอังกฤษ</button><a class="b line sm" href="knowledge.html'
-      + q + '">อ่านความรู้ก่อสร้าง</a><a class="b line sm" href="sheets.html' + q + '">ดูใบตรวจงานทั้งหมด</a></p></div></section>';
+      lastDocs() + nextStage() + (perks ? '<section class="sec"><details class="card fold"><summary>สิทธิ์สมาชิก</summary><ul class="tick">' + perks
+        + "</ul></details></section>" : "");
+  }
+  function lastDocs() { // the documents that the member opened last
+    var list = libOf().filter(function (d) {
+      return inSystem(d.id) || B.isCtry(B.varOf(d.id));
+    }).slice().sort(function (a, b) {
+      return String(b.lastAt || "").localeCompare(String(a.lastAt || ""));
+    }).slice(0, 3);
+    return list.length ? '<section class="sec"><h2>เปิดเอกสารต่อ</h2><div class="docs">' + list.map(function (d) {
+      return '<a class="card dgo" href="' + esc(docHref(d.id)) + '">' + docThumb(d.id) + "<span><b>" + esc(d.title) + "</b><small>" + esc(d.id)
+        + (d.lastAt ? " · <span>เปิดล่าสุด</span> " + esc(B.when(d.lastAt)) : "") + "</small></span><i>›</i></a>";
+    }).join("") + "</div></section>" : "";
+  }
+  function docThumb(id) {
+    var x = B.find(B.rootOf(id)), im = x && /^sheets\/img\//.test(x.img || "") ? x.img.replace("sheets/img/", "sheets/thumb/").replace(/\.png$/, ".jpg") : "";
+    return im ? '<img src="' + esc(im) + '" alt="" loading="lazy" width="300" height="424">' : "";
+  }
+  var TOPIC = { "F-02": ["k-earthwork.html", "ขุดดินและถมดิน"], "F-16": ["k-solar.html", "ติดโซลาร์ต้องขออนุญาตไหม"], "F-21": ["k-factory.html",
+    "ขออนุญาตโรงงาน"], "F-22": ["k-method-statement.html", "Method statement"], "F-23": ["k-who-signs.html", "ใครต้องเซ็นแบบ"] };
+  function docMore(d) { // the handbook and everything that belongs to one document, in one place
+    var r = B.rootOf(d.id), x = B.find(r), t = TOPIC[r], li = function (href, name, note, ext) {
+      return '<li><a href="' + esc(href) + '"' + (ext || "") + "><b>" + name + "</b><small>" + note + "</small></a></li>";
+    };
+    if (!x || !/^[FT]-/.test(r)) return "";
+    return '<details class="dmore"><summary>คู่มือและข้อมูลของใบนี้</summary><ul>' + li(docHref(d.id) + "&book=1", "คู่มือพร้อมภาพ",
+      "เกณฑ์ วิธีตรวจ และจุดหยุดรอตรวจ ของฉบับที่ซื้อ") + li("how-" + r + ".html", "วิธีตรวจทีละจุด", "อ่านบนมือถือ มีภาพทุกจุด")
+      + li(B.itemHref(r) + q, "ใบนี้ตรวจอะไรบ้าง", "รายการ มาตรฐานอ้างอิง และตัวอย่าง") + (x.free ? li(x.free, "ใบฟรี พิมพ์แจกทีมได้",
+        "เฉพาะข้อหลัก ไฟล์ PDF", " download") : "") + (t ? li(t[0], t[1], "ความรู้ที่เกี่ยวข้อง") : "") + "</ul></details>";
+  }
+  function useSteps() {
+    return '<section class="sec"><h2>ใช้เอกสารอย่างไร</h2><ol class="use4">' + [["use-1", "เปิดเอกสาร", "ภาษาและมาตรฐานล็อกตามที่ซื้อ"], ["use-2",
+      "กรอกข้อมูลงาน", "ชื่อโครงการ ผู้รับเหมา พื้นที่"], ["use-3", "ติ๊กหน้างาน", "ผ่าน ไม่ผ่าน และค่าที่วัดได้"], ["use-4", "พิมพ์หรือเก็บ PDF",
+        "ลงชื่อ แล้วเก็บกับงวดงาน"]].map(function (s) {
+      return '<li><img src="img/ui/' + s[0] + '.svg" alt="" width="240" height="170" loading="lazy"><b>' + s[1] + "</b><span>" + s[2] + "</span></li>";
+    }).join("") + "</ol></section>";
   }
   // งานถัดไปตามลำดับงานทั่วไป: ซื้อใบไหนแล้ว แนะนำใบของงวดถัดไป 2 ใบ · ไม่มีส่วนลดหลอก ไม่เร่ง (ซื้อซ้ำ ข้อ 9 · 31 ต.ค. 2026)
   var STAGE = ["F-01A", "F-01B", "F-02", "F-04", "F-03", "F-05", "F-07", "F-06", "F-10", "F-11",
@@ -1256,7 +1303,7 @@
         ? "แบบรับฉบับใหม่ตลอด" : "";
       var upg = ed && d.upgrade ? '<button class="b line sm" type="button" data-upg="' + esc(d.id)
         + '">อัปเกรดเป็นรับฉบับใหม่ ' + B.baht(d.upgrade) + "</button>" : "";
-      return '<div class="doc card"><div><b>' + esc(d.id) + "</b> " + esc(d.title) + "<small>" + (planTx
+      return '<div class="doc card d2">' + docThumb(d.id) + '<div><b>' + esc(d.title) + "</b><small>" + esc(d.id) + " · " + (planTx
         ? "<span>"
         + planTx + "</span>" : "") + (d.lastAt ? (planTx ? " · " : "") + "<span>" + (sys ? "เปิดล่าสุด" : "ดาวน์โหลดล่าสุด")
           + "</span> " + esc(B.when(d.lastAt))
@@ -1265,28 +1312,47 @@
         + (sys ? docLink(d.id, true) : '<button class="b ' + ((d.newer && !ed) || !d.lastAt ? "pri" : "line")
           + ' sm" type="button" data-dl="' + esc(d.id) + '">ดาวน์โหลด' + (d.newer && !ed ? "ฉบับใหม่" : "")
           + "</button>")
-        + upg + rpBtn(d.id) + "</span></div>";
+        + upg + rpBtn(d.id) + "</span>" + docMore(d) + "</div>";
     };
-    var rows = lib.map(function (d) { // the report form opens under its document
-      return docRow(d) + (rpOpen === d.id && !rpOrd ? rpForm(d.id) : "");
+    var gOf = function (d) {
+      var x = B.find(B.rootOf(d.id));
+      return B.isMarket(x) ? "สินค้าฝากขาย" : (x && x.group) || "อื่น ๆ";
+    }, gs = lib.map(gOf).filter(function (g, i, all) {
+      return all.indexOf(g) === i;
+    }), rows = gs.map(function (g) { // the documents by work group; the report form opens under its document
+      return (gs.length > 1 ? '<h3 class="dgrp">' + esc(g) + "</h3>" : "") + lib.filter(function (d) {
+        return gOf(d) === g;
+      }).map(function (d) {
+        return docRow(d) + (rpOpen === d.id && !rpOrd ? rpForm(d.id) : "");
+      }).join("");
     }).join(""), rpTop = rpOpen && !rpOrd && !lib.some(function (d) {
       return d.id === rpOpen;
     }) ? rpForm(rpOpen) : ""; // from a product page for a sheet that the member did not buy
     return planCard() + '<section class="sec"><h2>เอกสารฉบับมืออาชีพของฉัน</h2>' + rpTop + (lib.length
       ? '<div class="docs">'
-      + rows + '</div><p class="note">' + (DOCMODE
+      + rows + '</div><details class="card fold"><summary>สิทธิ์ของเอกสาร แบบฉบับนี้กับแบบรับฉบับใหม่</summary><p class="note">' + (DOCMODE
         ? "เปิดเอกสารได้ทุกเมื่อ กรอกข้อมูลงาน แล้วพิมพ์หรือบันทึกเป็น PDF · แบบฉบับนี้ = ได้ฉบับของวันที่ซื้อ ใช้ได้ตลอด อัปเกรดได้โดยจ่ายเฉพาะส่วนต่าง · แบบรับฉบับใหม่ = ได้ฉบับล่าสุดเสมอ · เมื่อร้านแก้ข้อมูลที่ผิด คุณได้ข้อมูลที่แก้แล้วทันที ไม่มีค่าใช้จ่าย · ทุกหน้ามีชื่อผู้ได้รับสิทธิ์และเลขสิทธิ์ท้ายกระดาษ · เมื่อร้านออกฉบับใหม่ ระบบแจ้งทางอีเมล (ปิดได้ในเมนู โปรไฟล์)"
         : "ดาวน์โหลดซ้ำได้ทุกเมื่อ · แบบฉบับนี้ = ได้ฉบับวันที่ซื้อ เก็บได้ตลอด อัปเกรดได้โดยจ่ายเฉพาะส่วนต่าง · แบบรับฉบับใหม่ = ได้ฉบับล่าสุดเสมอ · ไฟล์ทุกหน้ามีชื่อผู้ซื้อ เลขสิทธิ์ และวันเวลาดาวน์โหลดพิมพ์ท้ายกระดาษ · เมื่อร้านออกฉบับใหม่ ระบบแจ้งทางอีเมล (ปิดได้ในเมนู โปรไฟล์)")
-      + "</p>" : '<div class="card pad"><p style="margin:0">ยังไม่มีเอกสารฉบับมืออาชีพ</p><p class="note"><a href="#shop">ดูฉบับมืออาชีพที่เปิดขาย</a></p></div>')
-      + "</section>" + rpList() +
+      + "</p></details>" : '<div class="card pad"><p style="margin:0">ยังไม่มีเอกสารฉบับมืออาชีพ</p><p class="note"><a href="sheets.html' + q
+        + '">ดูฉบับมืออาชีพที่เปิดขาย</a></p></div>')
+      + "</section>" + (lib.length ? useSteps() : "") + rpList() +
       '<section class="sec"><h2>เอกสารฟรี</h2><div class="card pad"><p style="margin:0 0 10px">ใบตรวจงานฉบับฟรี (ข้อหลักที่ต้องดู) เปิดให้สมาชิกทุกคน</p><p style="margin:0;display:flex;gap:8px;flex-wrap:wrap"><button class="b dark sm" type="button" data-dl="FREE-ALL" data-lang="TH">ไฟล์รวมฉบับฟรี ภาษาไทย</button><button class="b dark sm" type="button" data-dl="FREE-ALL" data-lang="EN">ไฟล์รวมฉบับฟรี ภาษาอังกฤษ</button><a class="b line sm" href="doc.html'
       + q + '" data-full="1">ฉบับฟรีภาษาอื่น</a><a class="b line sm" href="knowledge.html' + q + '">อ่านความรู้ก่อสร้าง</a></p></div></section>';
   }
   function paneOrders() {
     var list = me.orders || [];
-    return '<section class="sec"><h2>คำสั่งซื้อของฉัน</h2><div style="display:grid;gap:12px">' + (list.map(orderCard).join("")
-      || '<div class="card pad"><p style="margin:0">ยังไม่มีคำสั่งซื้อ</p><p class="note"><a href="#shop">ซื้อฉบับมืออาชีพ</a></p></div>')
-      + "</div></section>";
+    if (!list.length) return '<section class="sec"><h2>คำสั่งซื้อของฉัน</h2><div class="card pad"><p style="margin:0">ยังไม่มีคำสั่งซื้อ</p><p class="note"><a href="sheets.html'
+      + q + '">ดูฉบับมืออาชีพที่เปิดขาย</a></p></div></section>';
+    var part = function (t, st, fold) { // the orders by what the buyer must do; paid and cancelled orders fold
+      var of = list.filter(function (o) {
+        return st.indexOf(o.status) >= 0;
+      });
+      if (!of.length) return "";
+      var h = '<div style="display:grid;gap:12px">' + of.map(orderCard).join("") + "</div>";
+      return '<section class="sec">' + (fold ? '<details class="fold0"><summary><h2>' + t + " <em>" + of.length + "</em></h2></summary>" + h + "</details>"
+        : "<h2>" + t + " <em>" + of.length + "</em></h2>" + h) + "</section>";
+    };
+    return part("รอคุณชำระ", [ST.wait, ST.reject]) + part("ร้านกำลังตรวจยอด", [ST.check]) + part("ชำระแล้ว", [ST.paid]) + part("ยกเลิกแล้ว", [ST.cancel], true);
   }
   function paneShop() {
     var n = B.cart ? B.cart.get().length : 0;
@@ -1697,10 +1763,17 @@
       + " · สมาชิกตั้งแต่ " + esc(B.when(m.created).replace(/,? \d\d:\d\d[^\u2069]*(\u2069?)$/, "$1"))
       + '</p></div><button class="b line sm" type="button" data-out="1">ออกจากระบบ</button></div>'
       +
-      '<nav class="acct-nav" aria-label="เมนูบัญชี">' + tabsShown().map(function (t) {
-        return '<a href="#' + t[0] + '"' + (t[0] === tab ? ' aria-current="page"' : "") + ">" + t[1]
-          + (badge[t[0]] ? '<em>' + badge[t[0]] + "</em>" : "") + "</a>";
-      }).join("") + "</nav>" +
+      '<nav class="acct-nav" aria-label="เมนูบัญชี">' + tabsShown().filter(function (t) {
+        return NAV.indexOf(t[0]) >= 0;
+      }).map(function (t) {
+        var on = t[0] === tab || (t[0] === "profile" && ACC.indexOf(tab) >= 0);
+        return '<a href="#' + t[0] + '"' + (on ? ' aria-current="page"' : "") + ">" + navIcon(t[0]) + "<span>" + (t[0] === "profile"
+          ? "ตั้งค่าบัญชี" : t[1]) + "</span>" + (badge[t[0]] ? "<em>" + badge[t[0]] + "</em>" : "") + "</a>";
+      }).join("") + "</nav>" + (ACC.indexOf(tab) >= 0 ? '<nav class="acct-sub" aria-label="ตั้งค่าบัญชี">' + tabsShown().filter(function (t) {
+        return ACC.indexOf(t[0]) >= 0;
+      }).map(function (t) {
+        return '<a href="#' + t[0] + '"' + (t[0] === tab ? ' aria-current="page"' : "") + ">" + t[1] + "</a>";
+      }).join("") + "</nav>" : "") +
       '<div id="pane">' + ({
         home: paneHome,
         docs: paneDocs,

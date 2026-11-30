@@ -99,6 +99,13 @@
   .freegrid { display:grid; gap:12px; } @media (min-width:640px) { .freegrid { grid-template-columns:repeat(2,minmax(0,1fr)); } } @media (min-width:1000px) { .freegrid { grid-template-columns:repeat(4,minmax(0,1fr)); } } /* 27 Nov 2026: 4 cards (the step chart was added): 1, 2 or 4 columns, never 3 + 1 */
   .freeitem { display:flex; flex-direction:column; gap:6px; padding:18px; color:inherit; text-decoration:none; } .freeitem:hover { border-color:var(--orange); }
   .freeitem b { color:var(--navy); font-size:18.5px; } .freeitem span { color:#3B4654; font-size:15.5px; } .freeitem .pics { margin:-6px -6px 4px; } @media (max-width:639px) { .freeitem { display:grid; grid-template-columns:112px minmax(0, 1fr); gap:4px 14px; padding:12px; align-content:start; } .freeitem .pics { grid-row:1 / span 4; margin:2px 0 0; align-self:start; } .freeitem .pics img:nth-child(2) { display:none; } .freeitem b, .freeitem span, .freeitem i { grid-column:2; } .freeitem .pics { grid-column:1; } } .freeitem i { margin-top:auto; font-style:normal; font-weight:700; color:var(--orange-d); }
+  /* 30 Nov 2026: the real free sheets of the shop (a row to swipe on a phone, 4 columns on a wide screen) */
+  .hotfree { display:grid; grid-auto-flow:column; grid-auto-columns:min(62vw, 236px); gap:12px; margin:0 0 14px; padding:2px 2px 10px; overflow-x:auto; scroll-snap-type:x proximity; -webkit-overflow-scrolling:touch; } .hotfree[hidden] { display:none; }
+  .hot { display:flex; flex-direction:column; overflow:hidden; scroll-snap-align:start; padding:0; } .hot:hover { border-color:var(--orange); }
+  .hot .im { display:block; height:176px; overflow:hidden; background:#EEF2F6; border-bottom:1px solid var(--line); } .hot .im img { display:block; width:86%; height:auto; margin:12px auto 0; box-shadow:0 3px 14px rgba(16, 38, 62, .18); }
+  .hot .tx { display:flex; flex-direction:column; gap:6px; flex:1; padding:12px 14px 14px; } .hot h3 { margin:0; font-size:17px; line-height:1.35; text-wrap:balance; } .hot h3 a { color:var(--navy); text-decoration:none; } .hot h3 a:hover { text-decoration:underline; }
+  .hot small { color:var(--mute); font-size:14px; } .hot .ver { margin-top:auto; color:var(--ok, #1B6E40); font-size:15px; } .hot .dl { display:flex; gap:8px; } .hot .dl .b { flex:1; justify-content:center; text-align:center; min-height:44px; }
+  @media (min-width:1000px) { .hotfree { grid-auto-flow:row; grid-template-columns:repeat(4, minmax(0, 1fr)); overflow:visible; } }
   .leadbox { margin-top:14px; padding:18px; display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; background:var(--navy); color:#fff; border:0; }
   .leadbox p { margin:0; max-width:32em; } .leadbox > .pics { flex:1 0 100%; } @media (max-width:600px) { .leadbox > .pics img:nth-child(n+4) { display:none; } }
   .leadbox small { color:#B9CADB; display:block; font-size:14px; }
@@ -128,6 +135,14 @@
   .pd .b { margin-top:8px; }
 
   .list { display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:12px; }
+  /* 30 Nov 2026: the shop on the home page */
+  #shopitems { display:grid; gap:14px; grid-template-columns:minmax(0,1fr); } @media (min-width:640px) { #shopitems { grid-template-columns:repeat(2,minmax(0,1fr)); } } @media (min-width:1080px) { #shopitems { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+  .shc { display:flex; flex-direction:column; padding:0 0 14px; overflow:hidden; color:inherit; text-decoration:none; } .shc:hover { border-color:var(--orange); }
+  .shc .pics, .shc .fan { height:150px; background:linear-gradient(#DCEBF9,#F7FBFF); border-bottom:1px solid var(--line); margin:0 0 12px; overflow:hidden; display:block; position:relative; } .shc .pics img { width:100%; height:100%; object-fit:cover; border:0; border-radius:0; }
+  .fan img { position:absolute; top:16px; left:50%; width:112px; height:auto; margin-left:-56px; background:#fff; border-radius:5px; box-shadow:0 4px 14px rgba(15,42,68,.22); } .fan img:nth-child(1) { transform:translateX(-58px) rotate(-9deg); } .fan img:nth-child(3) { transform:translateX(58px) rotate(9deg); } .fan img:nth-child(2) { z-index:1; top:10px; }
+  .shc h3 { margin:0; padding:0 16px; font:700 19px/1.35 "Kanit",sans-serif; color:var(--navy); } .shc p { margin:0 0 8px; padding:0 16px; color:var(--mute); font-size:15.5px; }
+  .shc ul { list-style:none; margin:0 0 12px; padding:0 16px; display:grid; gap:6px; } .shc li { position:relative; padding-left:26px; font-size:15.5px; line-height:1.45; } .shc li::before { content:""; position:absolute; left:2px; top:5px; width:8px; height:13px; border:solid #1B6E40; border-width:0 3px 3px 0; transform:rotate(42deg) scale(.8); }
+  .shc .ft { margin-top:auto; padding:0 16px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; } .shc .ft b { color:#1B6E40; font-size:16px; } .shc .ft i { font-style:normal; font-weight:700; color:#fff; background:#C24A08; border-radius:12px; padding:9px 16px; }
   .it { padding:16px 18px; }
   .it h3 { margin:0 0 4px; font-size:18px; color:var(--navy); font-family:inherit; font-weight:700; }
   .it p { margin:0 0 8px; font-size:15.5px; }
@@ -138,7 +153,7 @@
   footer { margin:48px 0 0; padding:26px 0 96px; background:var(--navy); color:#B9CADB; font-size:14px; }
   footer p { margin:0 0 8px; max-width:60em; }
   footer a { color:#fff; }
-  .dock { position:fixed; left:0; right:0; bottom:0; z-index:30; padding:10px 14px calc(10px + env(safe-area-inset-bottom)); background:rgba(246,244,239,.96); backdrop-filter:blur(8px); border-top:1px solid var(--line); transform:translateY(110%); transition:transform .25s; }
+  .dock { position:fixed; left:0; right:0; bottom:0; z-index:30; padding:10px calc(26px + var(--fab-w, 0px)) calc(10px + env(safe-area-inset-bottom)) 14px; background:rgba(246,244,239,.96); backdrop-filter:blur(8px); border-top:1px solid var(--line); transform:translateY(110%); transition:transform .25s; }
   .dock.show { transform:none; }
   .dock .b { width:100%; }
   @media (min-width:640px) { .eps { grid-template-columns:repeat(3, 1fr); } .free { grid-template-columns:1fr 1fr; align-items:start; } }
