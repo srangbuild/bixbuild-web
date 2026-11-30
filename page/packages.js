@@ -68,5 +68,17 @@
   }
   rows(b2b, "สิทธิ์ใช้งานสำหรับบริษัท (หลายผู้ใช้)", document.querySelector("#b2b-tbl tbody"));
   rows(b2g, "จัดซื้อสำหรับหน่วยงานรัฐ", document.querySelector("#b2g-tbl tbody"));
-  $("extra-seat").textContent = biz.extraSeat ? baht(biz.extraSeat) : "–";
+  // 30 Nov 2026 (council): the price of any number of users
+  function calc() {
+    var n = Math.max(5, Math.min(500, Math.floor(+$("calc-n").value || 5))), sum = B.seatPrice ? B.seatPrice(b2b,
+      n) : 0;
+    $("calc-sum").textContent = sum ? baht(sum) : "–";
+    $("calc-per").textContent = sum ? baht(Math.round(sum / n)) : "–";
+    $("calc-go").href = "request.html?kind=" + encodeURIComponent("สิทธิ์ใช้งานสำหรับบริษัท (หลายผู้ใช้)")
+      + "&seats=" + n;
+  }
+  if ($("calc-n")) {
+    $("calc-n").addEventListener("input", calc);
+    calc();
+  }
 })();

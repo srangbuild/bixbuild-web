@@ -23,6 +23,9 @@ ol.pk-steps li::before { content: counter(s); position: absolute; left: 12px; to
 ol.pk-steps b { display: block; }
 ol.pk-steps span { color: var(--mute); font-size: 14.5px; }
 .lb { display: none; }
+.pk-calc { grid-template-columns: auto 110px minmax(0, 1fr) auto; align-items: center; } .pk-calc p { margin: 0; } .pk-calc b { font-size: 22px; color: var(--navy); }
+.pk-calc input { width: 100%; font: inherit; font-size: 18px; min-height: 48px; padding: 6px 10px; border: 1.5px solid var(--line); border-radius: 12px; }
+@media (max-width: 700px) { .pk-calc { grid-template-columns: 1fr 120px; } .pk-calc p, .pk-calc .b { grid-column: 1 / -1; } }
 .pk-card .pics { max-width: 640px; }
 @media (max-width: 600px) {
   .pk-price b { font-size: 28px; }

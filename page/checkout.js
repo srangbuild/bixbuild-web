@@ -225,7 +225,9 @@
       + why + "</div>" +
       '<div class="card cosec"><p class="note refund" style="margin:10px 0 0"><b>การคืนเงิน:</b> ยังไม่ได้เปิดเอกสาร แจ้งขอคืนเงินได้ภายใน 7 วันนับจากวันที่ร้านยืนยันยอด · เปิดเอกสารแล้วไม่คืนเงิน เว้นแต่เอกสารเปิดไม่ได้ หรือไม่ตรงกับรายการที่สั่ง (ร้านแก้ไขให้ถูกต้องหรือคืนเงิน)</p><label class="ck" style="margin-top:10px"><input type="checkbox" name="agree" required><span>ฉันอ่านและยอมรับ <a href="'
       + L("terms.html") + '" target="_blank" rel="noopener">ข้อตกลงการใช้งาน</a> และเข้าใจว่าสินค้าเป็นไฟล์ดิจิทัล ใช้ในงานของตนเองและหน่วยงานของตน ห้ามขายหรือแจกจ่ายต่อ · ไฟล์ทุกหน้ามีชื่อและอีเมลของฉันพิมพ์ท้ายกระดาษ</span></label>'
-      +
+      // 30 Nov 2026 (council): pay.thOnly = online sale for buyers in Thailand only. A buyer in another country asks for a quote.
+      + (B.P.thOnly === true ? '<label class="ck" style="margin-top:10px"><input type="checkbox" name="inTh" required><span><span>ฉันซื้อในประเทศไทย</span> · <a href="'
+        + L("request.html") + '">อยู่ต่างประเทศ ขอใบเสนอราคา</a></span></label>' : "") +
       (blocked ? '<p class="msg bad">มีรายการที่คุณมีอยู่แล้ว ' + blocked + ' รายการ <a href="' + L("cart.html")
         + '">แก้ไขในตะกร้า</a> ก่อนสั่งซื้อ</p>' : "") +
       (me.pay && me.pay.promoOn ? '<div class="promo"><label for="promo">โค้ดส่วนลด (ถ้ามี)</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="promo" name="promo" autocomplete="off" maxlength="24" style="flex:1;min-width:150px;text-transform:uppercase"><button class="b line" type="button" id="promoGo">ใช้โค้ด</button></div><p class="hint" id="promoHint" aria-live="polite"></p></div>' : "")
@@ -426,6 +428,11 @@
     if (!f.elements.agree.checked) {
       say("กดยอมรับข้อตกลงการใช้งานก่อนสั่งซื้อ", true);
       f.elements.agree.focus();
+      return;
+    }
+    if (f.elements.inTh && !f.elements.inTh.checked) {
+      say("ตอนนี้ร้านขายออนไลน์ให้ผู้ซื้อในประเทศไทย กดยืนยันก่อนสั่งซื้อ หรือขอใบเสนอราคา", true);
+      f.elements.inTh.focus();
       return;
     }
     var steps0 = [], m = me.member;
