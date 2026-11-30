@@ -62,52 +62,89 @@
   var musicOpen = adm || (S.music || []).some(function (m) {
     return isUrl(m.url);
   });
-  // [หน้า, #หัวข้อ, ชื่อไทย, ชื่ออังกฤษ]
+  /* 30 Nov 2026 (owner): one place for each item, no item twice. The marketplace is its own product, so it has its own group.
+     Row of a group: [page, #section, Thai, English, icon, Thai note, English note] */
+  var nSh = (S.sheets || []).filter(function (x) {
+    return x.hidden !== true;
+  }).length;
+  var ICON = {
+    map: '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/>',
+    box: '<path d="m12 3 9 5v8l-9 5-9-5V8l9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>',
+    sheet: '<path d="M6 3h9l4 4v14H6z"/><path d="m9 12 2 2 4-4M9 18h7"/>',
+    team: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.6 2.6-6 6-6s6 2.4 6 6M16 5.2a3 3 0 0 1 0 5.8M18 14.6c1.9.9 3 2.8 3 5.4"/>',
+    pen: '<path d="m4 20 1-4L16 5l3 3L8 19l-4 1z"/><path d="m14 7 3 3"/>',
+    gift: '<path d="M4 11h16v10H4zM3 7h18v4H3zM12 7v14"/><path d="M12 7S8 7 8 4.8 11 3 12 7zM12 7s4 0 4-2.2S13 3 12 7z"/>',
+    book: '<path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v14"/>',
+    search: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 5 5M8.5 11l2 2 3.5-3.5"/>',
+    stamp: '<path d="M9 3h6l-1 8h-4z"/><path d="M5 15c0-2 2-4 7-4s7 2 7 4v2H5zM5 21h14"/>',
+    list: '<path d="M9 6h12M9 12h12M9 18h12M3.5 6l1 1L6 5M3.5 12l1 1L6 11M3.5 18l1 1L6 17"/>',
+    world: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+    shop: '<path d="M4 9v11h16V9M3 9l2-5h14l2 5z"/><path d="M9 20v-6h6v6"/>',
+    sell: '<path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/>',
+    coin: '<circle cx="12" cy="12" r="9"/><path d="M9 8h4a2 2 0 0 1 0 4H9zM9 12h4.5a2 2 0 0 1 0 4H9zM11 6v12"/>',
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
+    safe: '<path d="m12 3 8 3v6c0 5-3.5 8-8 9-4.500-1-8-4-8-9V6z"/><path d="m8.500 12 2.500 2.500 4.500-5"/>',
+    chat: '<path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/>'
+  };
+  var clips = [["index.html", "episodes", "คลิปทุกตอน", "All episodes", "info", "", ""]].concat(musicOpen ? [["index.html",
+    "music", "เพลง", "Music", "info", "", ""]] : []).concat(gear ? [["index.html", "gear", "ของที่ใช้ในคลิป",
+      "Gear in the videos", "info", "", ""]] : []);
   var menu = [
-    { t: "หน้าหลัก", e: "Home", i: ["index.html", ""] },
+    { t: "หน้าหลัก", e: "Home", i: ["index.html", ""], phone: true }, // on a wide screen the logo is the way home
     hasSheets ? {
-      t: "ร้านค้า",
-      e: "Store",
-      // 27 Nov 2026: the step chart is first, for a visitor who does not know the name of the sheet
-      sub: [["guide.html", "", "งานไหนใช้ใบไหน", "Which sheet for which job"], ["sheets.html",
-        "packs",
-        "แพ็กเกจตามงาน", "Packages by project"], ["sheets.html", "list",
-          "ใบตรวจงานทีละใบ", "Check sheets"], ["packages.html", "", "แผนรายปี บริษัท และหน่วยงานรัฐ",
-            "Yearly, company and agency plans"], ["market.html", "", "ร้านฝากขาย โปรแกรม หนังสือ",
-              "Marketplace"], ["request.html", "", "สั่งทำงานเฉพาะโครงการ", "Custom documents"]]
-        // 28 Nov 2026 (owner's order): no separate menu item for the document system. It is the same product:
-        // a bought sheet opens there from the member page, and the free form of a sheet opens there from the sheet's page.
+      t: "ใบตรวจงาน",
+      e: "Check sheets",
+      shop: true,
+      sub: [["guide.html", "", "งานไหนใช้ใบไหน", "Which sheet for which job", "map",
+        "เริ่มที่นี่ ไม่ต้องรู้ชื่อใบ", "Start here"], ["sheets.html", "packs", "แพ็กเกจตามงาน",
+          "Packages by project", "box", "รับโอน สร้าง ต่อเติม ในชุดเดียว", "Handover, build or extend, in one set"],
+        ["sheets.html", "list", "เลือกทีละใบ", "Single sheets", "sheet", nSh + " ใบ ดูตัวอย่างก่อนซื้อ",
+          nSh + " sheets, look before you buy"], ["packages.html", "", "แผนรายปี บริษัท และหน่วยงานรัฐ",
+            "Yearly, company and agency plans", "team", "ใช้ได้ทุกใบ ใส่โลโก้ได้", "All sheets, with your logo"],
+        ["request.html", "", "สั่งทำเฉพาะโครงการ", "Custom documents", "pen", "ร้านทำเอกสารตามงานของคุณ",
+          "Made for your project"], ["index.html", "free", "ใบฟรี ไม่ต้องสมัคร", "Free sheets", "gift",
+            "โหลดแล้วพิมพ์ได้เลย", "Download and print"]]
+      // 28 Nov 2026 (owner's order): no separate menu item for the document system. A bought sheet opens from the member page.
     } : null,
     {
       t: "ความรู้",
       e: "Knowledge",
-      sub: [["knowledge.html", "", "แหล่งความรู้ทั้งหมด", "All guides"], ["how.html", "",
-        "วิธีตรวจงานทีละงาน", "How to inspect"]].concat(lawsOpen ? [["laws.html",
-          "",
-          "กฎหมายและมาตรฐานรายประเทศ", "Laws and standards by country"]] : []).concat([["knowledge.html",
-            "permit",
-            "ขออนุญาตก่อสร้างและโรงงาน", "Permits"], ["knowledge.html", "ms", "Method statement",
-              "Method statements"], ["sheets.html", "compare", "ใบตรวจงานฉบับฟรี",
-                "Free check sheets"]])
+      sub: [["knowledge.html", "", "ความรู้ทั้งหมด", "All guides", "book", "กฎหมาย บ้าน ตึกสูง โซลาร์",
+        "Law, houses, high-rise, solar"], ["how.html", "", "วิธีตรวจงานทีละงาน", "How to inspect", "search",
+          "มีภาพทุกจุดที่ต้องดู", "A picture for each check point"], ["knowledge.html", "permit",
+            "ขออนุญาตก่อสร้างและโรงงาน", "Permits", "stamp", "ใช้เอกสารอะไร ยื่นที่ไหน", "Documents and offices"],
+        ["knowledge.html", "ms", "Method statement", "Method statements", "list", "วิธีทำงานที่ต้องส่งก่อนเริ่มงาน",
+          "Send it before the work starts"]].concat(lawsOpen ? [["laws.html", "", "กฎหมายและมาตรฐานรายประเทศ",
+            "Laws and standards by country", "world", "", ""]] : [])
     },
+    clips.length > 1 ? { t: musicOpen ? "คลิปและเพลง" : "คลิป", e: "Videos", sub: clips }
+      : { t: "คลิป", e: "Videos", i: ["index.html", "episodes"] },
+    svcOpen && (S.services || []).some(function (x) { // a service that is not the custom document page
+      return isUrl(x.url) || (x.page && !/^request\.html/.test(x.page));
+    }) ? { t: "บริการ", e: "Services", i: ["index.html", "service"] } : null,
+    hasSheets ? {
+      t: "ร้านฝากขาย",
+      e: "Marketplace",
+      sub: [["market.html", "list", "ซื้อ โปรแกรม หนังสือ ไฟล์", "Buy programs, books and files", "shop",
+        "ผลงานของผู้ขายที่ร้านตรวจแล้ว", "Checked by the shop"], ["market.html", "sell", "ฝากขายกับเรา",
+          "Sell with us", "sell", "ส่งใบสมัคร ร้านตอบใน 3 วันทำการ", "Reply in 3 working days"]].concat(logged
+            ? [["member.html", "sell", "ยอดขายของฉัน", "My sales", "coin", "สำหรับผู้ขายที่สมัครแล้ว",
+              "For sellers"]] : [])
+    } : null,
     {
-      t: musicOpen ? "คลิปและเพลง" : "คลิป",
-      e: "Videos",
-      sub: [["index.html", "episodes", "คลิปทุกตอน", "All episodes"]].concat(musicOpen ? [["index.html",
-        "music", "เพลง", "Music"]] : []).concat(gear ? [["index.html", "gear", "ของที่ใช้ในคลิป",
-          "Gear in the videos"]] : [])
-    },
-    // ยังไม่มีบริการที่เปิด: เมนู บริการ ไปหน้าสั่งทำงานเฉพาะโครงการ ซึ่งเปิดรับงานอยู่
-    {
-      t: "บริการ",
-      e: "Services",
-      i: svcOpen ? ["index.html", "service"] : ["request.html", ""]
-    },
-    { t: "เกี่ยวกับ", e: "About", i: ["index.html", "about"] }
+      t: "เกี่ยวกับ",
+      e: "About",
+      sub: [["index.html", "about", "เกี่ยวกับเรา", "About us", "info", "ช่อง รายการ และคำถามที่พบบ่อย",
+        "The channel and questions"], ["trust.html", "", "ความปลอดภัยและลิขสิทธิ์", "Safety and copyright", "safe",
+          "ข้อมูลของคุณ การชำระเงิน การอ้างอิง", "Your data, payment, sources"], ["member.html", "ask", "ติดต่อร้าน",
+            "Contact", "chat", "ถามได้ ร้านตอบเอง", "Ask the shop"]]
+    }
   ].filter(Boolean);
-  var shopPages = ["sheets.html", "product.html", "cart.html", "checkout.html", "market.html",
-    "request.html"];
-  function href(p, h) {
+  var shopPages = ["sheets.html", "product.html", "cart.html", "checkout.html", "request.html"];
+  function ic(k) {
+    return ICON[k] ? '<svg class="bh-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+      + ICON[k] + "</svg>" : "";
+  }  function href(p, h) {
     if (p === here && h) return "#" + h;
     return p + pv + (h ? "#" + h : "");
   }
@@ -122,21 +159,21 @@
     return lang === "th" ? t : e;
   }
   var navHtml = "";
-  menu.forEach(function (m, i) {
+  menu.forEach(function (m) {
     if (m.i) {
       var on = m.i[0] === here && !m.i[1];
-      navHtml += '<a href="' + href(m.i[0], m.i[1]) + '"' + (on ? ' aria-current="page"' : "") + ' data-noi18n="1">'
+      navHtml += '<a' + (m.phone ? ' class="bh-ph"' : "") + ' href="' + href(m.i[0], m.i[1]) + '"' + (on ? ' aria-current="page"' : "") + ' data-noi18n="1">'
         + lab(m.t, m.e) + "</a>";
       return;
     }
     var cur = m.sub.some(function (x) {
       return x[0] === here;
-    }) || (i === 1 && (shopPages.indexOf(here) >= 0 || !!(window.BUILD && window.BUILD.isItemPage(here)))); // the page file of one item (sheet-…, pack-…) is a shop page
+    }) || (m.shop && (shopPages.indexOf(here) >= 0 || !!(window.BUILD && window.BUILD.isItemPage(here)))); // the page file of one item (sheet-…, pack-…) is a shop page
     navHtml += '<div class="bh-grp"><button class="bh-top' + (cur ? " on" : "") + '" type="button" aria-expanded="false" data-noi18n="1">'
       + lab(m.t, m.e) + '</button><div class="bh-sub">' + m.sub.map(function (x) {
         var c = x[0] === here && !x[1];
         return '<a href="' + href(x[0], x[1]) + '"' + (c ? ' aria-current="page"' : "") + ' data-noi18n="1">'
-          + (lang !== "th" ? x[3] : x[2] + "<small>" + x[3] + "</small>") + "</a>";
+          + ic(x[4]) + "<span>" + lab(x[2], x[3]) + (x[5] ? "<small>" + lab(x[5], x[6]) + "</small>" : "") + "</span></a>";
       }).join("") + "</div></div>";
   });
   if (hasSheets && memOn) navHtml += '<a class="bh-mm" href="member.html' + pv + '" data-noi18n="1">'
