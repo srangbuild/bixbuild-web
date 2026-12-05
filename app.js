@@ -31,7 +31,8 @@
     check: "รอตรวจ",
     paid: "ชำระแล้ว",
     reject: "สลิปไม่ผ่าน",
-    cancel: "ยกเลิก"
+    cancel: "ยกเลิก",
+    refund: "คืนเงิน" // 4 Dec 2026 (S1 review): same word as Code.gs ST.refund · the order gives no rights
   };
   /* หัวข้อที่สมาชิกถามร้านได้ (ตรงกับหลังบ้าน Code.gs ตัวแปร ASK_TOPICS) */
   var ASK = ["คำสั่งซื้อและการชำระเงิน", "ไฟล์และการดาวน์โหลด", "เนื้อหาของใบตรวจงาน", "บัญชีสมาชิก",
@@ -340,28 +341,110 @@
      script error. The status reply is the only reply with service "BUILD TH member" at the top level. A read is asked
      again once; any other action stops with a message, because the action itself may have run. */
   var STATUS_REPLY = "BUILD TH member", READ_AGAIN = { me: 1, chat: 1 };
-  function post(url, body, again) {
-    return fetch(url, {
+  /* 4 Dec 2026 (S1 · R3-01 R3-02): every call to the back end ends. Before, fetch had no time limit, so a back end that
+     did not answer (a slow first start of Apps Script, a lost mobile connection) left member.html and checkout.html on
+     "กำลังโหลด…" for good. Now AbortController stops the request where the browser has it, and a timer ends the promise
+     in every browser (also in the test mode, whose fetch does not read the signal). The caller always gets an answer or
+     one clear error, and the pages show a retry button.
+     - read (READS): 35 s in all, asked again once after a network error while time is left
+     - write (any other action): 60 s, never sent twice by this code, because the first try may have reached the back end
+     - big (BIG: files, slips, PDF, admin): 180 s
+     4 Dec 2026 (S1 review): the first plan had 15 / 30 / 90 s. A cold start of Apps Script takes 20-30 s before the code
+     runs, so 15 s ended slow calls that would have worked (member.html showed an error on the first visit of the day).
+     The limits now cover a cold start plus the work (Stripe, Drive, Sheets); a back end that is really down still ends.
+     The times are in BUILD.callWait, so a test can make them short. */
+  var WAIT = { read: 35000, write: 60000, big: 180000 };
+  var READS = { me: 1, chat: 1, seller: 1, track: 1, receipt: 1, payCheck: 1, payQuote: 1, promoCheck: 1 };
+  var BIG = {
+    download: 1,
+    docBuild: 1,
+    exportMe: 1,
+    slip: 1,
+    chatSend: 1,
+    chatFile: 1,
+    consign: 1,
+    report: 1,
+    request: 1
+  };
+  var SLOW = {
+    read: "ระบบตอบช้าเกินไป ลองใหม่อีกครั้ง",
+    write: "ระบบตอบช้าเกินไป ยังไม่ทราบผล ตรวจผลในหน้าสมาชิกก่อนทำรายการซ้ำ"
+  };
+  var NET = {
+    read: "ติดต่อระบบไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่อีกครั้ง",
+    write: "ติดต่อระบบไม่ได้ ตรวจอินเทอร์เน็ต แล้วตรวจผลในหน้าสมาชิกก่อนทำรายการซ้ำ"
+  };
+  function kindOf(action) {
+    return BIG[action] ? "big" : READS[action] ? "read" : "write";
+  }
+  // fetch + JSON with a time limit · opt gets the abort signal · side = "read" or "write" (which error text the user sees)
+  function timed(url, opt, ms, side) {
+    var ctl = typeof AbortController === "function" ? new AbortController() : null;
+    if (ctl) opt.signal = ctl.signal;
+    return new Promise(function (res, rej) {
+      var open = true, timer = setTimeout(function () {
+        open = false;
+        try {
+          if (ctl) ctl.abort();
+        } catch (x) {}
+        var e = new Error(SLOW[side]);
+        e.slow = true;
+        rej(e);
+      }, ms);
+      fetch(url, opt).then(function (r) {
+        if (!r.ok) throw new Error("ติดต่อระบบไม่ได้ (" + r.status + ") ลองใหม่อีกครั้ง");
+        return r.json();
+      }).then(function (j) {
+        if (!open) return;
+        open = false;
+        clearTimeout(timer);
+        res(j);
+      }, function (e) {
+        if (!open) return;
+        open = false;
+        clearTimeout(timer);
+        if (e && e.name === "TypeError") { // the browser could not reach the back end (offline, blocked, connection lost)
+          var n = new Error(NET[side]);
+          n.net = true;
+          e = n;
+        }
+        rej(e);
+      });
+    });
+  }
+  function pause(ms) {
+    return new Promise(function (res) {
+      setTimeout(res, ms);
+    });
+  }
+  // kind = "read" | "write" | "big" (default from the action) · ms = time left for this call (a second try uses what is left)
+  function post(url, body, again, kind, ms) {
+    kind = kind || kindOf(body.action);
+    ms = ms || WAIT[kind] || WAIT.write;
+    var t0 = Date.now(), side = kind === "read" ? "read" : "write", left = function () {
+      return ms - (Date.now() - t0);
+    };
+    return timed(url, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify(body)
-    })
-      .then(function (r) {
-        if (!r.ok) throw new Error("ติดต่อระบบไม่ได้ (" + r.status + ") ลองใหม่อีกครั้ง");
-        return r.json();
-      })
+    }, ms, side)
       .then(function (j) {
         if (!j || j.ok !== true) throw new Error((j && j.error) || "ทำรายการไม่สำเร็จ");
         if (j.service === STATUS_REPLY) {
-          if (READ_AGAIN[body.action] && !again) return new Promise(function (res) {
-            setTimeout(res, 1200);
-          }).then(function () {
-            return post(url, body, true);
+          if (READ_AGAIN[body.action] && !again && left() > 3000) return pause(1200).then(function () {
+            return post(url, body, true, kind, left());
           });
           throw new Error(READ_AGAIN[body.action] ? "โหลดข้อมูลไม่สำเร็จ ลองใหม่อีกครั้ง"
             : "ระบบตอบกลับไม่ครบ ตรวจผลในหน้าสมาชิกก่อนทำรายการซ้ำ");
         }
         return j;
+      }, function (e) {
+        // a read that failed on the network is asked again once, inside the same time limit
+        if (e && e.net && kind === "read" && !again && left() > 3000) return pause(800).then(function () {
+          return post(url, body, true, kind, left());
+        });
+        throw e;
       });
   }
   // 21 Nov 2026 (R3): mode.js sets SITE_MODE · admin preview sends its pass (the back end checks it) · maintenance stops new orders and payments here too (the back end also refuses them)
@@ -401,20 +484,18 @@
     });
     if (API) {
       body.adminKey = key || "";
-      return post(API, body);
+      return post(API, body, false, "big"); // 4 Dec 2026: admin work can be long (exports, many rows) · 90 s, then an error
     }
     body.adminKey = EMU_KEY;
     return ensureEmu().then(function () {
-      return post(EMU_API, body);
+      return post(EMU_API, body, false, "big");
     });
   }
   function ping() {
     if (!API) return ensureEmu().then(function () {
       return JSON.parse(window.doGet({}).getContent());
     });
-    return fetch(API).then(function (r) {
-      return r.json();
-    });
+    return timed(API, {}, WAIT.read, "read"); // 4 Dec 2026: with a time limit like every other call
   }
   // โหมดทดลอง: อ่านอีเมลที่ระบบจำลองส่ง (ใช้ดูรหัสลืมรหัสผ่าน)
   function demoMail(to) {
@@ -777,6 +858,7 @@
     planSheets: planSheets,
     token: token,
     call: call,
+    callWait: WAIT, // 4 Dec 2026: time limits of call() in ms (read, write, big) · tests may make them short
     callAdmin: callAdmin,
     ping: ping,
     demoMail: demoMail,
