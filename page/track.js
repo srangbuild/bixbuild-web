@@ -18,7 +18,8 @@
       + (B.isUpd(id) ? " · แบบรับฉบับใหม่ตลอด" : "");
   }
   function paint(o) {
-    var paid = o.status === ST.paid, rej = o.status === ST.reject, can = o.status === ST.cancel;
+    var paid = o.status === ST.paid, rej = o.status === ST.reject, can = o.status === ST.cancel,
+      refd = o.status === ST.refund; // 4 Dec 2026 (S1 review): the refund mail links here; no "pay" step for a refund
     // ขั้นตอนแบบระบบติดตามพัสดุ: แต่ละขั้นมีเวลาจริงจากหลังบ้าน
     var steps = [
       ["สั่งซื้อแล้ว", "ระบบสร้างคำสั่งซื้อ " + o.id, o.created, true],
@@ -50,19 +51,22 @@
         + "</p>" + (s[2] && s[3] ? "<time>" + esc(B.when(s[2])) + "</time>" : "") + "</li>";
     }).join("");
     $("view").innerHTML = '<div class="card pad"><div class="sumrow"><b class="big">' + esc(o.id)
-      + '</b><span class="pill ' + (paid ? "ok" : can ? "gray" : rej ? "bad" : "") + '">' + esc(o.status)
+      + '</b><span class="pill ' + (paid ? "ok" : can || refd ? "gray" : rej ? "bad" : "") + '">' + esc(o.status)
       + "</span><span>" + B.thb(o.amount) + "</span><span class=\"note\" style=\"margin:0\">สั่งซื้อ "
       + esc(B.when(o.created)) + "</span></div>" +
       "<ul style=\"margin:10px 0 0\">" + o.items.map(function (id) {
         return "<li>" + esc(title(id)) + "</li>";
       }).join("") + "</ul>" +
-      (can ? '<p class="note">คำสั่งซื้อนี้ยกเลิกแล้ว</p>' : '<ol class="tl">' + li + "</ol>") +
-      '<p style="margin:14px 0 0;display:flex;gap:8px;flex-wrap:wrap">' + (can ? '<a class="b pri sm" href="sheets.html">เลือกซื้อใหม่</a>' : '<a class="b pri sm" href="'
+      (can ? '<p class="note">คำสั่งซื้อนี้ยกเลิกแล้ว</p>' : refd
+        ? '<p class="note">ร้านคืนเงินคำสั่งซื้อนี้แล้ว สิทธิ์ใช้เอกสารของคำสั่งซื้อนี้สิ้นสุดแล้ว</p>' : '<ol class="tl">' + li + "</ol>") +
+      '<p style="margin:14px 0 0;display:flex;gap:8px;flex-wrap:wrap">' + (can || refd ? '<a class="b pri sm" href="sheets.html">เลือกซื้อใหม่</a>' : '<a class="b pri sm" href="'
         + (paid ? "member.html#docs" : o.status === ST.check ? "member.html#orders" : "checkout.html?done="
           + encodeURIComponent(o.id)) + '">' + (paid ? "เปิดเอกสารของฉัน" : o.status === ST.check
             ? "ดูคำสั่งซื้อของฉัน" : "ไปชำระหรือแนบสลิป") + "</a>") + (paid && o.receipt ? '<a class="b line sm" href="member.html#orders">ใบเสร็จรับเงิน'
-              + (o.receipt !== "pending" ? " " + esc(o.receipt) : "") + "</a>" : "") // ใบเสร็จมีข้อมูลส่วนตัว: เปิดจากหน้าสมาชิกหรืออีเมล ไม่ใช่จากลิงก์ติดตาม + '<button class="b line sm" type="button" id="re">ตรวจสถานะล่าสุด</button></p></div>';
-      var re = $("re");
+              + (o.receipt !== "pending" ? " " + esc(o.receipt) : "") + "</a>" : "") // ใบเสร็จมีข้อมูลส่วนตัว: เปิดจากหน้าสมาชิกหรืออีเมล ไม่ใช่จากลิงก์ติดตาม
+      // 4 Dec 2026 (S1 review): the comment above used to swallow this part, so the page had no "check again" button
+      + '<button class="b line sm" type="button" id="re">ตรวจสถานะล่าสุด</button></p></div>';
+    var re = $("re");
     if (re) re.onclick = load;
   }
   function load() {

@@ -122,7 +122,7 @@
 
   // ---------- ตัวติดตาม 5 ขั้น ----------
   function tracker(o) {
-    if (o.status === ST.cancel) return "";
+    if (o.status === ST.cancel || o.status === ST.refund) return ""; // 4 Dec 2026 (S1 review): no steps for a refund
     var stp = o.status === ST.wait || o.status === ST.reject ? 1 : o.status === ST.check ? 2 : o.status === ST.paid
       ? (o.dl1 ? 5 : 4) : 0;
     var times = [o.created, o.slipAt, o.status === ST.paid ? o.okAt : "", o.okAt, o.dl1], sw = function (iso) {
@@ -649,11 +649,14 @@
       });
     })
       .catch(function (e) {
+        var payFail = "ตรวจผลการชำระเงินไม่สำเร็จ คุณยังเข้าสู่ระบบอยู่ · ถ้าชำระแล้ว ระบบเปิดไฟล์และแจ้งทางอีเมลภายใน 10 นาที";
+        if (e && (e.slow || e.net)) return failView(payFail, e); // the back end did not answer: no second wait
         refresh().then(function () {
           doneView(back.oid);
           say(e.message, true);
         }, function () {
-          say(e.message, true);
+          // 4 Dec 2026 (S1 R3-02): before, only the message changed and the card stayed on "กำลังตรวจผลการชำระเงิน"
+          failView(payFail, e);
         });
       });
     return;
@@ -670,10 +673,16 @@
       return;
     }
     // ปัญหาชั่วคราว (เครือข่าย เซิร์ฟเวอร์): ยังเข้าสู่ระบบอยู่ ให้ลองใหม่
-    $("view").innerHTML = '<div class="card pad"><p style="margin:0 0 12px">โหลดข้อมูลไม่สำเร็จ คุณยังเข้าสู่ระบบอยู่ และตะกร้ายังอยู่ครบ</p><button class="b pri" type="button" id="retryLoad">ลองใหม่</button></div>';
+    // 4 Dec 2026 (S1 R3-02): call() now ends after its time limit, so a back end that does not answer also lands here
+    failView("โหลดข้อมูลไม่สำเร็จ คุณยังเข้าสู่ระบบอยู่ และตะกร้ายังอยู่ครบ", e);
+  });
+  // 4 Dec 2026 (S1 R3-02): one card for a load that failed: the reason, the error of the call and a retry button (the page loads again)
+  function failView(text, e) {
+    $("view").innerHTML = '<div class="card pad"><p style="margin:0 0 12px">' + esc(text)
+      + '</p><button class="b pri" type="button" id="retryLoad">ลองใหม่</button></div>';
     $("retryLoad").addEventListener("click", function () {
       location.reload();
     });
     say((e && e.message) || "โหลดข้อมูลไม่สำเร็จ", true);
-  });
+  }
 })();

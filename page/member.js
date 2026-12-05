@@ -25,8 +25,11 @@
   // ที่อยู่กลับของ LINE และ TikTok ต้องตรงกับที่ตั้งในหน้าผู้พัฒนาของแต่ละค่ายทุกตัวอักษร
   // 25 พ.ย. 2026: บนเว็บจริงใช้ที่อยู่เดียวเสมอ (คนที่เปิด /member ก็ส่ง /member.html) · โดเมนเดียวกันเท่านั้น
   // เพราะ sessionStorage แยกตามโดเมน ถ้าเปลี่ยนโดเมนตอนกลับ ระบบจะตรวจ state ไม่ได้ · เครื่องทดสอบใช้ที่อยู่ของหน้าเอง
-  var HERE = location.hostname === "srangbuild.com" ? "https://srangbuild.com/member.html"
-    : location.origin + location.pathname;
+  /* 4 Dec 2026 (S1 · file 11 of the BIXBUILD plan): no fixed domain here. Two domains will serve this page, so the
+     address is the page's own origin, and /member (no .html) becomes /member.html. The back end accepts SITE_URL
+     + "/member.html" and the addresses in LINE_REDIRECTS / TIKTOK_REDIRECTS; the LINE and TikTok consoles must list
+     every domain that is used. */
+  var HERE = location.origin + location.pathname.replace(/\/member$/i, "/member.html");
   var PROV = { google: "Google", line: "LINE", facebook: "Facebook", tiktok: "TikTok" }, PLIST = ["google",
     "line", "facebook", "tiktok"];
   var ON = {
@@ -270,7 +273,27 @@
     }).join("") + "</div>";
   }
   // Google: ปุ่มของ Google เอง (Google Identity Services)
-  var gReady = false, gAct = "login";
+  var gReady = false, gAct = "login", gTimer = 0;
+  /* 4 Dec 2026 (S1 · R3-01 R2-04): the Google script had no onerror. When accounts.google.com was blocked or slow, the
+     Google button never came and nothing told the user. Now a failed or slow load (15 s) shows a short note and a retry
+     button in the place of the button; the other ways to sign in stay usable. */
+  function gFail() {
+    clearTimeout(gTimer);
+    var old = document.getElementById("gsi");
+    if (old && !gReady) old.remove(); // a retry loads the script again
+    var el = $("g-btn");
+    if (!el || gReady) return;
+    el.innerHTML = '<p class="note" style="margin:0;text-align:center">โหลดปุ่ม Google ไม่สำเร็จ ใช้วิธีอื่นด้านล่าง หรือกดลองใหม่</p>'
+      + '<button class="b line sm" type="button" id="g-again">ลองโหลดปุ่ม Google ใหม่</button>';
+    el.style.flexDirection = "column";
+    el.style.alignItems = "center";
+    el.style.gap = "6px";
+    $("g-again").addEventListener("click", function () {
+      el.innerHTML = "";
+      el.style.flexDirection = el.style.alignItems = el.style.gap = "";
+      gDraw();
+    });
+  }
   function gDraw() {
     var el = $("g-btn");
     if (!el || B.demo) return;
@@ -282,18 +305,28 @@
         sc.src = "https://accounts.google.com/gsi/client";
         sc.async = true;
         sc.onload = function () {
+          clearTimeout(gTimer);
+          if (!(window.google && google.accounts && google.accounts.id)) return gFail();
           gReady = true;
           google.accounts.id.initialize({ client_id: M.googleClientId, callback: gDone, ux_mode: "popup" });
           gDraw();
         };
+        sc.onerror = gFail;
+        clearTimeout(gTimer);
+        gTimer = setTimeout(gFail, 15000);
         document.head.appendChild(sc);
       }
       return;
     }
+    if ($("g-again")) { // the script came after the note of a slow load: the button takes its place
+      el.innerHTML = "";
+      el.style.flexDirection = el.style.alignItems = el.style.gap = "";
+    }
+    // 4 Dec 2026 (R2-04): as wide as the other sign-in buttons (Google allows 400 px at most)
     google.accounts.id.renderButton(el, {
       theme: "outline",
       size: "large",
-      width: Math.min(360, el.clientWidth || 320),
+      width: Math.min(400, el.clientWidth || 320),
       text: gAct === "link" ? "continue_with" : mode === "reg" ? "signup_with" : "signin_with",
       locale: "th",
       shape: "rectangular"
@@ -767,7 +800,7 @@
   }
   // ตัวติดตาม 5 ขั้น: สั่งซื้อ → ชำระ → ร้านตรวจยอด → พร้อมดาวน์โหลด → ได้รับไฟล์แล้ว
   function tracker(o) {
-    if (o.status === ST.cancel) return "";
+    if (o.status === ST.cancel || o.status === ST.refund) return ""; // 4 Dec 2026 (S1 review): no steps for a refund
     var stp = o.status === ST.wait || o.status === ST.reject ? 1 : o.status === ST.check ? 2 : o.status === ST.paid
       ? (o.dl1 ? 5 : 4) : 0;
     var times = [o.created, o.slipAt, o.status === ST.paid ? o.okAt : "", o.okAt, o.dl1];
@@ -783,9 +816,10 @@
       }).join("") + "</div>";
   }
   function orderCard(o) {
-    var cls = o.status === ST.paid ? "ok" : o.status === ST.cancel ? "gray" : o.status === ST.reject
+    var cls = o.status === ST.paid ? "ok" : o.status === ST.cancel || o.status === ST.refund ? "gray" : o.status === ST.reject
       ? "bad" : "";
-    var body = "";
+    // 4 Dec 2026 (S1 review): a refunded order says why its documents are gone
+    var body = o.status === ST.refund ? '<p class="note">ร้านคืนเงินคำสั่งซื้อนี้แล้ว สิทธิ์ใช้เอกสารของคำสั่งซื้อนี้สิ้นสุดแล้ว</p>' : "";
     if (o.status === ST.wait || o.status === ST.reject) {
       var minOn = +(me && me.minOnline) || 20;
       if (P.on !== true) body = '<p class="note">ร้านยังไม่เปิดรับชำระเงิน</p>';
@@ -1352,7 +1386,9 @@
       return '<section class="sec">' + (fold ? '<details class="fold0"><summary><h2>' + t + " <em>" + of.length + "</em></h2></summary>" + h + "</details>"
         : "<h2>" + t + " <em>" + of.length + "</em></h2>" + h) + "</section>";
     };
-    return part("รอคุณชำระ", [ST.wait, ST.reject]) + part("ร้านกำลังตรวจยอด", [ST.check]) + part("ชำระแล้ว", [ST.paid]) + part("ยกเลิกแล้ว", [ST.cancel], true);
+    // 4 Dec 2026 (S1 review): refunded orders have their own folded group (before, they were in no group and disappeared)
+    return part("รอคุณชำระ", [ST.wait, ST.reject]) + part("ร้านกำลังตรวจยอด", [ST.check]) + part("ชำระแล้ว", [ST.paid])
+      + part("คืนเงินแล้ว", [ST.refund], true) + part("ยกเลิกแล้ว", [ST.cancel], true);
   }
   function paneShop() {
     var n = B.cart ? B.cart.get().length : 0;
@@ -1988,13 +2024,17 @@
         if (!keepMsg) say(e.message, true);
         return;
       }
-      // ปัญหาชั่วคราว (เครือข่าย เซิร์ฟเวอร์): ยังเข้าสู่ระบบอยู่ ให้ลองใหม่
-      $("view").innerHTML = '<div class="card pad"><p style="margin:0 0 12px">โหลดข้อมูลไม่สำเร็จ คุณยังเข้าสู่ระบบอยู่</p><button class="b pri" type="button" id="retryLoad">ลองใหม่</button></div>';
-      $("retryLoad").addEventListener("click", function () {
-        location.reload();
-      });
-      say((e && e.message) || "โหลดข้อมูลไม่สำเร็จ", true);
+      loadFail(e);
     });
+  }
+  // ปัญหาชั่วคราว (เครือข่าย เซิร์ฟเวอร์): ยังเข้าสู่ระบบอยู่ ให้ลองใหม่
+  // 4 Dec 2026 (S1 R3-01): call() now ends after its time limit, so a back end that does not answer also lands here
+  function loadFail(e) {
+    $("view").innerHTML = '<div class="card pad"><p style="margin:0 0 12px">โหลดข้อมูลไม่สำเร็จ คุณยังเข้าสู่ระบบอยู่</p><button class="b pri" type="button" id="retryLoad">ลองใหม่</button></div>';
+    $("retryLoad").addEventListener("click", function () {
+      location.reload();
+    });
+    say((e && e.message) || "โหลดข้อมูลไม่สำเร็จ", true);
   }
   function readHash() {
     var h = String(location.hash || "").replace(/^#/, "");
@@ -2117,6 +2157,7 @@
         });
       });
     }).catch(function (e) {
+      if (e && (e.slow || e.net)) return loadFail(e); // 4 Dec 2026: the back end did not answer · no second wait
       refresh(true);
       say(e.message, true);
     });

@@ -1,6 +1,6 @@
 (function () {
   "use strict";
-  var NEED_API = "2026-11-30a"; // รุ่นล่าสุดของ รายได้\หลังบ้านสมาชิก\Code.gs (แก้ทุกครั้งที่เปลี่ยน VERSION ในไฟล์นั้น)
+  var NEED_API = "2026-12-04a"; // รุ่นล่าสุดของ รายได้\หลังบ้านสมาชิก\Code.gs (แก้ทุกครั้งที่เปลี่ยน VERSION ในไฟล์นั้น) · 4 Dec 2026 (S1): roles and refunds need 2026-12-04a
   // 21 Nov 2026 (R3): the working copy of this device has its own key · build_site_draft now belongs to mode.js (preview) and the local test pages
   var KEY = "build_admin_work";
   try {
@@ -691,7 +691,8 @@
     "รอตรวจ": "check",
     "ชำระแล้ว": "paid",
     "สลิปไม่ผ่าน": "reject",
-    "ยกเลิก": "cancel"
+    "ยกเลิก": "cancel",
+    "คืนเงิน": "cancel" // 4 Dec 2026 (S1): refunded order, same look as a cancelled order
   };
   // หลังบ้านออนไลน์ (27 ต.ค. 2026): ไม่จำรหัสหลังบ้านในเครื่องแล้ว · เข้าระบบครั้งเดียวได้บัตรผ่านชั่วคราว เก็บในแท็บนี้เท่านั้น (ปิดแท็บ = ออกจากระบบ)
   try {
@@ -713,14 +714,33 @@
       return "";
     }
   }
-  function tokSet(t, who) {
+  // 4 Dec 2026 (S1): the role of this login (owner, staff, viewer) from the back end. The page only hides buttons;
+  // the back end checks the role on every admin action.
+  var TR = "build_admin_role";
+  function tokRole() {
+    try {
+      return sessionStorage.getItem(TR) || "";
+    } catch (e) {
+      return "";
+    }
+  }
+  function roleTh(r) {
+    return { owner: "เจ้าของร้าน", staff: "พนักงาน", viewer: "ดูอย่างเดียว" }[r] || "";
+  }
+  function isOwner() {
+    var r = SHOP && SHOP.role ? SHOP.role : tokRole();
+    return r ? r === "owner" : !live();
+  }
+  function tokSet(t, who, role) {
     try {
       if (t) {
         sessionStorage.setItem(TK, t);
         sessionStorage.setItem(TW, who || "");
+        sessionStorage.setItem(TR, role || "");
       } else {
         sessionStorage.removeItem(TK);
         sessionStorage.removeItem(TW);
+        sessionStorage.removeItem(TR);
       }
     } catch (e) {}
   }
@@ -844,6 +864,9 @@
         return !(BB() && BB().find(id));
       })) ? '<button class="sm" type="button" data-sh="ship" data-id="' + esc(o.id) + '">' + (o.ship
         ? "แก้เลขพัสดุ" : "ใส่เลขพัสดุ") + "</button>" : ""; // เลขพัสดุเฉพาะสินค้าจริง · เอกสารส่งมอบแบบดิจิทัล
+    // 4 Dec 2026 (S1 OWN-14): refund of a paid order, owner only (the back end checks the role again)
+    if (o.status === "ชำระแล้ว" && isOwner()) acts += '<button class="sm del" type="button" data-sh="refund" data-id="'
+      + esc(o.id) + '" data-amt="' + o.amount + '">คืนเงิน</button>';
     if (o.receiptUrl && /\/receipt\.html\?/.test(o.receiptUrl)) acts += '<a class="btn sm" href="'
       + esc(o.receiptUrl) + '" target="_blank" rel="noopener">ใบเสร็จ' + (o.receipt ? " " + esc(o.receipt) : "")
       + "</a>";
@@ -866,7 +889,9 @@
   function shopTab() {
     var b = BB(), demo = !b || b.demo;
     var conn = '<div class="card"><h2>ร้าน · คำสั่งซื้อ ยอดขาย สมาชิก</h2>' + (demo ? '<p class="hint">โหมดทดลอง: ยังไม่ได้ใส่ที่อยู่หลังบ้านในแท็บ สมาชิกและชำระเงิน · ข้อมูลด้านล่างมาจากโหมดทดลองในเบราว์เซอร์เครื่องนี้ (สร้างข้อมูลทดลองได้ที่หน้า member.html ที่อยู่เดียวกัน)</p>' : '<p class="hint">ต่อกับหลังบ้านจริง · เข้าระบบในชื่อ <b>'
-      + esc(tokWho() || "ร้าน") + '</b> · ออกจากระบบเองเมื่อปิดแท็บ หรือไม่ได้ใช้ 6 ชั่วโมง</p>')
+      + esc(tokWho() || "ร้าน") + "</b>" + (roleTh(SHOP && SHOP.role || tokRole()) ? " · สิทธิ์ <b>"
+        + esc(roleTh(SHOP && SHOP.role || tokRole())) + "</b>" : "")
+      + ' · ออกจากระบบเองเมื่อปิดแท็บ หรือไม่ได้ใช้ 6 ชั่วโมง</p>')
       +
       '<div class="tools"><button type="button" class="pri" data-sh="load">' + (SHOP ? "โหลดข้อมูลใหม่" : "เชื่อมต่อและโหลดข้อมูล")
       + "</button>" + (SHOP ? '<button type="button" data-sh="csv">ส่งออกคำสั่งซื้อ (CSV)</button><button type="button" data-sh="seat">เปิดที่นั่งบริษัทหรือหน่วยงานรัฐ</button>' : "")
@@ -1745,6 +1770,18 @@
         status: "ยกเลิก", note: "ร้านยกเลิก" }, "ยกเลิกแล้ว " + id);
       return;
     }
+    // 4 Dec 2026 (S1 OWN-14): the owner records a refund made by hand. Refunds made in Stripe or Lemon Squeezy
+    // are found by the back end within 10 minutes, so this button is for PayPal, Opn and bank transfers.
+    if (sh === "refund") {
+      var rwhy = prompt("เหตุผลที่คืนเงิน " + id + " (ส่งถึงลูกค้า และบันทึกในคำสั่งซื้อ):", "");
+      if (!rwhy || rwhy.trim().length < 3) return;
+      if (!confirm("คืนเงิน " + money(b.dataset.amt) + " ของ " + id
+        + " ในระบบรับเงินแล้วใช่ไหม (PayPal Opn หรือโอนคืน)?\nคืนที่ Stripe หรือ Lemon Squeezy ระบบเห็นเองภายใน 10 นาที"
+        + "\n\nกดตกลง = ถอนสิทธิ์เอกสารของคำสั่งซื้อนี้ทันที และส่งอีเมลแจ้งลูกค้า · ย้อนกลับจากหน้านี้ไม่ได้")) return;
+      shopAct("adminOrder", { order: id, status: "คืนเงิน", note: rwhy.trim(), moneyBack: true }, "บันทึกคืนเงินแล้ว "
+        + id);
+      return;
+    }
     if (sh === "back") {
       shopAct("adminOrder", { order: id, status: "รอตรวจ" }, "ย้อนเป็นรอตรวจแล้ว " + id);
       return;
@@ -1830,14 +1867,20 @@
     var gid = (S.member || {}).googleClientId;
     return '<div class="card login"><h2>เข้าสู่ระบบหลังบ้าน</h2><p class="hint">ร้าน ลูกค้า ฝากขาย และเนื้อหาเว็บอยู่ในหน้านี้ · เปิดได้ทุกเครื่อง · ข้อมูลร้านมาจากหลังบ้านหลังเข้าระบบเท่านั้น</p>'
       +
-      (gid && live() ? '<div id="g-btn" style="min-height:44px"></div><p class="hint" style="margin:6px 0 0">ใช้บัญชี Google ของอีเมลที่เจ้าของร้านอนุญาต</p><div class="or">หรือ</div>' : "")
-      +
-      '<label>รหัสหลังบ้าน<input type="password" id="ak" autocomplete="current-password" spellcheck="false"></label><div class="tools"><button type="button" class="pri" data-sh="login"'
-      + (loginBusy ? " disabled" : "") + ">" + (loginBusy ? "กำลังเข้า…" : "เข้าสู่ระบบ") + "</button></div>"
+      (gid && live() ? '<div id="g-btn" style="min-height:44px"></div><p class="hint" style="margin:6px 0 0">ใช้บัญชี Google ของอีเมลที่เจ้าของร้านอนุญาต</p>' : "")
+      + (live() && !gid ? '<p class="hint" style="color:var(--bad)">ยังไม่ได้ตั้ง Google Client ID ของเว็บ จึงเข้าด้วย Google ไม่ได้</p>' : "")
+      // 4 Dec 2026 (S1, decision D2): the key box shows only in the test mode, or with ?key=1 when the owner
+      // has turned on the emergency switch ADMIN_KEY_ON in the back end
+      + (keyBox() ? (gid && live() ? '<div class="or">หรือ (ฉุกเฉิน)</div>' : "")
+        + '<label>รหัสหลังบ้าน<input type="password" id="ak" autocomplete="current-password" spellcheck="false"></label><div class="tools"><button type="button" class="pri" data-sh="login"'
+        + (loginBusy ? " disabled" : "") + ">" + (loginBusy ? "กำลังเข้า…" : "เข้าสู่ระบบ") + "</button></div>" : "")
       +
       (loginErr ? '<p class="hint" style="color:var(--bad);margin:8px 0 0" role="alert">' + esc(loginErr)
         + "</p>" : "") +
-      '<p class="hint" style="margin:12px 0 0">ปิดแท็บ = ออกจากระบบ · ไม่ได้ใช้ 6 ชั่วโมง ต้องเข้าใหม่ · ใส่รหัสผิด 10 ครั้ง ระบบพัก 15 นาที · อย่าเข้าหลังบ้านจากเครื่องสาธารณะ</p></div>';
+      '<p class="hint" style="margin:12px 0 0">ปิดแท็บ = ออกจากระบบ · ไม่ได้ใช้ 6 ชั่วโมง ต้องเข้าใหม่ · สิทธิ์ของแต่ละบัญชี (เจ้าของร้าน พนักงาน ดูอย่างเดียว) เจ้าของร้านตั้งในหลังบ้าน · อย่าเข้าหลังบ้านจากเครื่องสาธารณะ</p></div>';
+  }
+  function keyBox() {
+    return !live() || /[?&]key=1(&|$)/.test(location.search);
   }
   var gReady = false;
   function gDraw() {
@@ -1887,7 +1930,7 @@
     BB().callAdmin("adminLogin", cred.credential ? { credential: cred.credential } : {}, key)
       .then(function (r) {
         loginBusy = false;
-        tokSet(r.adminToken, r.who);
+        tokSet(r.adminToken, r.who, r.role);
         GH.on = r.github ? null : false;
         tab = "ov";
         render();
@@ -2653,7 +2696,7 @@
     $("b-back").hidden = g || GH.on !== true || !(DR && DR.prev);
     $("b-out").hidden = !on1;
     $("who").hidden = !on1;
-    $("who").textContent = on1 ? tokWho() : "";
+    $("who").textContent = on1 ? tokWho() + (roleTh(tokRole()) ? " · " + roleTh(tokRole()) : "") : "";
     $("b-save").className = GH.on === true ? "dark" : "pri";
     if (g) {
       $("main").innerHTML = loginCard();
