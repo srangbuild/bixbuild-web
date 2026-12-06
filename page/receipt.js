@@ -23,7 +23,8 @@
     bt('a[href="index.html"]', "Home");
     bt("small", "Save as PDF: press Print, then choose the printer “Save as PDF”.");
     var ld = document.querySelector("#out .msg");
-    if (ld) ld.textContent = "Loading the receipt…";
+    if (ld) { ld.textContent = "Loading the receipt…"; ld.setAttribute("lang", "en"); }
+    document.title = "Receipt — BIXBUILD"; // 6 Dec 2026 (L1): English tab title while the receipt loads or fails
   }
   var P = new URLSearchParams(location.search), order = String(P.get("o") || ""), key = String(P.get("k")
     || "");
@@ -74,7 +75,7 @@
       timeZone: "Asia/Bangkok" }) + " (GMT+7)"; // 7 พ.ย. 2026: ใบเสร็จเป็นเอกสารของร้านในไทย วันที่ตามเวลาไทย จึงบอกเขตเวลาให้ชัด
   }
   function fail(t, detail) { // detail = the shop's own message, kept for support when the page shows English
-    $("out").innerHTML = '<p class="msg bad">' + esc(t) + (detail ? '<br><small lang="th">' + esc(detail)
+    $("out").innerHTML = '<p class="msg bad"' + (EN ? ' lang="en"' : "") + '>' + esc(t) + (detail ? '<br><small lang="th">' + esc(detail)
       + "</small>" : "") + "</p>";
   }
   if (!/^B[TX]-\d{6}-\d{3,6}$/.test(order)) { // รูปแบบเดียวกับหลังบ้าน (3 ถึง 6 หลักต่อวัน)
