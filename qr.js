@@ -306,9 +306,9 @@
     }
     if (url) return '<div><img class="qr" src="' + url + '" alt="คิวอาร์พร้อมเพย์ของคำสั่งซื้อนี้ ยอด '
       + esc(B.thb(o.amount)) + '"><p class="note" style="margin:4px 0 0">สแกนแล้วยอด <b>' + esc(B.thb(o.amount))
-      + '</b> ขึ้นเอง ไม่ต้องพิมพ์ · <a href="' + url + '" download="BUILD_TH_' + esc(o.id) + '.png">บันทึกรูปคิวอาร์</a> แล้วเปิดในแอปธนาคารได้</p></div>';
+      + '</b> ขึ้นเอง ไม่ต้องพิมพ์ · <a href="' + url + '" download="BIXBUILD_' + esc(o.id) + '.png">บันทึกรูปคิวอาร์</a> แล้วเปิดในแอปธนาคารได้</p></div>';
     return P.qr ? '<div><img class="qr" src="' + esc(P.qr) + '" alt="คิวอาร์พร้อมเพย์รับเงินของร้าน"><p class="note" style="margin:4px 0 0"><a href="'
-      + esc(P.qr) + '" download="BUILD_TH_QR.jpg">บันทึกรูปคิวอาร์</a> แล้วเปิดในแอปธนาคาร · ใส่ยอดให้ตรง</p></div>' : "";
+      + esc(P.qr) + '" download="BIXBUILD_QR.jpg">บันทึกรูปคิวอาร์</a> แล้วเปิดในแอปธนาคาร · ใส่ยอดให้ตรง</p></div>' : "";
   };
   B.qrTest = { encode: encode, crc16: crc16, promptPay: promptPay };
 })();

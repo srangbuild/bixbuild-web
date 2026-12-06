@@ -1,6 +1,6 @@
 # BIXBUILD
 
-Website: https://srangbuild.com
+Website: https://bixbuild.com
 
 © 2026 BIXBUILD. All rights reserved. สงวนลิขสิทธิ์
 
