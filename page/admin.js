@@ -1,6 +1,6 @@
 (function () {
   "use strict";
-  var NEED_API = "2026-12-05a"; // รุ่นล่าสุดของ รายได้\หลังบ้านสมาชิก\Code.gs (แก้ทุกครั้งที่เปลี่ยน VERSION ในไฟล์นั้น) · 6 Dec 2026 (S2a): BIXBUILD mail subjects and two-domain links need 2026-12-05a
+  var NEED_API = "2026-12-06a"; // รุ่นล่าสุดของ รายได้\หลังบ้านสมาชิก\Code.gs (แก้ทุกครั้งที่เปลี่ยน VERSION ในไฟล์นั้น) · 6 Dec 2026 (S2c): service 'BIXBUILD member', sender name BIXBUILD and new receipts named BIXBUILD need 2026-12-06a
   // 21 Nov 2026 (R3): the working copy of this device has its own key · build_site_draft now belongs to mode.js (preview) and the local test pages
   var KEY = "build_admin_work";
   try {
@@ -986,6 +986,9 @@
     add(apiOk ? "ok" : "no", "รุ่นหลังบ้าน " + esc(su.version || "เก่ากว่า 2026-10-19"),
       apiOk ? "ล่าสุดแล้ว" : "รุ่นล่าสุดคือ " + NEED_API + " · วางไฟล์ รายได้\\หลังบ้านสมาชิก\\Code.gs ทับในโปรเจกต์ Apps Script → บันทึก → รัน setup → Deploy → Manage deployments → New version");
     add(su.site ? "ok" : "no", "SITE_URL ของหลังบ้าน", su.site ? esc(su.site) : "ตั้งใน Script properties ให้ตรงกับที่อยู่เว็บ");
+    // 6 ธ.ค. 2026 (S2b): เว็บที่หลังบ้านรับ = SITE_URL + ค่าที่ถูกรูปแบบใน ALLOWED_SITES (หลังบ้าน 2026-12-05a ขึ้นไป) · ต่ำกว่า 2 เว็บ = เว็บสำรองยังรับลิงก์อีเมลและที่อยู่กลับไม่ได้
+    if (Array.isArray(su.sites)) add(su.sites.length >= 2 ? "ok" : "wa", "เว็บที่หลังบ้านรับ " + su.sites.length + " เว็บ",
+      esc(su.sites.join(" · ")) + (su.sites.length >= 2 ? "" : " · ตั้ง ALLOWED_SITES ใน Script properties เป็น https://bixbuild.com (ค่าที่มี http:// หรือมีเส้นทาง ระบบข้าม)"));
     add(su.payOn ? "ok" : "wa", "เปิดรับชำระเงินในเว็บ", su.payOn ? "" : "ติ๊กในแท็บ สมาชิกและชำระเงิน แล้วบันทึกและอัปโหลด data.js");
     add(su.sellable.length ? "ok" : "wa", "ใบที่ขายได้ตอนนี้ " + su.sellable.length + " ใบ", su.sellable.length
       ? esc(su.sellable.join(" ")) : "ขายได้เมื่อตรวจรายการแล้ว + ติ๊กเปิดขาย + เปิดรับชำระ");
