@@ -100,12 +100,36 @@
       return a.extra - c.extra;
     }).slice(0, 2);
   }
+  /* 6 Dec 2026 (S3) R3-04: every line has a picture. A pack and the yearly plan show up to 3 of their sheets as a small fan
+     with the count on top; a line with no picture shows a sheet drawing, not an empty grey box. Before, a pack showed only text
+     and the plan had no picture box at all (its text then sat in the 72px picture column). */
+  function picOf(id) {
+    var s = typeof id === "string" ? B.find(id) : id;
+    if (s && s.of) s = B.find(s.of) || s;
+    return s && s.ok === true && s.img ? s.img : "";
+  }
+  var DOC_SVG = '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>';
+  function fan(pics, label) {
+    var n = pics.length;
+    return pics.map(function (p, i) { // the first sheet lies on top
+      return '<img src="' + esc(p) + '" alt="" loading="lazy" width="794" height="1123" style="position:absolute;width:64%;height:auto;top:'
+        + (6 + i * 7) + "px;left:" + (n === 1 ? 18 : 4 + i * 9) + "%;z-index:" + (n - i)
+        + ';border-radius:3px;box-shadow:0 1px 4px rgba(0,0,0,.35);background:#fff">';
+    }).join("") + '<span style="position:absolute;left:0;right:0;bottom:0;z-index:5;padding:3px 2px;background:rgba(14,30,58,.88);font-size:11.5px;line-height:1.25">'
+      + label + "</span>";
+  }
   function thumb(x) {
-    if (B.isBundle(x)) return '<a class="th set" href="' + esc(B.itemHref(x))
-      + '" aria-hidden="true" tabindex="-1">' + esc(x.id) + "<br>" + x.items.length + " ใบ</a>";
-    var s = x.of ? B.find(x.of) || x : x, img = s.ok === true && s.img ? s.img : "";
-    return '<a class="th" href="' + esc(B.itemHref(x)) + '" aria-hidden="true" tabindex="-1">'
-      + (img ? '<img src="' + esc(img) + '" alt="" loading="lazy">' : esc(x.id)) + "</a>";
+    var href = esc(B.itemHref(x)), pics;
+    if (B.isBundle(x) || (B.isPlan && B.isPlan(x))) {
+      pics = (B.isBundle(x) ? x.items : B.planSheets()).map(picOf).filter(Boolean).slice(0, 3);
+      var label = B.isBundle(x) ? esc(x.id) + "<br>" + x.items.length + " ใบ" : esc(x.id);
+      return '<a class="th set" href="' + href + '" aria-hidden="true" tabindex="-1" style="position:relative">'
+        + (pics.length ? fan(pics, label) : label) + "</a>";
+    }
+    var img = picOf(x);
+    return '<a class="th" href="' + href + '" aria-hidden="true" tabindex="-1">'
+      + (img ? '<img src="' + esc(img) + '" alt="" loading="lazy" width="794" height="1123">' : DOC_SVG)
+      + "</a>";
   }
   function draw() {
     var ids = B.cart.get();
@@ -139,7 +163,7 @@
         + esc(cl || "ภาษา: " + B.LANGS[B.varOf(id)] + " · มาตรฐาน: ไทย") + '</small><button class="b line sm" type="button" data-cfg="'
         + esc(x.id)
         + '">แก้ภาษา มาตรฐาน และที่ตั้งงาน</button></div>';
-      return '<article class="card ln">' + (pl ? "" : thumb(x)) + '<div class="tt"><div class="nm"><a href="'
+      return '<article class="card ln">' + thumb(x) + '<div class="tt"><div class="nm"><a href="'
         + esc(B.itemHref(x)) + '">' + esc(B.code(x) + " " + x.title)
         + "</a><em>" + (info.block ? "–" : B.baht(info.amt)) + "</em></div>" +
         "<small>" + (pl ? "<span>แผนรายปี ใช้ได้ 1 ปีนับจากวันที่ร้านยืนยันยอด</span> · <span>ทุกใบที่เปิดใช้</span> "

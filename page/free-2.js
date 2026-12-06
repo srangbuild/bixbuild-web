@@ -31,7 +31,7 @@
       return lang === "en" && en ? en : th;
     }; // ฉบับฟรี 1 ภาษา (คำสั่ง C13)
   document.getElementById("out").innerHTML = list.length ? list.map(function (f) {
-    var no = epNo[f.from] || "", code = f.code || ("BTH-C" + (no || "00")), ie = f.itemsEn || [];
+    var no = epNo[f.from] || "", code = f.code || ("BX-C" + (no || "00")), ie = f.itemsEn || [];
     var rows = (f.items || []).map(function (x, i) {
       return '<tr><td class="n">' + (i + 1) + '</td><td class="it">' + esc(pick(x, ie[i])) + '</td><td class="c"></td><td class="r"></td></tr>';
     }).join("");

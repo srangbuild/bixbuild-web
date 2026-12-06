@@ -154,9 +154,36 @@
     term = (new URLSearchParams(location.search).get("q") || "").trim().slice(0, 60);
   } catch (e) {}
     draw();
+  /* 6 Dec 2026 (S3) R3-11: a search from another page (sheets.html?q=...) lands on the results. Before, scrollIntoView ran
+     while the page was still loading and the smooth scroll of the site stopped at the top. Now the jump waits for the
+     page load, is instant, keeps the search box under the fixed menu bar, and runs once more if the layout moved
+     (pictures, fonts, translation), unless the user has scrolled already. */
+  function toResults() {
+    var t = $("q").closest(".tools2") || $("list"), h = $("hdr"), off = 8, root = document.documentElement,
+      was;
+    if (h && /sticky|fixed/.test(getComputedStyle(h).position)) off += h.getBoundingClientRect().height;
+    was = root.style.scrollBehavior;
+    root.style.scrollBehavior = "auto";
+    window.scrollTo(0, Math.max(0, t.getBoundingClientRect().top + window.pageYOffset - off));
+    root.style.scrollBehavior = was;
+  }
   if (term) {
     $("q").value = term;
-    $("list").scrollIntoView();
+    var moved = false, mark = function () {
+      moved = true;
+    };
+    ["wheel", "touchstart", "keydown", "mousedown"].forEach(function (e) {
+      window.addEventListener(e, mark, { once: true, passive: true });
+    });
+    var go = function () {
+      if (moved) return;
+      toResults();
+      setTimeout(function () {
+        if (!moved) toResults();
+      }, 500);
+    };
+    if (document.readyState === "complete") setTimeout(go, 0);
+    else window.addEventListener("load", go);
   }
   // แพ็กเกจตามกลุ่มผู้ใช้ (สภา 30 ต.ค. 2026): พูดภาษาคนซื้อ ไม่ใช่ภาษางานช่าง · ส่วนต่างคำนวณจริงจากราคารายใบ
   var packs = B.bundles.filter(function (x) {

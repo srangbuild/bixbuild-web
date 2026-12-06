@@ -271,8 +271,9 @@
       + opts() + btns + (!bundle && src.ok === true && src.free ? '<p class="note" style="margin:0 0 12px">อยากลองก่อน: ฉบับฟรี ('
         + esc(src.nFree) + " จุดสำคัญ · " + esc(+src.freePages || 1) + " หน้า · 1 ภาษา): " + '<a data-noi18n="1" lang="th" href="'
         + esc(src.free) + '" download>ไทย</a> · <a data-noi18n="1" lang="en" href="' + esc(B.freeEN(src))
-        + '" download>English</a> · <a href="' + L("doc.html") + (L("doc.html").indexOf("?") < 0 ? "?" : "&")
-        + "item=" + encodeURIComponent(src.id) + '" data-full="1">ภาษาอื่น</a></p>' + cmpTable() : "")
+        + '" download>English</a><span data-full="1"> · <a href="' + L("doc.html") + (L("doc.html").indexOf("?") < 0
+          ? "?" : "&")
+        + "item=" + encodeURIComponent(src.id) + '">ภาษาอื่น</a></span></p>' + cmpTable() : "") /* 6 Dec 2026 (S3) R3-09 R2-02: the dot hides with the link (no "English ·") */
       + (mk || x.hidden ? "" : orgLine());
   }
   /* 28 Nov 2026 (council on free and paid editions, owner: keep the free edition and make the difference clear):
@@ -632,6 +633,14 @@
     m.removeAttribute("aria-hidden");
     document.body.classList.add("has-mbar");
   }
+  var lbFrom = null;
+  function lbClose() {
+    var l0 = document.querySelector(".lightbox");
+    if (!l0) return;
+    l0.remove();
+    if (lbFrom && lbFrom.focus && document.contains(lbFrom)) lbFrom.focus();
+    lbFrom = null;
+  }
   function toast(t) {
     var el = document.querySelector(".bc-msg");
     if (el) {
@@ -650,16 +659,17 @@
       lb.setAttribute("role", "dialog");
       lb.setAttribute("aria-modal", "true");
       lb.setAttribute("aria-label", "ภาพตัวอย่างขนาดใหญ่");
-      lb.innerHTML = '<button class="b line sm" type="button" data-lbx="1">ปิด ✕</button><img src="'
+      /* 6 Dec 2026 (S3) R3-07 R2-06: a drawn ✕ (the font glyph was a box on some phones) · focus goes back to the picture after closing */
+      lb.innerHTML = '<button class="b line sm" type="button" data-lbx="1">ปิด <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button><img src="'
         + esc(z.getAttribute("data-zoom")) + '" alt="' + esc(z.getAttribute("data-zoom-alt") || "ตัวอย่างหน้าแรกขนาดใหญ่")
         + '">';
+      lbFrom = z;
       document.body.appendChild(lb);
       lb.querySelector("button").focus();
       return;
     }
     if (ev.target.closest("[data-lbx]") || (ev.target.classList && ev.target.classList.contains("lightbox"))) {
-      var l0 = document.querySelector(".lightbox");
-      if (l0) l0.remove();
+      lbClose();
       return;
     }
     var a = ev.target.closest("[data-act]");
@@ -711,10 +721,7 @@
     redrawBuy();
   }, true);
   document.addEventListener("keydown", function (ev) {
-    if (ev.key === "Escape") {
-      var l0 = document.querySelector(".lightbox");
-      if (l0) l0.remove();
-    }
+    if (ev.key === "Escape") lbClose();
   });
   document.addEventListener("change", function (ev) {
     if (ev.target.id === "ctry") {

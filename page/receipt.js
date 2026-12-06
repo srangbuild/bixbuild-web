@@ -77,7 +77,7 @@
     $("out").innerHTML = '<p class="msg bad">' + esc(t) + (detail ? '<br><small lang="th">' + esc(detail)
       + "</small>" : "") + "</p>";
   }
-  if (!/^BT-\d{6}-\d{3,6}$/.test(order)) { // รูปแบบเดียวกับหลังบ้าน (3 ถึง 6 หลักต่อวัน)
+  if (!/^B[TX]-\d{6}-\d{3,6}$/.test(order)) { // รูปแบบเดียวกับหลังบ้าน (3 ถึง 6 หลักต่อวัน)
     fail(L("ลิงก์ใบเสร็จไม่ครบ · เปิดจากหน้าสมาชิก เมนู คำสั่งซื้อของฉัน หรือจากลิงก์ในอีเมล",
       "The receipt link is not complete. Open it from My orders on the member page, or from the link in your email."));
     return;

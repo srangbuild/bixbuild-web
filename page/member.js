@@ -265,7 +265,8 @@
       return ON[p];
     });
     if (!list.length) return "";
-    return '<div class="soc">' + list.map(function (p) {
+    // 6 Dec 2026 (S3) R2-04: Google draws its button 400 px wide at most, so all sign-in buttons share that width and stay equal
+    return '<div class="soc" style="max-width:400px;margin-left:auto;margin-right:auto">' + list.map(function (p) {
       if (p === "google" && !B.demo) return '<div class="gwrap" id="g-btn" data-act="' + act + '"></div>';
       var cls = p === "line" ? "sb line" : p === "facebook" ? "sb fb" : p === "tiktok" ? "sb tt" : "sb";
       var label = (act === "link" ? "เชื่อมบัญชี " : "ดำเนินการต่อด้วย ") + PROV[p] + (B.demo ? " (ทดลอง)" : "");
@@ -274,7 +275,7 @@
     }).join("") + "</div>";
   }
   // Google: ปุ่มของ Google เอง (Google Identity Services)
-  var gReady = false, gAct = "login", gTimer = 0;
+  var gReady = false, gAct = "login", gTimer = 0, gW = 0, gRs = 0;
   /* 4 Dec 2026 (S1 · R3-01 R2-04): the Google script had no onerror. When accounts.google.com was blocked or slow, the
      Google button never came and nothing told the user. Now a failed or slow load (15 s) shows a short note and a retry
      button in the place of the button; the other ways to sign in stay usable. */
@@ -324,15 +325,33 @@
       el.style.flexDirection = el.style.alignItems = el.style.gap = "";
     }
     // 4 Dec 2026 (R2-04): as wide as the other sign-in buttons (Google allows 400 px at most)
+    /* 6 Dec 2026 (S3) R2-04: the words on the Google button follow the language of the page. Before, the button was always
+       in Thai, and a device with no Thai font showed boxes (□□□) on the English page. */
+    var lg = "th";
+    try {
+      lg = localStorage.getItem("build_lang") || "th";
+    } catch (e) {}
+      gW = Math.max(200, Math.min(400, el.clientWidth || 320));
     google.accounts.id.renderButton(el, {
       theme: "outline",
       size: "large",
-      width: Math.min(400, el.clientWidth || 320),
+      width: gW,
       text: gAct === "link" ? "continue_with" : mode === "reg" ? "signup_with" : "signin_with",
-      locale: "th",
+      locale: /^[a-z]{2,3}$/.test(lg) ? lg : "th",
       shape: "rectangular"
     });
   }
+  // 6 Dec 2026 (S3) R2-04: a phone turned on its side gets a new width, so the Google button is drawn again at that width
+  window.addEventListener("resize", function () {
+    clearTimeout(gRs);
+    gRs = setTimeout(function () {
+      var el = $("g-btn");
+      if (gReady && el && !$("g-again") && Math.abs(Math.min(400, el.clientWidth) - gW) > 16) {
+        el.innerHTML = "";
+        gDraw();
+      }
+    }, 250);
+  });
   function gDone(resp) {
     soc("google", gAct, { credential: resp.credential });
   }
@@ -515,7 +534,7 @@
         "ยืนยันรหัสผ่าน (พิมพ์ซ้ำอีกครั้ง)", "new-password", false) // 21 Nov 2026: ถามเฉพาะที่จำเป็นต่อการสร้างบัญชี · LINE ID โทรศัพท์ ที่อยู่ กรอกทีหลังได้ที่เมนู โปรไฟล์
       + consent + '<button class="b pri" type="submit">สมัครสมาชิกด้วยอีเมล</button><p class="note" style="margin:0">ระบบส่งรหัส 6 หลักไปที่อีเมล เพื่อยืนยันว่าเป็นอีเมลของคุณ ก่อนสร้างบัญชี</p></form>';
     var inn = '<form class="f" id="f-in" novalidate><label>อีเมล<input type="email" name="email" maxlength="120" autocomplete="email" inputmode="email" required></label>'
-      + pwField("pass", "รหัสผ่าน", "current-password", false) + '<button class="b pri" type="submit">เข้าสู่ระบบ</button><p class="note" style="margin:0"><button type="button" class="linkbtn" data-mode="forgot">ลืมรหัสผ่าน หรือสมัครด้วย Google LINE Facebook TikTok แล้วอยากตั้งรหัสผ่าน</button></p></form>';
+      + pwField("pass", "รหัสผ่าน", "current-password", false) + '<button class="b pri" type="submit">เข้าสู่ระบบ</button><p class="note" style="margin:0"><button type="button" class="linkbtn" data-mode="forgot">ลืมรหัสผ่าน หรือสมัครด้วย Google LINE Facebook แล้วอยากตั้งรหัสผ่าน</button></p></form>';
     var soc = socButtons("login");
     $("view").innerHTML = '<h1 class="pageh">สมาชิก</h1><p class="lead" style="margin:0 0 16px">'
       + (anySoc() ? "สมัครฟรี · ใช้บัญชีที่มีอยู่แล้วได้ ไม่ต้องจำรหัสผ่านใหม่" : "สมัครฟรีด้วยอีเมล ใช้เวลาไม่ถึง 1 นาที")
@@ -1224,7 +1243,7 @@
     if (!PLIST.some(function (p) {
       return m.linked && m.linked[p];
     }) && anySoc()) todo.push(["security",
-      "เชื่อมบัญชี Google LINE Facebook หรือ TikTok เพื่อเข้าสู่ระบบได้ในคลิกเดียว", "soft"]);
+      "เชื่อมบัญชี Google LINE หรือ Facebook เพื่อเข้าสู่ระบบได้ในคลิกเดียว", "soft"]);
     var tile = function (t, n, label, sub) {
       return '<a class="tile" href="#' + t + '"><b>' + n + "</b><span>" + label + "</span>" + (sub
         ? "<small>" + sub + "</small>" : "") + "</a>";

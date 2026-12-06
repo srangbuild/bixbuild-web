@@ -22,8 +22,9 @@
     }
   });
 
-  function say(t, bad) {
+  function say(t, bad, retry) {
     var m = $("msg");
+    stepOn = false;
     if (!t) {
       m.hidden = true;
       return;
@@ -31,9 +32,39 @@
     m.hidden = false;
     m.className = "msg " + (bad ? "bad" : "ok");
     m.textContent = t;
+    // 6 Dec 2026 (S3, S1 leftover): a payment that failed to start gets a retry button next to the reason
+    if (retry) {
+      var rb = document.createElement("button");
+      rb.type = "button";
+      rb.className = "b pri sm";
+      rb.style.marginInlineStart = "8px"; // 6 Dec 2026 (S3 review): start side, so RTL (ar, he, ur) keeps the gap
+      rb.textContent = "ลองใหม่";
+      rb.addEventListener("click", function () {
+        if (busy) return;
+        say("");
+        retry();
+      });
+      m.appendChild(document.createTextNode(" "));
+      m.appendChild(rb);
+    }
     m.scrollIntoView({ block: "nearest" });
+    if (retry) rb.focus({ preventScroll: true });
   }
-  function lock(on) {
+  // 6 Dec 2026 (S3, S1 leftover): what the page waits for, in words (load the payment system · send to Stripe) · "" = clear
+  var stepOn = false; // the message line shows a step text (step() may clear it; other messages stay)
+  function step(t) {
+    var s = document.querySelector("#view [data-go]");
+    if (s && t) s.textContent = t;
+    if (t) {
+      var m = $("msg");
+      m.hidden = false;
+      m.className = "msg ok";
+      m.textContent = t;
+      stepOn = true;
+      if (!s) m.scrollIntoView({ block: "nearest" }); // with the form button the text is already where the user looks
+    } else if (stepOn) say("");
+  }
+  function lock(on, txt) {
     busy = on;
     [].forEach.call(document.querySelectorAll("#view button, #view input, #view select, #view textarea"),
       function (b) {
@@ -46,7 +77,7 @@
     if (s) {
       if (on) {
         s.dataset.txt = s.textContent;
-        s.textContent = "กำลังดำเนินการ…";
+        s.textContent = txt || "กำลังดำเนินการ…";
       } else if (s.dataset.txt) s.textContent = s.dataset.txt;
     }
   }
@@ -144,7 +175,7 @@
     }, 0);
     $("view").innerHTML = '<div class="cog"><div class="card cosec"><h2>เข้าสู่ระบบเพื่อสั่งซื้อ</h2><p style="margin:0">เอกสารที่ซื้อเก็บไว้ในบัญชีของคุณ เปิดใช้ได้ทุกเมื่อ และระบบพิมพ์ชื่อผู้ซื้อกับเลขสิทธิ์ท้ายทุกหน้า จึงต้องมีบัญชีก่อนสั่งซื้อ · สมัครฟรี ใช้เวลาราว 1 นาที</p>'
       +
-      '<div class="buy" style="margin:0"><a class="b pri" href="' + L("member.html") + '" data-next="1">เข้าสู่ระบบ หรือสมัครสมาชิก</a></div><p class="note">เข้าด้วย Google LINE Facebook TikTok หรืออีเมลก็ได้ · เข้าระบบแล้วระบบพากลับมาหน้านี้ ตะกร้ายังอยู่ครบ</p></div>'
+      '<div class="buy" style="margin:0"><a class="b pri" href="' + L("member.html") + '" data-next="1">เข้าสู่ระบบ หรือสมัครสมาชิก</a></div><p class="note">เข้าด้วย Google LINE Facebook หรืออีเมลก็ได้ · เข้าระบบแล้วระบบพากลับมาหน้านี้ ตะกร้ายังอยู่ครบ</p></div>'
       + summary(ids, total, false) + "</div>";
   }
   function summary(ids, total, withOwn) {
@@ -343,8 +374,9 @@
     return PAY.start(o, method, {
       back: "checkout",
       lock: lock,
-      msg: function (t, bad) {
-        say(t, bad);
+      step: step, // 6 Dec 2026 (S3)
+      msg: function (t, bad, retry) {
+        say(t, bad, retry);
       },
       paid: function () {
         return refresh().then(function () {
@@ -477,8 +509,8 @@
         });
     }
     if (busy) return;
-    lock(true);
-    say("");
+    lock(true, "กำลังสร้างคำสั่งซื้อ…"); // 6 Dec 2026 (S3, S1 leftover): one of the 3 waiting texts
+    step("กำลังสร้างคำสั่งซื้อ…");
     var chain = steps0.reduce(function (p, fn) {
       return p.then(fn);
     }, Promise.resolve());
@@ -504,6 +536,7 @@
       } catch (e) {}
         return refresh().then(function () {
           lock(false);
+          step("");
           var o2 = findOrder(o.id) || o;
           if (r.reused) say("ใช้คำสั่งซื้อ " + o.id + " ที่ยังไม่ได้ชำระ (รายการเดียวกัน) ไม่สร้างซ้ำ");
           payView(o2, pm);

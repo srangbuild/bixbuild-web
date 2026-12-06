@@ -395,4 +395,27 @@
   try {
     if (localStorage.getItem("build_consent") === "all") window.BUILD_GA();
   } catch (e) {}
+    /* 6 Dec 2026 (S3) R2-10: the browser jumps to #about or #episodes before this script, the pictures and the translation
+     have filled the page, so the section moves away. Jump again when the page has its final size, unless the person has scrolled. */
+    (function () {
+      var id = "", moved = false;
+      try {
+        id = decodeURIComponent((location.hash || "").slice(1));
+      } catch (e) {}
+        if (!/^[\w-]+$/.test(id)) return;
+      ["wheel", "touchmove", "keydown", "mousedown"].forEach(function (t) {
+        window.addEventListener(t, function () {
+          moved = true;
+        }, { passive: true, once: true });
+      });
+      function go() {
+        var t = document.getElementById(id);
+        if (moved || !t || t.hidden || !t.offsetParent) return;
+        t.scrollIntoView({ block: "start", behavior: "instant" });
+      }
+      window.addEventListener("load", go);
+      document.addEventListener("build-i18n-done", go);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(go);
+      setTimeout(go, 1500);
+    })();
 })();

@@ -71,7 +71,7 @@
     if (re) re.onclick = load;
   }
   function load() {
-    if (!/^BT-\d{6}-\d{3,6}$/.test(oid) || !/^[0-9a-f]{16}$/.test(key)) { // รูปแบบเดียวกับหลังบ้าน
+    if (!/^B[TX]-\d{6}-\d{3,6}$/.test(oid) || !/^[0-9a-f]{16}$/.test(key)) { // รูปแบบเดียวกับหลังบ้าน
       $("view").innerHTML = '<div class="card pad"><p style="margin:0">ลิงก์ติดตามไม่ครบ · เปิดลิงก์จากอีเมลของคำสั่งซื้อ หรือดูที่ <a href="member.html#orders">หน้าสมาชิก เมนู คำสั่งซื้อ</a></p></div>';
       return;
     }
