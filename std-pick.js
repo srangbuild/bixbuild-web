@@ -266,7 +266,7 @@
             + t[0] + '">' + t[1] + "</button>";
         }).join("") + '</div><div class="sx-p" role="tabpanel">' + (S.tab === "std" ? panelStd() : S.tab === "law"
           ? panelLaw() : panelSys()) + '</div></li><li class="sx-s"><span class="sx-no">3</span><a class="b pri" href="'
-        + esc(goHref()) + '">เปิดฟอร์มตามตัวเลือกนี้</a></li></ol><p class="note sx-foot">ทีม BUILD TH รวบรวมข้อมูลนี้จากแหล่งที่ระบุ ไม่ใช่คำรับรองของผู้มีใบอนุญาต ก่อนใช้งานจริงให้ตรวจกับเอกสารทางการของประเทศนั้น</p>';
+        + esc(goHref()) + '">เปิดฟอร์มตามตัวเลือกนี้</a></li></ol><p class="note sx-foot">ทีม BIXBUILD รวบรวมข้อมูลนี้จากแหล่งที่ระบุ ไม่ใช่คำรับรองของผู้มีใบอนุญาต ก่อนใช้งานจริงให้ตรวจกับเอกสารทางการของประเทศนั้น</p>';
       trEn(el);
     }
     el.addEventListener("change", function (ev) {
