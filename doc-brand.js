@@ -42,7 +42,7 @@
       el.innerHTML = name || logo ? (logo ? '<img src="' + logo + '" alt="">' : "") + "<div>" + (name
         ? "<b>" + esc(name)
         + "</b>" : "") + (b.line ? "<span>" + esc(clean(b.line, 90)) + "</span>" : "")
-        + '<span class="bf">Form © BIXBUILD · srangbuild.com</span></div>' : el.bOrig;
+        + '<span class="bf">Form © BIXBUILD · bixbuild.com</span></div>' : el.bOrig;
     });
   }
   function ownItems(box, d, list) { // the own check items of this sheet, after the last stage

@@ -338,9 +338,10 @@
   // ---------- ต่อหลังบ้าน ----------
   /* 28 Nov 2026: once, just after a Deploy, a POST came back with the status reply of the service (the doGet answer:
      service, version) instead of its own answer. The member page then broke on the missing member data and showed a raw
-     script error. The status reply is the only reply with service "BUILD TH member" at the top level. A read is asked
+     script error. The status reply is the only reply with service "BIXBUILD member" at the top level. A read is asked
      again once; any other action stops with a message, because the action itself may have run. */
-  /* 5 Dec 2026 (S2a): the back end may answer with the old or the new brand name; both are the status reply. */
+  /* 5 Dec 2026 (S2a): the back end answers "BIXBUILD member". The old name "BUILD TH member" is accepted only for old
+     back ends (a deployment made before S2a); both are the status reply. */
   var STATUS_REPLY = { "BUILD TH member": 1, "BIXBUILD member": 1 }, READ_AGAIN = { me: 1, chat: 1 };
   /* 4 Dec 2026 (S1 · R3-01 R3-02): every call to the back end ends. Before, fetch had no time limit, so a back end that
      did not answer (a slow first start of Apps Script, a lost mobile connection) left member.html and checkout.html on

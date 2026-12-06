@@ -279,13 +279,11 @@
         + (day.img ? '<img src="' + esc(day.img) + '" alt="' + esc(day.imgAlt || T.imgAlt || "") + '">' : "")
         + "<h2>" + esc(day.head || "") + "</h2>" + (day.lines || []).map(function (l) {
           return "<p>" + esc(l) + "</p>";
-        }).join("") + (T.sign ? '<p class="sg">' + esc(T.sign).replace("สร้าง | BUILD TH",
-          '<span style="white-space:nowrap">สร้าง | BUILD TH</span>') + "</p>" : "") +
+        }).join("") + (T.sign ? '<p class="sg">' + esc(T.sign) + "</p>" : "") +
         (day.headEn || (day.linesEn || []).length || T.signEn ? '<div class="en" lang="en">' + (day.headEn
           ? "<b>" + esc(day.headEn) + "</b>" : "") + (day.linesEn || []).map(function (l) {
             return "<p>" + esc(l) + "</p>";
-          }).join("") + (T.signEn ? "<p>" + esc(T.signEn).replace("Srang | BUILD TH",
-            '<span style="white-space:nowrap">Srang | BUILD TH</span>') + "</p>" : "") + "</div>" : "")
+          }).join("") + (T.signEn ? "<p>" + esc(T.signEn) + "</p>" : "") + "</div>" : "")
         +
         '<button type="button">' + esc(T.button || "เข้าสู่เว็บไซต์") + "</button></div>");
     function close() {

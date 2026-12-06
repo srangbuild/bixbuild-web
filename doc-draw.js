@@ -1,4 +1,4 @@
-/*! (c) 2026 Srang | BUILD TH - srangbuild.com - All rights reserved. No copying, scraping, redistribution, model training or reuse in another product or data set without written permission. BTH-OWN-2026 */
+/*! (c) 2026 BIXBUILD - bixbuild.com - All rights reserved. No copying, scraping, redistribution, model training or reuse in another product or data set without written permission. BTH-OWN-2026 */
 /* doc-draw.js: pictures of the check points, one picture per point. Made by gen_draw_web.ps1 from สินค้า\เช็กชีต\ภาพประกอบ (do not edit here).
    Picture: sheets/draw/<sheet>-<n>.svg (240 x 170) · svg = all pictures of the sheet together. p = points: n = number of the picture, i = item number(s) of the professional edition,
    s = stage numbers, f = row number(s) of the free edition ("" = the item is only in the professional edition). Used by doc.js and page/product.js. */
