@@ -1,6 +1,6 @@
 (function () {
   "use strict";
-  var NEED_API = "2026-12-06a"; // รุ่นล่าสุดของ รายได้\หลังบ้านสมาชิก\Code.gs (แก้ทุกครั้งที่เปลี่ยน VERSION ในไฟล์นั้น) · 6 Dec 2026 (S2c): service 'BIXBUILD member', sender name BIXBUILD and new receipts named BIXBUILD need 2026-12-06a
+  var NEED_API = "2026-12-06b"; // รุ่นล่าสุดของ รายได้\หลังบ้านสมาชิก\Code.gs (แก้ทุกครั้งที่เปลี่ยน VERSION ในไฟล์นั้น) · 6 Dec 2026 (S2c): service 'BIXBUILD member', sender name BIXBUILD and new receipts named BIXBUILD need 2026-12-06a · 6 Dec 2026 (BX): new order numbers BX-yyMMdd-nnn need 2026-12-06b
   // 21 Nov 2026 (R3): the working copy of this device has its own key · build_site_draft now belongs to mode.js (preview) and the local test pages
   var KEY = "build_admin_work";
   try {
@@ -764,6 +764,7 @@
       if (/หมดเวลาเข้าหลังบ้าน/.test(e.message || "")) {
         tokSet("");
         SHOP = null;
+        ccReset(); // 6 Dec 2026 (OWN-15): owner data does not stay in memory after the session ends
         loginErr = e.message;
         render();
       }
@@ -987,7 +988,8 @@
       apiOk ? "ล่าสุดแล้ว" : "รุ่นล่าสุดคือ " + NEED_API + " · วางไฟล์ รายได้\\หลังบ้านสมาชิก\\Code.gs ทับในโปรเจกต์ Apps Script → บันทึก → รัน setup → Deploy → Manage deployments → New version");
     add(su.site ? "ok" : "no", "SITE_URL ของหลังบ้าน", su.site ? esc(su.site) : "ตั้งใน Script properties ให้ตรงกับที่อยู่เว็บ");
     // 6 ธ.ค. 2026 (S2b): เว็บที่หลังบ้านรับ = SITE_URL + ค่าที่ถูกรูปแบบใน ALLOWED_SITES (หลังบ้าน 2026-12-05a ขึ้นไป) · ต่ำกว่า 2 เว็บ = เว็บสำรองยังรับลิงก์อีเมลและที่อยู่กลับไม่ได้
-    if (Array.isArray(su.sites)) add(su.sites.length >= 2 ? "ok" : "wa", "เว็บที่หลังบ้านรับ " + su.sites.length + " เว็บ",
+    if (Array.isArray(su.sites)) add(su.sites.length >= 2 ? "ok" : "wa", "เว็บที่หลังบ้านรับ " + su.sites.length
+      + " เว็บ",
       esc(su.sites.join(" · ")) + (su.sites.length >= 2 ? "" : " · ตั้ง ALLOWED_SITES ใน Script properties เป็น https://bixbuild.com (ค่าที่มี http:// หรือมีเส้นทาง ระบบข้าม)"));
     add(su.payOn ? "ok" : "wa", "เปิดรับชำระเงินในเว็บ", su.payOn ? "" : "ติ๊กในแท็บ สมาชิกและชำระเงิน แล้วบันทึกและอัปโหลด data.js");
     add(su.sellable.length ? "ok" : "wa", "ใบที่ขายได้ตอนนี้ " + su.sellable.length + " ใบ", su.sellable.length
@@ -1936,6 +1938,7 @@
         loginBusy = false;
         tokSet(r.adminToken, r.who, r.role);
         GH.on = r.github ? null : false;
+        ccReset();
         tab = "ov";
         render();
         siteLoad(false);
@@ -2616,8 +2619,645 @@
     a.remove();
   }
 
+  // ----- ศูนย์บัญชาการ (เจ้าของร้านเท่านั้น) -----
+  // 6 Dec 2026 (OWN-15): owner-only command center. Every item comes from the back end after login (adminCcGet);
+  // this public file holds labels and layout only. Ticks, answers and notes save at once (adminCcSet); the owner
+  // uploads the data file made by the private tool (adminCcPut). Never put data-p on these inputs (data.js is public).
+  var CC = null, ccBusy = false, ccErr = "", ccOld = false, ccGen = 0, ccSeg = "open", ccQ = "",
+    ccDraft = {},
+    ccOpen = {}, ccSec = { today: true }, ccSaving = {}, ccUp = false;
+  var CC_ID = /^[A-Za-z0-9][A-Za-z0-9._:\-]{0,39}$/;
+  // status word -> [Thai label, look]: ok = done, wa = in work, no = waits for the owner
+  var CC_ST = {
+    not_started: ["ยังไม่เริ่ม", ""],
+    todo: ["ยังไม่ทำ", ""],
+    planned: ["วางแผนแล้ว", ""],
+    paused: ["พักไว้", ""],
+    hold: ["พักไว้", ""],
+    preparing: ["เตรียมการ", "wa"],
+    in_progress: ["กำลังทำ", "wa"],
+    doing: ["กำลังทำ", "wa"],
+    partial: ["บางส่วน", "wa"],
+    local: ["ทำในเครื่องแล้ว", "wa"],
+    check: ["ต้องตรวจ", "wa"],
+    open: ["เปิดอยู่", "wa"],
+    wait_ai: ["รอ Claude", "wa"],
+    wait_owner: ["รอคุณ", "no"],
+    owner: ["รอคุณ", "no"],
+    blocked: ["ติดขัด", "no"],
+    done: ["เสร็จแล้ว", "ok"],
+    closed: ["ปิดแล้ว", "ok"],
+    launched: ["เปิดใช้แล้ว", "ok"],
+    live: ["ขึ้นจริงแล้ว", "ok"],
+    paid: ["จ่ายแล้ว", "ok"],
+    answered: ["ตอบแล้ว", "ok"],
+    // 6 Dec 2026 (OWN-15 review): the words the tool writes today
+    waitOwner: ["รอคุณ", "no"],
+    waitClaude: ["รอ Claude", "wa"],
+    cancelled: ["ยกเลิกแล้ว", "ok"],
+    rule: ["กฎที่ใช้อยู่", ""],
+    later: ["ทำทีหลัง", ""],
+    defaultUsed: ["ใช้ตามที่เสนอ", "ok"],
+    parked: ["พักไว้", ""]
+  };
+  var CC_F = [["text", "คำสั่ง / คำถาม"], ["proposal", "ข้อเสนอ"], ["want", "ที่ต้องการ"], ["goal",
+    "เป้าหมาย"],
+    ["gate", "ผ่านเมื่อ"], ["ownerNeeds", "ต้องการจากคุณ"], ["advice", "คำแนะนำของ Claude"], ["claudeDid",
+      "Claude ทำแล้ว"],
+    ["result", "ผล"], ["statusNote", "หมายเหตุสถานะ"],
+    ["detail", "รายละเอียด"], ["summary", "สรุป"], ["how", "วิธีทำ"], ["message", "ข้อความ"],
+    ["recommend", "คำแนะนำ"], ["aiResult", "ผลจาก Claude"], ["currentState", "ตอนนี้"], ["blocker",
+      "ติดที่"],
+    ["gap", "ที่ยังขาด"], ["evidence", "หลักฐาน"], ["outcome", "ผลที่ได้"], ["answer",
+      "คำตอบ / ข้อสรุป"],
+    ["ownerReply", "คำตอบเดิมของคุณ"], ["reply", "คำตอบเดิม"], ["note", "หมายเหตุ"], ["kpi",
+      "ตัวชี้วัด"],
+    ["timeline", "ช่วงเวลา"]];
+  var CC_M = [["family", "กลุ่ม"], ["source", "ที่มา"], ["owner", "ผู้ทำ"], ["from", "เริ่ม"], ["to",
+    "ถึง"],
+    ["date", "วันที่"], ["due", "กำหนด"], ["weight", "น้ำหนัก"], ["ref", "อ้างอิง"], ["category",
+      "หมวด"],
+    ["level", "ระดับ"], ["sprint", "สปรินต์"], ["who", "ผู้ทำ"], ["needBy", "ตอบภายใน"], ["days",
+      "ช่วงวัน"],
+    ["window", "ช่วงเวลา"]];
+  function ccReset() {
+    ccGen++;
+    CC = null;
+    ccBusy = false;
+    ccErr = "";
+    ccOld = false;
+    ccSeg = "open";
+    ccQ = "";
+    ccDraft = {};
+    ccOpen = {};
+    ccSaving = {};
+    ccUp = false;
+  }
+  function ccArr(x) {
+    if (Array.isArray(x)) return x;
+    if (!x || typeof x !== "object") return [];
+    var ks = ["items", "list", "rows", "roots", "tree", "children"];
+    for (var i = 0; i < ks.length; i++) if (Array.isArray(x[ks[i]])) return x[ks[i]];
+    // a map of objects keyed by id ({ S0: {...}, S1: {...} }): the key becomes the id when the value has none
+    return Object.keys(x).filter(function (k) {
+      return x[k] && typeof x[k] === "object" && !Array.isArray(x[k]);
+    }).map(function (k) {
+      var o = x[k];
+      if (o.id != null) return o;
+      var c = { id: k };
+      Object.keys(o).forEach(function (j) {
+        c[j] = o[j];
+      });
+      return c;
+    });
+  }
+  function ccObj(o) {
+    return o && typeof o === "object" && !Array.isArray(o) ? o : { title: String(o == null ? "" : o) };
+  }
+  function ccTxt(v) {
+    if (v == null || typeof v === "object" && !Array.isArray(v)) return "";
+    return Array.isArray(v) ? v.filter(function (x) {
+      return x != null && typeof x !== "object";
+    }).join(", ") : String(v);
+  }
+  function ccTitle(o) {
+    var t = ccTxt(o.title) || ccTxt(o.task) || ccTxt(o.item) || ccTxt(o.topic) || ccTxt(o.question)
+      || ccTxt(o.name)
+      || (Array.isArray(o.label) ? o.label.join(" ") : ccTxt(o.label)) || ccTxt(o.text) || ccTxt(o.what);
+    return t || ccTxt(o.message) || ccTxt(o.id);
+  }
+  function ccItem(id) {
+    var s = CC && CC.state && CC.state.items;
+    return s && typeof s === "object" && s[id] && typeof s[id] === "object" ? s[id] : null;
+  }
+  function ccSt(o) {
+    var raw = ccTxt(o.status) || ccTxt(o.state) || ccTxt(o.statusText), m = CC_ST[raw];
+    if (m) return { label: m[0], cls: m[1] };
+    return {
+      label: raw,
+      cls: /^(จบ|ทำแล้ว|เสร็จ|ขึ้นจริง|ตอบแล้ว|ปิดแล้ว)/.test(raw) ? "ok" : /รอคุณ|รอผม|ติด/.test(raw)
+        ? "no"
+        : raw ? "wa" : ""
+    };
+  }
+  function ccIsDone(o) {
+    var it = ccItem(ccTxt(o.id));
+    if (it && typeof it.done === "boolean") return it.done;
+    return ccSt(o).cls === "ok" || o.done === true;
+  }
+  function ccColor(cls) {
+    return cls === "ok" ? "var(--ok)" : cls === "no" ? "var(--bad)" : cls === "wa" ? "var(--orange)" : "#BFC8D3";
+  }
+  function ccTag(o) {
+    var s = ccSt(o), done = ccIsDone(o), it = ccItem(ccTxt(o.id));
+    if (done && s.cls !== "ok") s = { label: "ติ๊กว่าทำแล้ว", cls: "ok" };
+    else if (!done && it && it.done === false && s.cls === "ok") s = { label: "เปิดอีกครั้ง", cls: "wa" };
+    if (!s.label) return "";
+    return '<span class="tag' + (s.cls === "ok" ? " ok" : s.cls === "wa" ? " no" : "") + '"'
+      + (s.cls === "no" ? ' style="background:#FBE4E2;color:#B42318"' : "") + ">" + esc(s.label) + "</span>";
+  }
+  function ccBar(p, cls) {
+    var n = Math.max(0, Math.min(100, Math.round(Number(p) || 0)));
+    return '<div role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + n
+      + '" style="height:8px;background:#E8ECF1;border-radius:4px;overflow:hidden;margin:6px 0 2px"><div style="height:100%;width:'
+      + n + "%;background:" + ccColor(cls || (n >= 100 ? "ok" : n > 0 ? "wa" : "")) + '"></div></div>';
+  }
+  function ccNum(v) {
+    return typeof v === "number" && isFinite(v) ? v : typeof v === "string" && /^\d+(\.\d+)?$/.test(v)
+      ? +v : null;
+  }
+  // one item: id, title, status, owner tick, saved answer / note, and a fold-open box to write
+  function ccRow(o0, pct) {
+    var o = ccObj(o0), id = ccTxt(o.id), okId = CC_ID.test(id), title = ccTitle(o), it = ccItem(id)
+      || {},
+      done = ccIsDone(o), p = ccNum(pct != null ? pct : o.progress != null ? o.progress : o.pct), h = "";
+    h += '<div class="todo-it" style="overflow-wrap:anywhere">';
+    if (okId) h += '<label class="chk" style="display:inline-flex;min-height:0;margin:0 6px 0 0;vertical-align:middle"><input type="checkbox" data-cc="tick" data-id="'
+      + esc(id) + '"' + (done ? " checked" : "") + (ccSaving[id + "|done"] ? " disabled" : "") + ' aria-label="ทำแล้ว '
+      + esc(id) + '"></label>';
+    h += (id ? "<code>" + esc(id) + "</code> " : "") + "<b>" + esc(title) + "</b> " + ccTag(o);
+    if (p != null) h += ccBar(p) + "<small>" + esc(String(Math.round(p))) + "%</small>";
+    var meta = CC_M.map(function (m) {
+      var v = ccTxt(o[m[0]]);
+      return v ? m[1] + " " + v : "";
+    }).filter(Boolean);
+    if (meta.length) h += '<br><small style="color:var(--mute)">' + esc(meta.join(" · ")) + "</small>";
+    CC_F.forEach(function (f) {
+      var v = ccTxt(o[f[0]]);
+      if (v && v !== title) h += '<div style="white-space:pre-wrap;font-size:14px;margin-top:4px"><b>'
+        + f[1] + ":</b> "
+        + esc(v) + "</div>";
+    });
+    if (it.answer) h += '<div style="white-space:pre-wrap;margin-top:6px;padding:6px 10px;background:#FFF7E6;border-radius:8px"><b>คำตอบของคุณ:</b> '
+      + esc(it.answer) + "</div>";
+    if (it.note) h += '<div style="white-space:pre-wrap;margin-top:6px;padding:6px 10px;background:#EEF2F6;border-radius:8px"><b>โน้ตของคุณ:</b> '
+      + esc(it.note) + "</div>";
+    if (it.at) h += '<small style="color:var(--mute);display:block;margin-top:4px">บันทึกล่าสุด ' + esc(wh(it.at))
+      + (it.by ? " · " + esc(it.by) : "") + "</small>";
+    if (okId) {
+      h += '<details data-cc-open="' + esc(id) + '"' + (ccOpen[id] ? " open" : "") + ' style="margin-top:6px"><summary style="cursor:pointer;font-size:14px;color:var(--navy)">ตอบ / เขียนโน้ต</summary><div data-cc-box="1">'
+        + ["answer", "note"].map(function (k) {
+          var dk = id + "|" + k, v = Object.prototype.hasOwnProperty.call(ccDraft, dk) ? ccDraft[dk] : it[k]
+            || "";
+          return '<label style="margin-top:6px">' + (k === "answer" ? "คำตอบถึง Claude" : "โน้ตของคุณ")
+            + '<textarea rows="3" maxlength="2000" data-cc-txt="' + k + '" data-id="' + esc(id) + '">'
+            + esc(v)
+            + '</textarea></label><div class="tools" style="margin-top:6px"><button class="sm" type="button" data-cc="save" data-kind="'
+            + k + '" data-id="' + esc(id) + '"' + (ccSaving[dk] ? " disabled" : "") + ">"
+            + (k === "answer" ? "บันทึกคำตอบ" : "บันทึกโน้ต") + "</button></div>";
+        }).join("") + "</div></details>";
+    }
+    return h + "</div>";
+  }
+  // open items first; done items fold into one box so a phone screen stays short
+  function ccList(list, doneLabel, pctKey) {
+    var a = ccArr(list).map(ccObj), open = a.filter(function (o) {
+      return !ccIsDone(o);
+    }), done = a.filter(ccIsDone), row = function (o) {
+      return ccRow(o, pctKey ? o[pctKey] : null);
+    };
+    if (!a.length) return '<p class="hint" style="margin:0">ไม่มีรายการ</p>';
+    return (open.length ? open.map(row).join("") : '<p class="hint">ไม่มีรายการที่ค้างอยู่</p>') + (done.length
+      ? '<details data-cc-open="~d:' + esc(doneLabel) + '"' + (ccOpen["~d:" + doneLabel] ? " open" : "")
+      + '><summary style="cursor:pointer;font-size:14px;color:var(--mute);margin:6px 0">' + esc(doneLabel)
+      + " "
+      + done.length + " รายการ</summary>" + done.map(row).join("") + "</details>" : "");
+  }
+  // plain values of an object (state of web and back end, today's facts): key -> value, nested lists one level deeper
+  var CC_K = {
+    web: "เว็บ",
+    backend: "หลังบ้าน",
+    version: "รุ่น",
+    live: "ใช้จริง",
+    local: "ในเครื่อง",
+    files: "ไฟล์",
+    domain: "โดเมน",
+    launch: "วันเปิดตัว",
+    pay: "ชำระเงิน",
+    tests: "ผลทดสอบ",
+    date: "วันที่",
+    daysLeft: "เหลืออีก (วัน)",
+    status: "สถานะ",
+    note: "หมายเหตุ",
+    shop: "ชื่อร้าน",
+    at: "เวลา",
+    updated: "อัปเดต",
+    focus: "เน้นวันนี้"
+  };
+  function ccKV(v, d) {
+    if (d > 4) return "";
+    if (Array.isArray(v)) return v.length ? '<ul style="margin:2px 0 6px 18px;padding:0">' + v.map(function (x) {
+      return "<li>" + (x && typeof x === "object" ? (ccTitle(x) && (x.status || x.title) ? esc(ccTitle(x))
+        + " "
+        + ccTag(x) : ccKV(x, d + 1)) : esc(x)) + "</li>";
+    }).join("") + "</ul>" : "";
+    if (v && typeof v === "object") return '<ul style="list-style:none;margin:0;padding:0">' + Object.keys(v).map(function (k) {
+      var x = v[k];
+      return '<li style="padding:3px 0;border-bottom:1px solid #EEF1F4"><b>' + esc(Object.prototype.hasOwnProperty.call(CC_K,
+        k) ? CC_K[k] : k) + ":</b> "
+        + (x && typeof x === "object" ? ccKV(x, d + 1) : typeof x === "boolean" ? (x ? "ใช่" : "ไม่") : k === "status"
+          ? ccTag({ status: x }) : esc(x)) + "</li>";
+    }).join("") + "</ul>";
+    return esc(v);
+  }
+  function ccSecBox(key, title, count, body) {
+    return '<details class="it" data-cc-sec="' + key + '"' + (ccSec[key] ? " open" : "") + '><summary><span class="t">'
+      + title + "</span>" + (count != null ? '<span class="tag">' + esc(count) + "</span>" : "")
+      + '</summary><div class="bd">' + body + "</div></details>";
+  }
+  function ccReady(R) {
+    var a = ccArr(R).map(ccObj), sw = 0, ss = 0;
+    a.forEach(function (o) {
+      var w = ccNum(o.weight), s = ccNum(o.score);
+      w = w == null ? 1 : w;
+      if (s != null) {
+        sw += w;
+        ss += w * s;
+      }
+    });
+    var given = R && !Array.isArray(R) && typeof R === "object" ? ccNum(R.percent != null ? R.percent : R.pct) : null;
+    return { list: a, pct: given != null ? given : sw ? ss / sw : null };
+  }
+  // flowchart: cards in the order of the data's y then x, colour by status, a medal when done
+  function ccFlow(nodes) {
+    var a = ccArr(nodes).map(ccObj).slice();
+    a.sort(function (p, q) {
+      var py = ccNum(p.y), qy = ccNum(q.y), px = ccNum(p.x), qx = ccNum(q.x);
+      if (py == null || qy == null) return 0;
+      return Math.round(py / 40) - Math.round(qy / 40) || (px || 0) - (qx || 0);
+    });
+    if (!a.length) return '<p class="hint" style="margin:0">ไม่มีข้อมูลผังงาน</p>';
+    return '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px">'
+      + a.map(function (o) {
+        var s = ccSt(o), done = ccIsDone(o), id = ccTxt(o.id), med = Array.isArray(o.medals) ? o.medals.map(ccTxt).join("")
+          : ccTxt(o.medal);
+        if (done && !med) med = "🏅";
+        var links = (Array.isArray(o.links) ? o.links : []).map(ccTxt).filter(Boolean);
+        return '<div style="border:1px solid var(--line);border-left:6px solid ' + ccColor(done ? "ok" : s.cls)
+          + ';border-radius:12px;padding:10px 12px;background:#fff;overflow-wrap:anywhere"><div style="display:flex;justify-content:space-between;gap:6px;align-items:flex-start"><b style="color:var(--navy)">'
+          + esc(ccTitle(o)) + '</b><span aria-label="เหรียญ">' + esc(med) + "</span></div><small>"
+          + (id ? "<code>" + esc(id) + "</code> " : "") + ccTag(o) + "</small>" + (ccNum(o.progress) != null
+            ? ccBar(o.progress, done ? "ok" : s.cls) + "<small>" + esc(String(Math.round(ccNum(o.progress))))
+            + "%</small>" : "")
+          + (links.length ? '<small style="display:block;color:var(--mute)">ต่อกับ: ' + links.map(function (l) {
+            return /^https:\/\//.test(l) ? '<a href="' + esc(l) + '" target="_blank" rel="noopener">ลิงก์</a>' : esc(l);
+          }).join(", ") + "</small>" : "") + '<details data-cc-open="~n:' + esc(id) + '"' + (ccOpen["~n:"
+            + id] ? " open" : "")
+          + '><summary style="cursor:pointer;font-size:13.5px;color:var(--mute)">รายละเอียดและติ๊ก</summary>'
+          + ccRow(o)
+          + "</details></div>";
+      }).join("") + "</div>";
+  }
+  // WBS: nested lists (branches / children / leaves)
+  function ccTree(list, d) {
+    var a = ccArr(list);
+    if (!a.length || d > 6) return "";
+    return '<ul style="margin:2px 0 4px 18px;padding:0">' + a.map(function (o0) {
+      var o = ccObj(o0), kids = o.branches || o.children || o.leaves || o.items;
+      return "<li>" + (o.icon ? esc(ccTxt(o.icon)) + " " : "") + (o.id && d === 0 ? "<code>" + esc(ccTxt(o.id))
+        + "</code> " : "") + (d === 0 ? "<b>" + esc(ccTitle(o)) + "</b>" : esc(ccTitle(o))) + (o.tag
+          ? ' <span class="tag">'
+          + esc(ccTxt(o.tag)) + "</span>" : "") + " " + ccTag(o) + (o.summary && d === 0 ? '<br><small style="color:var(--mute)">'
+            + esc(ccTxt(o.summary)) + "</small>" : "") + ccTree(kids, d + 1) + "</li>";
+    }).join("") + "</ul>";
+  }
+  function ccFam(o) {
+    var f = ccTxt(o.family) || ccTxt(o.group) || ccTxt(o.kind), m = ccTxt(o.id).match(/^[A-Za-z]+/);
+    return f || (m ? m[0] : "อื่น ๆ");
+  }
+  function ccWork(W) {
+    var fams = {}, order = [], q = ccQ.trim().toLowerCase();
+    var add = function (f, o) {
+      if (!fams[f]) {
+        fams[f] = [];
+        order.push(f);
+      }
+      fams[f].push(o);
+    };
+    if (Array.isArray(W)) W.forEach(function (o) {
+      o = ccObj(o);
+      add(ccFam(o), o);
+    });
+    else if (W && typeof W === "object") Object.keys(W).forEach(function (f) {
+      ccArr(W[f]).forEach(function (o) {
+        add(f, ccObj(o));
+      });
+    });
+    var keep = function (o) {
+      var d = ccIsDone(o);
+      if (ccSeg === "open" && d || ccSeg === "done" && !d) return false;
+      if (!q) return true;
+      return (ccTxt(o.id) + " " + ccTitle(o) + " " + CC_F.map(function (f) {
+        return ccTxt(o[f[0]]);
+      }).join(" ")).toLowerCase().indexOf(q) >= 0;
+    };
+    var h = '<label>ค้นหารหัสหรือชื่องาน<input type="text" id="ccq" value="' + esc(ccQ)
+      + '" placeholder="เช่น ชื่อกลุ่มรหัส หรือคำในชื่องาน" autocomplete="off"></label><div class="chips" style="margin-top:8px">'
+      + [["open", "ยังไม่เสร็จ"], ["done", "เสร็จแล้ว"], ["all", "ทั้งหมด"]].map(function (c) {
+        return '<button class="sm" type="button" data-cc="seg" data-v="' + c[0] + '" aria-pressed="'
+          + (ccSeg === c[0])
+          + '">' + c[1] + "</button>";
+      }).join("") + "</div>", shown = 0;
+    h += order.map(function (f) {
+      var all = fams[f], list = all.filter(keep), dn = all.filter(ccIsDone).length;
+      shown += list.length;
+      if (!list.length) return "";
+      return '<details class="it" data-cc-open="~f:' + esc(f) + '"' + (ccOpen["~f:" + f] || q ? " open" : "")
+        + '><summary><span class="t">' + esc(f) + '</span><span class="tag' + (dn === all.length ? " ok" : "")
+        + '">'
+        + dn + "/" + all.length + '</span></summary><div class="bd">' + list.map(function (o) {
+          return ccRow(o);
+        }).join("") + "</div></details>";
+    }).join("");
+    return h + (shown ? "" : '<p class="hint" style="margin:0">ไม่พบรายการตามที่เลือก</p>');
+  }
+  function ccLoad() {
+    if (!BB()) {
+      ccErr = "โหลด app.js ไม่ได้";
+      return;
+    }
+    var g = ++ccGen;
+    ccBusy = true;
+    ccErr = "";
+    ccOld = false;
+    adm("adminCcGet", {}).then(function (r) {
+      if (g !== ccGen) return;
+      ccBusy = false;
+      var st = r && r.state && typeof r.state === "object" ? r.state : {};
+      if (!st.items || typeof st.items !== "object") st.items = {};
+      CC = {
+        cc: r && r.cc && typeof r.cc === "object" ? r.cc : null,
+        state: st,
+        file: r && r.file || null,
+        rev: r && r.rev != null ? r.rev : st.rev
+      };
+      if (tab === "cc") render();
+    }).catch(function (e) {
+      if (g !== ccGen) return;
+      ccBusy = false;
+      ccErr = e.message || "โหลดไม่สำเร็จ";
+      ccOld = /ไม่รู้จักคำสั่ง/.test(ccErr);
+      if (tab === "cc") render();
+    });
+  }
+  function ccApply(id, kind, value, r) {
+    if (!CC) return;
+    if (!CC.state || typeof CC.state !== "object") CC.state = {};
+    if (!CC.state.items || typeof CC.state.items !== "object") CC.state.items = {};
+    if (r && r.state && typeof r.state === "object" && r.state.items && typeof r.state.items === "object") CC.state = r.state;
+    else if (r && r.item && typeof r.item === "object") CC.state.items[id] = r.item;
+    else {
+      var it = CC.state.items[id] || {};
+      it[kind] = value;
+      it.at = new Date().toISOString();
+      CC.state.items[id] = it;
+    }
+    if (r && r.rev != null) {
+      CC.rev = r.rev;
+      CC.state.rev = r.rev;
+    }
+  }
+  // save one field of one item; the tick shows as saved only after the back end answers
+  function ccSet(id, kind, value, el) {
+    var k = id + "|" + kind, g = ccGen;
+    if (ccSaving[k]) return;
+    ccSaving[k] = true;
+    if (el) el.disabled = true;
+    adm("adminCcSet", { id: id, kind: kind, value: value }).then(function (r) {
+      if (g !== ccGen) return;
+      delete ccSaving[k];
+      ccApply(id, kind, value, r);
+      if (kind !== "done") delete ccDraft[k];
+      toast(kind === "done" ? value ? "ติ๊กว่าทำแล้ว บันทึกแล้ว" : "เอาติ๊กออกแล้ว บันทึกแล้ว" : kind === "answer"
+        ? "บันทึกคำตอบแล้ว" : "บันทึกโน้ตแล้ว");
+      if (tab === "cc") render();
+    }).catch(function (e) {
+      if (g !== ccGen) return;
+      delete ccSaving[k];
+      if (el && el.isConnected) {
+        el.disabled = false;
+        if (kind === "done") el.checked = !value;
+      } else if (tab === "cc") render();
+      bar("บันทึกในศูนย์บัญชาการไม่สำเร็จ (" + id + "): " + (e.message || "ลองใหม่อีกครั้ง"), true);
+    });
+  }
+  // the owner picks the data file the tool built; the browser reads it and sends the text (the back end checks it again)
+  function ccFile(input) {
+    var f = input.files && input.files[0];
+    input.value = "";
+    if (!f || ccUp) return;
+    // bytes: a Thai letter is 3 bytes in the file, so the byte cap is loose; the 1.5M letter check is after reading
+    if (f.size > 6000000) return toast("ไฟล์ใหญ่เกินไป (เกิน 1.5 ล้านตัวอักษร)");
+    var rd = new FileReader();
+    rd.onload = function () {
+      var t = String(rd.result || "").replace(/^\uFEFF/, ""), o = null;
+      try {
+        o = JSON.parse(t);
+      } catch (e) {
+        o = null;
+      }
+      if (!o || o.schema !== "bix-cc/1") return toast("ไฟล์นี้ไม่ใช่ไฟล์ข้อมูลศูนย์บัญชาการ");
+      if (t.length > 1500000) return toast("ไฟล์ใหญ่เกินไป (เกิน 1.5 ล้านตัวอักษร)");
+      ccUp = true;
+      if (tab === "cc") render();
+      var g = ccGen;
+      adm("adminCcPut", { text: t }).then(function () {
+        if (g !== ccGen) return;
+        ccUp = false;
+        toast("รับไฟล์ข้อมูลแล้ว · ติ๊กและคำตอบเดิมยังอยู่");
+        ccLoad();
+        if (tab === "cc") render();
+      }).catch(function (e) {
+        if (g !== ccGen) return;
+        ccUp = false;
+        if (tab === "cc") render();
+        bar("อัปโหลดไฟล์ศูนย์บัญชาการไม่สำเร็จ: " + (e.message || "ลองใหม่อีกครั้ง"), true);
+      });
+    };
+    rd.onerror = function () {
+      toast("อ่านไฟล์ไม่ได้");
+    };
+    rd.readAsText(f, "utf-8");
+  }
+  function ccDirty() {
+    return Object.keys(ccDraft).some(function (k) {
+      var p = k.split("|"), it = ccItem(p[0]);
+      return ccDraft[k] !== (it && it[p[1]] || "");
+    });
+  }
+  function ccBadge() {
+    if (!CC || !CC.cc) return "";
+    var n = ccArr(CC.cc.ownerTasks).map(ccObj).filter(function (o) {
+      return !ccIsDone(o);
+    }).length;
+    return n ? "<i>" + n + "</i>" : "";
+  }
+  function ccTab() {
+    var head = '<div class="card"><h2>ศูนย์บัญชาการ <span class="tag no">เฉพาะเจ้าของร้าน</span></h2>';
+    if (!isOwner()) return head + '<p class="hint" style="margin:0">แท็บนี้สำหรับเจ้าของร้านเท่านั้น</p></div>';
+    if (!CC && !ccBusy && !ccErr) ccLoad();
+    var tools = '<div class="tools"><button class="sm" type="button" data-cc="reload"' + (ccBusy ? " disabled" : "")
+      + ">" + (ccBusy ? "กำลังโหลด…" : "โหลดใหม่") + '</button><button class="sm" type="button" data-cc="upload"'
+      + (ccUp ? " disabled" : "") + ">" + (ccUp ? "กำลังอัปโหลด…" : "อัปโหลดไฟล์ข้อมูลใหม่")
+      + '</button><input type="file" id="cc-file" accept=".json,application/json" hidden></div>';
+    if (ccOld) return head + '<p class="hint">หลังบ้านรุ่นที่ใช้อยู่ยังไม่มีศูนย์บัญชาการ · วาง Code.gs รุ่น '
+      + esc(NEED_API) + " แล้วกด โหลดใหม่</p>" + tools + "</div>";
+    if (!CC) return head + (ccErr ? '<p class="hint" style="color:var(--bad)">' + esc(ccErr) + "</p>"
+      : '<p class="hint">กำลังโหลดข้อมูลจากหลังบ้าน…</p>') + tools + "</div>";
+    var D = CC.cc, F = CC.file || {};
+    head += '<p class="hint">ข้อมูลมาจากหลังบ้านหลังเข้าสู่ระบบเท่านั้น ไม่อยู่ในไฟล์เว็บ · ติ๊ก คำตอบ และโน้ต บันทึกทันทีเมื่อกดที่รายการนั้น (ไม่ต้องกด บันทึกร่าง หรือ เผยแพร่ ด้านบน) · สมุดงานหลักยังเป็นช่องทางหลักในรอบนี้</p>';
+    if (!D) return head + '<p class="hint">ยังไม่มีไฟล์ข้อมูล · กด อัปโหลดไฟล์ข้อมูลใหม่ แล้วเลือกไฟล์ .json ล่าสุดที่เครื่องมือสร้างไว้</p>'
+      + (ccErr ? '<p class="hint" style="color:var(--bad)">' + esc(ccErr) + "</p>" : "") + tools + "</div>";
+    var items = CC.state.items, ids = Object.keys(items), built = F.built || D.built || "", after = ids.filter(function (k) {
+      return items[k] && items[k].at && built && String(items[k].at) > String(built);
+    }).length;
+    head += '<p class="hint" style="margin:0 0 6px">ไฟล์ข้อมูล: ' + esc(F.name || "-") + (built ? " · สร้าง "
+      + esc(wh(built)) : "")
+      + (F.size ? " · " + esc(Number(F.size).toLocaleString("th-TH")) + " ตัวอักษร" : "") + (CC.rev != null
+        ? " · บันทึกของคุณ รุ่น "
+        + esc(CC.rev) : "") + "</p>" + (after ? '<p class="hint" style="margin:0 0 6px;color:var(--warn)">หลังสร้างไฟล์นี้ คุณบันทึกเพิ่ม '
+          + after + " รายการ · Claude จะนำไปลงสมุดงานในรอบถัดไป</p>" : "") + (ccErr ? '<p class="hint" style="color:var(--bad)">'
+            + esc(ccErr) + "</p>" : "");
+    var own = ccArr(D.ownerTasks).map(ccObj), ord = ccArr(D.orders).map(ccObj), R = ccReady(D.readiness),
+      nodes = ccArr(D.nodes),
+      dec = ccArr(D.decisions), sp = ccArr(D.sprints), hist = ccArr(D.history), wN = 0, wD = 0;
+    (Array.isArray(D.workItems) ? D.workItems : D.workItems && typeof D.workItems === "object" ? Object.keys(D.workItems).reduce(function (x,
+      k) {
+        return x.concat(ccArr(D.workItems[k]));
+      }, []) : []).forEach(function (o) {
+        wN++;
+        if (ccIsDone(ccObj(o))) wD++;
+      });
+    var openN = function (a) {
+      return a.filter(function (o) {
+        return !ccIsDone(o);
+      }).length;
+    };
+    var kpi = function (sec, n, label, todo) {
+      return '<button type="button" class="kpi' + (todo ? " todo" : "") + '" data-cc="jump" data-v="'
+        + sec
+        + '" style="text-align:left;display:block;min-height:0;font-weight:400"><b>' + esc(n) + "</b><span>"
+        + label
+        + "</span></button>";
+    };
+    head += '<div class="kpis" style="margin-top:10px">' + kpi("today", openN(own),
+      "งานที่คุณต้องทำ", openN(own) > 0)
+      + kpi("orders", openN(ord), "คำสั่ง/คำถามที่เปิดอยู่", false) + kpi("ready", R.pct == null ? "-" : Math.round(R.pct)
+        + "%", "ความพร้อมเปิดตัว", false) + kpi("work", wD + "/" + wN, "งานที่เสร็จแล้ว", false) + "</div>"
+      + tools + "</div>";
+    // sections
+    var today = D.today, tHtml = "";
+    if (typeof today === "string" || typeof today === "number") tHtml = '<p style="margin:0 0 8px">'
+      + esc(today) + "</p>";
+    else if (today && typeof today === "object") tHtml = '<div style="margin:0 0 10px">' + ccKV(today,
+      0) + "</div>";
+    var s = ccSecBox("today", "วันนี้คุณต้องทำ", openN(own), tHtml + ccList(own, "ทำแล้ว"))
+      + ccSecBox("orders", "คำสั่ง/คำถามที่เปิดอยู่", openN(ord), ccList(ord, "ปิดแล้ว (ล่าสุด)"))
+      + ccSecBox("ready", "ความพร้อมเปิดตัว", R.pct == null ? null : Math.round(R.pct) + "%", (R.pct == null
+        ? ""
+        : '<p style="margin:0"><b>รวมแบบถ่วงน้ำหนัก ' + esc(String(Math.round(R.pct * 10) / 10)) + "%</b></p>"
+        + ccBar(R.pct) + '<div style="height:8px"></div>') + (R.list.length ? R.list.map(function (o) {
+          return ccRow(o, o.score != null ? o.score : o.progress);
+        }).join("") : '<p class="hint" style="margin:0">ไม่มีรายการ</p>'))
+      + ccSecBox("sprints", "สปรินต์ S0–S4", sp.length, sp.length ? sp.map(function (o0) {
+        var o = ccObj(o0), kids = ccArr(o.items || o.tasks);
+        return ccRow(o) + (kids.length ? '<div style="margin:-4px 0 10px 18px">' + kids.map(function (k) {
+          return ccRow(k);
+        }).join("") + "</div>" : "");
+      }).join("") : '<p class="hint" style="margin:0">ไม่มีรายการ</p>')
+      + ccSecBox("flow", "ผังงาน " + nodes.length + " จุด", null, ccFlow(nodes))
+      + ccSecBox("work", "งานทั้งหมดตามกลุ่มรหัส", wD + "/" + wN, ccWork(D.workItems))
+      + ccSecBox("dec", "การตัดสินใจ D1–D21", dec.length, dec.length ? dec.map(function (o) {
+        return ccRow(o);
+      }).join("") : '<p class="hint" style="margin:0">ไม่มีรายการ</p>')
+      + ccSecBox("sys", "สถานะเว็บและหลังบ้าน", null, D.system && typeof D.system === "object" ? ccKV(D.system,
+        0)
+        : '<p class="hint" style="margin:0">ไม่มีข้อมูล</p>')
+      + ccSecBox("wbs", "WBS (โครงสร้างงาน)", null, ccTree(D.wbs, 0) || '<p class="hint" style="margin:0">ไม่มีข้อมูล</p>')
+      + ccSecBox("hist", "ประวัติ", hist.length, hist.length ? '<ul style="margin:0;padding:0 0 0 18px">'
+        + hist.map(function (o0) {
+          var o = ccObj(o0), at = ccTxt(o.at) || ccTxt(o.date);
+          return '<li style="margin:0 0 6px">' + (at ? "<small style=\"color:var(--mute)\">" + esc(/T\d\d:/.test(at)
+            ? wh(at) : at)
+            + "</small> " : "") + (o.id ? "<code>" + esc(ccTxt(o.id)) + "</code> " : "") + esc(ccTitle(o))
+            + (ccTxt(o.detail) ? '<br><small style="white-space:pre-wrap">' + esc(ccTxt(o.detail)) + "</small>" : "")
+            + "</li>";
+        }).join("") + "</ul>" : '<p class="hint" style="margin:0">ไม่มีรายการ</p>');
+    return head + s;
+  }
+  $("main").addEventListener("click", function (ev) {
+    if (tab !== "cc") return;
+    var b = ev.target.closest("[data-cc]");
+    if (!b || b.tagName === "INPUT") return;
+    var k = b.dataset.cc;
+    if (k === "reload") {
+      if (ccBusy) return;
+      ccErr = "";
+      ccOld = false;
+      ccLoad();
+      render();
+    } else if (k === "upload") {
+      var f = $("cc-file");
+      if (f && !ccUp) f.click();
+    } else if (k === "seg") {
+      ccSeg = { open: "open", done: "done", all: "all" }[b.dataset.v] || "open";
+      render();
+    } else if (k === "jump") {
+      var sec = b.dataset.v;
+      ccSec[sec] = true;
+      render();
+      var el = document.querySelector('[data-cc-sec="' + sec.replace(/[^a-z]/g, "") + '"]');
+      if (el && el.scrollIntoView) el.scrollIntoView({ block: "start" });
+    } else if (k === "save") {
+      var id = b.dataset.id, kind = b.dataset.kind;
+      if (!CC_ID.test(id || "") || (kind !== "answer" && kind !== "note")) return;
+      var box = b.closest("[data-cc-box]"), ta = box ? box.querySelector('textarea[data-cc-txt="' + kind
+        + '"]') : null;
+      if (!ta) return;
+      ccDraft[id + "|" + kind] = ta.value;
+      ccSet(id, kind, ta.value, b);
+    }
+  });
+  $("main").addEventListener("change", function (ev) {
+    var el = ev.target;
+    if (tab !== "cc" || !el.dataset) return;
+    if (el.dataset.cc === "tick") {
+      if (CC_ID.test(el.dataset.id || "")) ccSet(el.dataset.id, "done", !!el.checked, el);
+    } else if (el.id === "cc-file") ccFile(el);
+  });
+  $("main").addEventListener("input", function (ev) {
+    var el = ev.target;
+    if (tab !== "cc" || !el.dataset) return;
+    if (el.dataset.ccTxt) ccDraft[el.dataset.id + "|" + el.dataset.ccTxt] = el.value;
+    else if (el.id === "ccq") {
+      ccQ = el.value;
+      clearTimeout(window.__ccq);
+      window.__ccq = setTimeout(function () {
+        render();
+        var s = $("ccq");
+        if (s) {
+          s.focus();
+          s.setSelectionRange(s.value.length, s.value.length);
+        }
+      }, 350);
+    }
+  });
+  $("main").addEventListener("toggle", function (ev) {
+    var d = ev.target;
+    if (tab !== "cc" || !d.dataset) return;
+    if (d.dataset.ccOpen) ccOpen[d.dataset.ccOpen] = d.open;
+    else if (d.dataset.ccSec) ccSec[d.dataset.ccSec] = d.open;
+  }, true);
+  window.addEventListener("beforeunload", function (ev) {
+    if (ccDirty()) {
+      ev.preventDefault();
+      ev.returnValue = "";
+    }
+  });
+
   // ----- แท็บ -----
   var TABS = [
+    ["cc", "ศูนย์บัญชาการ", ccTab],
     ["ov", "ภาพรวม", overview],
     ["shop", "ร้าน (คำสั่งซื้อ)", shopTab],
     ["chat", "แชตกับลูกค้า", chatTab],
@@ -2672,10 +3312,13 @@
   ];
   var tab = "ov";
   // กลุ่มแท็บ (27 ต.ค. 2026): งานร้านอยู่หน้าสุด · เนื้อหาเว็บ · การตลาด · ตัวเลขสีส้ม = งานที่รอทำ
-  var GROUPS = { ov: "งานร้าน", brand: "เนื้อหาเว็บ", kit: "การตลาด" }, SHOPTABS = ["ov", "shop",
+  // 6 Dec 2026 (OWN-15): the command center is the first tab, for the owner only (group "เจ้าของร้าน")
+  var GROUPS = { cc: "เจ้าของร้าน", ov: "งานร้าน", brand: "เนื้อหาเว็บ", kit: "การตลาด" }, SHOPTABS = ["ov",
+    "shop",
     "chat", "rep",
     "cust", "cons", "req", "pay", "bot", "soon"];
   function badge(id) {
+    if (id === "cc") return ccBadge();
     if (!SHOP) return "";
     var n = id === "shop" ? SHOP.kpi.check || 0 : id === "chat" ? SHOP.kpi.asksOpen || 0 : id === "rep"
       ? (SHOP.kpi.reportsOpen || 0) + (SHOP.kpi.fixesOpen || 0) : id === "cons"
@@ -2709,12 +3352,19 @@
       if (k0 && !loginBusy) k0.focus();
       return;
     }
-    $("tabs").innerHTML = TABS.map(function (t) {
+    // 6 Dec 2026 (OWN-15): a non-owner never sees the command center tab (the back end refuses its actions anyway)
+    var own = isOwner(), tabs = TABS.filter(function (t) {
+      return t[0] !== "cc" || own;
+    });
+    if (!tabs.some(function (t) {
+      return t[0] === tab;
+    })) tab = "ov";
+    $("tabs").innerHTML = tabs.map(function (t) {
       return (GROUPS[t[0]] ? '<span class="grp" role="presentation">' + GROUPS[t[0]] + "</span>" : "")
         + '<button type="button" role="tab" data-tab="' + t[0] + '" aria-selected="' + (t[0] === tab)
         + '">' + t[1] + badge(t[0]) + "</button>";
     }).join("");
-    $("main").innerHTML = TABS.filter(function (t) {
+    $("main").innerHTML = tabs.filter(function (t) {
       return t[0] === tab;
     })[0][2]();
     drawUtm();
@@ -3033,11 +3683,13 @@
   });
   $("b-out").addEventListener("click", function () {
     if (dirty && !confirm("ยังมีการแก้ที่ยังไม่บันทึกขึ้นเว็บ (ร่างยังเก็บในเครื่องนี้) ออกจากระบบหรือไม่?")) return;
+    if (ccDirty() && !confirm("มีคำตอบหรือโน้ตในศูนย์บัญชาการที่ยังไม่กดบันทึก ข้อความนี้จะหาย ออกจากระบบหรือไม่?")) return;
     var t = tokGet();
     if (t && BB()) BB().callAdmin("adminLogout", { adminToken: t }, "").catch(function () {});
     tokSet("");
     SHOP = null;
     shopErr = "";
+    ccReset(); // 6 Dec 2026 (OWN-15): clear the command center data and typed drafts
     GH = { sha: "", on: null, at: "", err: "" };
     loginErr = "";
     var pb = $("pubbar");
