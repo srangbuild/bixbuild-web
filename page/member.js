@@ -2374,7 +2374,7 @@
     if (t.dataset.export) {
       run(B.call("exportMe").then(function (r) {
         var s = JSON.stringify(r.file, null, 2), b64 = btoa(unescape(encodeURIComponent(s)));
-        B.saveFile("BUILD_TH_ข้อมูลของฉัน_" + new Date().toISOString().slice(0, 10) + ".json",
+        B.saveFile("BIXBUILD_ข้อมูลของฉัน_" + new Date().toISOString().slice(0, 10) + ".json",
           b64, "application/json");
       }), "เริ่มดาวน์โหลดข้อมูลของคุณแล้ว");
       return;
