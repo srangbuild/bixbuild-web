@@ -409,7 +409,7 @@
           publicKey: P.opnKey,
           currency: pc,
           location: pc === "THB" ? "no" : "yes",
-          frameLabel: "สร้าง | BUILD TH",
+          frameLabel: "BIXBUILD",
           frameDescription: "คำสั่งซื้อ " + order.id,
           submitLabel: "ชำระเงิน",
           buttonLabel: "ชำระเงิน",
