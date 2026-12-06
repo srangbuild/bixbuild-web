@@ -14,15 +14,19 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
-$inHost = 'srangbuild.com'
+$Root = (Resolve-Path -LiteralPath $Root).Path
+# 6 Dec 2026 (S2b, two domains): the host is the custom domain of this repository (its CNAME file), never a fixed name.
+# 6 Dec 2026 (S2c): this repository serves bixbuild.com. There is no mirror copy of the site: the old domain only
+# redirects (301) to bixbuild.com. Only pages of the own host (CNAME) are sent, so a copy under another host sends nothing.
+if (-not (Test-Path -LiteralPath (Join-Path $Root 'CNAME'))) { 'No CNAME file: the site has no custom domain. Nothing is sent.'; return }
+$inHost = ([IO.File]::ReadAllLines((Join-Path $Root 'CNAME'))[0]).Trim()
 $inKey = 'a22c50c2cf3441afac49235aec2498a4'
 $inSite = "https://$inHost"
 $inKeyFile = "$inKey.txt"
 $inApi = 'https://api.indexnow.org/indexnow'
 if (-not $CheckBase) { $CheckBase = $inSite }
-$Root = (Resolve-Path -LiteralPath $Root).Path
 
-# the file of a page address: https://srangbuild.com/ = index.html
+# the file of a page address: https://<host>/ = index.html
 function Get-InFile([string]$url) {
   $path = $url.Substring($inSite.Length).TrimStart('/')
   if ($path) { return $path }
