@@ -80,6 +80,12 @@
       var on = root.classList.toggle("k-big");
       store("build_k_big", on ? "1" : "0");
     }
+    /* 6 Dec 2026 (S2b): two domains serve this page (the main domain and the backup domain). A copied or shared
+       link always points at the main address (the canonical link of the page) and keeps the section after #. */
+    var shareHref = function () {
+      var cn = doc.querySelector('link[rel="canonical"]');
+      return cn && /^https:\/\//.test(cn.href) ? cn.href.split("#")[0] + location.hash : location.href;
+    };
     if (a === "copy") {
       var ok = function () {
         var was = t.textContent;
@@ -90,16 +96,16 @@
       };
       // 27 พ.ย. 2026: เบราว์เซอร์ไม่ยอมให้คัดลอก (หรือไม่มีคำสั่งนี้) → แสดงลิงก์ให้คัดลอกเอง ปุ่มไม่เงียบ
       var byHand = function () {
-        window.prompt("คัดลอกลิงก์นี้", location.href);
+        window.prompt("คัดลอกลิงก์นี้", shareHref());
       };
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(location.href).then(ok,
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(shareHref()).then(ok,
         byHand);
       else byHand();
     }
-    if (a === "share") navigator.share({ title: doc.title, url: location.href }).catch(function () { /* the reader closed the share sheet */
+    if (a === "share") navigator.share({ title: doc.title, url: shareHref() }).catch(function () { /* the reader closed the share sheet */
     });
     if (a === "line") {
-      window.open("https://social-plugins.line.me/lineit/share?url=" + encodeURIComponent(location.href),
+      window.open("https://social-plugins.line.me/lineit/share?url=" + encodeURIComponent(shareHref()),
         "_blank", "noopener");
     }
   });

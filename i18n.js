@@ -103,7 +103,7 @@
     })();
   /* Full dictionary English -> this language, built by the back end (i18nBuildAll) and fetched once a day. Kept in this browser only. */
   var EV = window.EnVar ? window.EnVar.cur() : "US", LOC = window.REGION ? window.REGION.loc(LANG) : LANG; /* 3 Nov 2026: English of the US or the UK */
-  var I18N_VER = "20261205a"; /* change this when the dictionaries change, so a returning visitor gets them at once */
+  var I18N_VER = "20261206a"; /* change this when the dictionaries change, so a returning visitor gets them at once */
   var FULL = {}, FIX = (window.I18N_FIX || {})[LANG] || {}; /* 2 Nov 2026: corrections by reviewers per language (i18n-fix.js) win over the machine dictionary */
   (function () {
     if (LANG === "en") return;
@@ -174,7 +174,7 @@
       ask().then(end, end);
     });
   }
-  var BRAND = /^(BIXBUILD|BX|BUILD|BUILD TH|TH|สร้าง \| BUILD TH|นายห้าง AI)$/; /* 2 Nov 2026: brand words are never translated (5 Dec 2026: + BIXBUILD, BX) */
+  var BRAND = /^(BIXBUILD|BX|BUILD|BUILD TH|TH|สร้าง \| BUILD TH|นายห้าง AI)$/; /* 2 Nov 2026: brand words are never translated (5 Dec 2026: + BIXBUILD, BX; 6 Dec 2026: the old words stay only as a guard, because receipts and pages from the back end can still carry the old name until it is switched) */
   var KEEP_EN = /^(Standards in Your Hands|Standards in|Your Hands)$/; /* 5 Dec 2026: the slogan stays English until a checked translation is in FIX */
   /* 2 Nov 2026: text with no entry in the dictionaries (knowledge pages, new text, text with a number in it) is sent to the back end once, translated from Thai, checked, and kept in this browser */
   var EXTRA = {}, extraKey = "build_trx2_" + LANG, NEED = {}, needTimer = 0, extraBusy = 0, TRIED = {};
@@ -332,7 +332,7 @@
       return null;
     }
   }
-  /* A label beside the brand name ("Cart — BUILD TH") is translated alone. A brand name inside a sentence stays in the sentence: the back end writes it in Latin letters and the translator keeps it. */
+  /* A label beside the brand name ("Cart — BIXBUILD") is translated alone. A brand name inside a sentence stays in the sentence: the back end writes it in Latin letters and the translator keeps it. */
   var BRAND_IN = /(BIXBUILD|สร้าง\s*\|\s*BUILD TH|นายห้าง AI)/, BRAND_SEP = /(^|[—–·:|]\s*)(BIXBUILD|สร้าง\s*\|\s*BUILD TH|นายห้าง AI)(\s*[—–·:|]|\s*$)/; /* 5 Dec 2026: + BIXBUILD */
   function tr(raw) { /* English: the result, and text already in English, take the spelling and terms of the chosen country */
     var v = tr0(raw);
@@ -348,7 +348,7 @@
     if (!t || BRAND.test(t)) return null;
     if (BRAND_SEP.test(t)) {
       var changed = false, out = t.split(BRAND_IN).map(function (p, i) {
-        if (i % 2) return p.indexOf("BIXBUILD") >= 0 || p.indexOf("BUILD TH") >= 0 ? "BIXBUILD" : p; /* 5 Dec 2026: old name shows the new one */
+        if (i % 2) return p.indexOf("BIXBUILD") >= 0 || p.indexOf("BUILD TH") >= 0 ? "BIXBUILD" : p; /* 5 Dec 2026: old name shows the new one (6 Dec 2026: keep while the back end can still send it) */
         var m = /^([\s—–·:|,.()\-]*)([\s\S]*?)([\s—–·:|,.()\-]*)$/.exec(p);
         if (!m || !m[2]) return p;
         var v = tr1(m[2]);

@@ -1,4 +1,4 @@
-/*! (c) 2026 Srang | BUILD TH - srangbuild.com - All rights reserved. No copying, scraping, redistribution, model training or reuse in another product or data set without written permission. BTH-OWN-2026 */
+/*! (c) 2026 BIXBUILD - bixbuild.com - All rights reserved. No copying, scraping, redistribution, model training or reuse in another product or data set without written permission. BTH-OWN-2026 */
 /* i18n-en-know.js: English of the knowledge pages (law tables and new topics). gen_knowledge.ps1 writes it. */
 window.I18N_EN = Object.assign(window.I18N_EN || {}, {
   "กฎกระทรวง ฉบับที่ 55 (พ.ศ. 2543) ลักษณะอาคาร ที่ว่าง แนวอาคาร และระยะต่าง ๆ ฉบับแก้ไขถึงฉบับที่ 68": "Ministerial Regulation No. 55 (B.E. 2543): building form, open space, building lines and distances, as amended up to No. 68",

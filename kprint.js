@@ -4,7 +4,7 @@
   "use strict";
   var doc = document, B = window.BUILD, S = window.SITE || {}, main = doc.getElementById("main");
   if (!B || !main) return;
-  var esc = B.esc, L = S.links || {}, SITE = "https://srangbuild.com/";
+  var esc = B.esc, L = S.links || {}, SITE = "https://bixbuild.com/";
   var here = location.pathname.split("/").pop() || "knowledge.html";
   function titleOf(s) {
     var h = s.querySelector("h2");
@@ -73,7 +73,7 @@
       return p.textContent.trim();
     })[0] || "";
     root.innerHTML = '<table class="kp-t"><thead><tr><td><div class="kp-h"><img src="img/logo.png" alt=""><div><b>BIXBUILD</b><span>'
-      + "srangbuild.com" + (L.lineId ? " · LINE " + esc(L.lineId) : "") + "</span></div>" + (o.to || o.from
+      + "bixbuild.com" + (L.lineId ? " · LINE " + esc(L.lineId) : "") + "</span></div>" + (o.to || o.from
         ? '<p>' + (o.to ? "<span><span>ถึง</span> "
           + esc(o.to) + "</span>" : "") + (o.from ? "<span><span>จาก</span> " + esc(o.from) + "</span>" : "")
         + "</p>" : "")
