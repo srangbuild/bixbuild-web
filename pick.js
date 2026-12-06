@@ -114,7 +114,8 @@
     var arr = document.createElement("span");
     arr.className = "pk-arr";
     arr.setAttribute("aria-hidden", "true");
-    arr.textContent = "▾";
+    /* 6 Dec 2026 (S3) R3-07: a drawn arrow, no font glyph (a box on some phones) */
+    arr.innerHTML = '<svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     btn.appendChild(fl);
     btn.appendChild(cap);
     btn.appendChild(arr);

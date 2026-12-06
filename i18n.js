@@ -419,6 +419,17 @@
     return THAI.test(r) ? null : r;
   }
   var SKIP = /^(SCRIPT|STYLE|NOSCRIPT|TEXTAREA|CODE)$/, SRC = new WeakMap(), ATTR = new WeakMap();
+  /* 6 Dec 2026 (S3) R3-08 R2-02: Thai puts no space between words, so "มาตรฐานที่คุณ<em>จับต้องได้</em>" became
+     "Standards inYour Hands". A translated text gets a space next to an inline neighbour that starts or ends with a letter, a digit or a price. */
+  var NOSP = /^(zh|ja|lo|km|my)$/, WCH = /[A-Za-z0-9À-ɏͰ-ԯ֐-ۿऀ-෿฀-๿က-ᇿក-៿⁨⁩぀-ヿ一-鿿가-힯]/;
+  function gap(n, s) {
+    if (NOSP.test(LANG) || !s) return s;
+    var nx = n.nextSibling, pv = n.previousSibling;
+    if (nx && nx.nodeType === 1 && WCH.test(s.charAt(s.length - 1)) && WCH.test((nx.textContent || "").charAt(0))) s += " ";
+    if (pv && pv.nodeType === 1 && WCH.test(s.charAt(0)) && WCH.test((pv.textContent || "").slice(-1))) s = " "
+      + s;
+    return s;
+  }
   function doText(n) {
     var e = n.parentElement;
     if (!e || SKIP.test(e.tagName)) return;
@@ -441,7 +452,7 @@
     var rec = SRC.get(n), cur = n.nodeValue, base = rec && rec.out === cur ? rec.src : cur;
     var v = tr(base);
     if (v === null) return;
-    var nv = (/^\s/.test(base) ? " " : "") + v + (/\s$/.test(base) ? " " : "");
+    var nv = gap(n, (/^\s/.test(base) ? " " : "") + v + (/\s$/.test(base) ? " " : ""));
     SRC.set(n, { src: base, out: nv });
     if (nv !== cur) n.nodeValue = nv;
   }
@@ -712,25 +723,30 @@
       document.head.appendChild(ls);
     }
     again();
-    new MutationObserver(function (list) {
-      list.forEach(function (m) {
-        if (m.type === "characterData") {
-          doText(m.target);
-          return;
-        }
-        if (m.type === "attributes") {
-          doAttrs(m.target);
-          return;
-        }
-        m.addedNodes.forEach(walk);
+    /* 6 Dec 2026 (S3) R2-10: the first pass is done, show the page (nav.js hid it) and let the page jump to its #section again */
+    document.documentElement.classList.remove("i18n-hold");
+    try {
+      document.dispatchEvent(new Event("build-i18n-done"));
+    } catch (e) {}
+      new MutationObserver(function (list) {
+        list.forEach(function (m) {
+          if (m.type === "characterData") {
+            doText(m.target);
+            return;
+          }
+          if (m.type === "attributes") {
+            doAttrs(m.target);
+            return;
+          }
+          m.addedNodes.forEach(walk);
+        });
+      }).observe(document.body, {
+        subtree: true,
+        childList: true,
+        characterData: true,
+        attributes: true,
+        attributeFilter: ["placeholder", "aria-label", "title", "alt", "label"]
       });
-    }).observe(document.body, {
-      subtree: true,
-      childList: true,
-      characterData: true,
-      attributes: true,
-      attributeFilter: ["placeholder", "aria-label", "title", "alt", "label"]
-    });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
   else start();

@@ -346,32 +346,61 @@
     return +(me && me.minOnline) || 20;
   }
 
-  function omiseLoad() {
-    if (omiseReady) return omiseReady;
-    omiseReady = new Promise(function (res, rej) {
-      if (window.OmiseCard) return res(window.OmiseCard);
-      var s = document.createElement("script");
-      s.src = "https://cdn.omise.co/omise.js";
+  // 6 Dec 2026 (S3, S1 leftover): a payment script that never answers ends after LOAD_MS with a clear message.
+  // Before, onload/onerror were the only exits, so a stalled request left the page waiting with no end.
+  var LOAD_MS = 20000;
+  function loadJs(s, ok, drop) {
+    return new Promise(function (res, rej) {
+      var end = false, t = setTimeout(function () {
+        fail("ระบบชำระเงินตอบช้าเกินไป ตรวจอินเทอร์เน็ตแล้วกดลองใหม่");
+      }, LOAD_MS);
+      function fail(m) {
+        if (end) return;
+        end = true;
+        clearTimeout(t);
+        if (s.parentNode) s.parentNode.removeChild(s); // the next try adds a fresh tag
+        drop();
+        rej(new Error(m));
+      }
       s.async = true;
       s.onload = function () {
-        if (window.OmiseCard) res(window.OmiseCard);
-        else {
-          omiseReady = null;
-          rej(new Error("โหลดระบบชำระเงินไม่สำเร็จ ลองใหม่อีกครั้ง"));
-        }
+        if (end) return;
+        var v = ok();
+        if (!v) return fail("โหลดระบบชำระเงินไม่สำเร็จ ลองใหม่อีกครั้ง");
+        end = true;
+        clearTimeout(t);
+        res(v);
       };
       s.onerror = function () {
-        omiseReady = null;
-        rej(new Error("โหลดระบบชำระเงินไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วลองใหม่"));
+        fail("โหลดระบบชำระเงินไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วลองใหม่");
       };
       document.head.appendChild(s);
+    });
+  }
+  function omiseLoad() {
+    if (omiseReady) return omiseReady;
+    if (window.OmiseCard) return (omiseReady = Promise.resolve(window.OmiseCard));
+    var s = document.createElement("script");
+    s.src = "https://cdn.omise.co/omise.js";
+    omiseReady = loadJs(s, function () {
+      return window.OmiseCard;
+    }, function () {
+      omiseReady = null;
     });
     return omiseReady;
   }
 
-  // ui = { lock(on), paid(result), msg(text, bad), back: "checkout" }
+  // ui = { lock(on), paid(result), msg(text, bad, retry), step(text), back: "checkout" }
+  // 6 Dec 2026 (S3, S1 leftover): step(text) shows what the page waits for (load the payment system · send to Stripe),
+  // "" clears it · msg gets a 3rd argument retry() when trying the same payment again makes sense. Both are optional.
+  function step(ui, t) {
+    if (ui.step) ui.step(t);
+  }
   function start(order, method, ui) {
     ui = ui || {};
+    var again = function () {
+      return start(order, method, ui);
+    };
     var done = function (r) {
       return finish(order, r, ui);
     };
@@ -387,11 +416,13 @@
       }).then(done);
     }
     if (ui.lock) ui.lock(true);
+    step(ui, "กำลังโหลดระบบชำระเงิน…");
     var quote = null;
     return (pc === "THB" ? Promise.resolve() : B.call("payQuote", { order: order.id, cur: pc }).then(function (r) {
       quote = r.quote;
     })).then(omiseLoad).then(function (OC) {
       if (ui.lock) ui.lock(false);
+      step(ui, "");
       if (DIRECT[method]) return new Promise(function (res) {
         window.Omise.setPublicKey(P.opnKey);
         window.Omise.createSource(method, { amount: Math.round(order.amount * 100), currency: "THB" },
@@ -433,7 +464,8 @@
       });
     }).catch(function (e) {
       if (ui.lock) ui.lock(false);
-      if (ui.msg) ui.msg(e.message, true);
+      step(ui, "");
+      if (ui.msg) ui.msg(e.message, true, again);
     });
   }
   // PayPal (Orders v2 · developer.paypal.com/docs/checkout/standard/integrate): ปุ่มของ PayPal สร้างและยืนยันรายการผ่านหลังบ้านร้านเท่านั้น
@@ -450,25 +482,16 @@
       ppReady = null;
     }
     ppCur = pc;
-    ppReady = new Promise(function (res, rej) {
-      if (window.paypal) return res(window.paypal);
-      var s = document.createElement("script");
-      s.id = "pp-sdk";
-      s.src = "https://www.paypal.com/sdk/js?client-id=" + encodeURIComponent(ppId) + "&currency="
-        + encodeURIComponent(pc) + "&intent=capture&components=buttons";
-      s.async = true;
-      s.onload = function () {
-        if (window.paypal) res(window.paypal);
-        else {
-          ppReady = null;
-          rej(new Error("โหลดระบบชำระเงินไม่สำเร็จ ลองใหม่อีกครั้ง"));
-        }
-      };
-      s.onerror = function () {
-        ppReady = null;
-        rej(new Error("โหลดระบบชำระเงินไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วลองใหม่"));
-      };
-      document.head.appendChild(s);
+    if (window.paypal) return (ppReady = Promise.resolve(window.paypal));
+    var s = document.createElement("script");
+    s.id = "pp-sdk";
+    s.src = "https://www.paypal.com/sdk/js?client-id=" + encodeURIComponent(ppId) + "&currency="
+      + encodeURIComponent(pc) + "&intent=capture&components=buttons";
+    ppReady = loadJs(s, function () { // 6 Dec 2026 (S3): same time limit as omiseLoad
+      return window.paypal;
+    }, function () {
+      ppReady = null;
+      ppCur = "";
     });
     return ppReady;
   }
@@ -541,6 +564,7 @@
     if (ui.lock) ui.lock(true);
     return askTh(order).then(function (ok) {
       if (!ok) return null;
+      step(ui, "กำลังส่งไปหน้าชำระเงินของ Stripe…"); // 6 Dec 2026 (S3): the page waits for the back end to open the Stripe session
       return B.call("stStart", { order: order.id, cur: pc, ret: ui.back || "" });
     }).then(function (r) {
       if (!r) {
@@ -548,15 +572,21 @@
         return null;
       }
       if (ui.lock) ui.lock(false);
+      if (!r.url) throw new Error("เปิดหน้าชำระเงินของ Stripe ไม่สำเร็จ ลองใหม่อีกครั้ง"); // 6 Dec 2026 (S3): never go to "undefined"
       try {
         sessionStorage.setItem("build_pay_wait", order.id);
         sessionStorage.setItem("build_pay_from", ui.back || "");
       } catch (e) {}
         location.href = r.url;
       return r;
-    }, function (e) {
+    }).catch(function (e) { // 6 Dec 2026 (S3): message + a retry button
       if (ui.lock) ui.lock(false);
-      if (ui.msg) ui.msg(e.message, true);
+      step(ui, "");
+      var again = function () {
+        return stripe(order, ui, pc);
+      };
+      var why = (e && e.message) || "ส่งไปหน้าชำระเงินไม่สำเร็จ ลองใหม่อีกครั้ง";
+      if (ui.msg) ui.msg(why, true, again);
     });
   }
   // Lemon Squeezy Checkout (6 พ.ย. 2026): ราคาเป็นดอลลาร์สหรัฐ ลูกค้าจ่ายที่หน้าของ Lemon Squeezy (บัตร PayPal Apple Pay Google Pay) แล้วกลับมาที่หน้าเดิม หลังบ้านตรวจผลกับ Lemon Squeezy เอง

@@ -46,6 +46,15 @@
           sc.async = false;
           document.head.appendChild(sc);
         });
+      /* 6 Dec 2026 (S3) R2-10 R3-08: the page body (not the menu) stays hidden until i18n.js has translated it once,
+         so Thai does not flash before English. Shown after 2.5 s at most, even when a file fails to load. */
+      var de = document.documentElement, hs = document.createElement("style");
+      hs.textContent = "html.i18n-hold body>:not(#hdr):not(.skip){visibility:hidden!important}";
+      document.head.appendChild(hs);
+      de.classList.add("i18n-hold");
+      setTimeout(function () {
+        de.classList.remove("i18n-hold");
+      }, 2500);
     }
   var hasSheets = Array.isArray(S.sheets) && S.sheets.length > 0, memOn = !S.member || S.member.on !== false;
   var gear = (S.products || []).some(function (p) {
@@ -172,6 +181,26 @@
   var box = document.getElementById("hdr");
   if (!box) return;
   box.className = "bh";
+  /* 6 Dec 2026 (S3) R3-07 R2-06: drawn icons, no font glyph (☰ ✕ ▾ showed as boxes on some phones) */
+  var svgI = function (d, w) {
+    return '<svg viewBox="0 0 24 24" width="' + w + '" height="' + w + '" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:middle"><path d="'
+      + d + '" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  }, IC = {
+    menu: svgI("M4 7h16M4 12h16M4 17h16", 22),
+    x: svgI("M6 6l12 12M18 6L6 18", 22),
+    down: svgI("M7 10l5 5 5-5", 12)
+  };
+  /* 6 Dec 2026 (S3) R3-07 R3-12 R2-03: the ▾ of a menu group is drawn · right-to-left pages (ar ur he): drop-down lists and
+     the language list open toward the page, not off the screen · Arabic, Urdu and Hebrew letters come from a font that has them */
+  var nst = document.createElement("style");
+  nst.textContent = ".bh .bh-top::after{content:\"\";display:inline-block;width:.42em;height:.42em;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:translateY(-.22em) rotate(45deg);margin-inline-start:.5em;opacity:.8}"
+    + "[dir=rtl] .bh .bh-sub{left:auto;right:0}[dir=rtl] .bh .bh-grp:nth-last-of-type(-n+2) .bh-sub{right:auto;left:0}"
+    + "@media (min-width:641px){[dir=rtl] .bh .bh-lmenu{right:auto;left:0}}[dir=rtl] .bh-lmenu button,[dir=rtl] .bh-lmenu a{text-align:right}"
+    + "html:lang(ar) body,html:lang(ur) body{font-family:\"IBM Plex Sans Thai\",\"Noto Sans Arabic\",\"Segoe UI\",Tahoma,\"Geeza Pro\",\"Noto Naskh Arabic\",Arial,sans-serif}"
+    + "html:lang(ar) :is(h1,h2,h3,.kn),html:lang(ur) :is(h1,h2,h3,.kn){font-family:Kanit,\"Noto Sans Arabic\",\"Segoe UI\",Tahoma,\"Geeza Pro\",Arial,sans-serif}"
+    + "html:lang(he) body{font-family:\"IBM Plex Sans Thai\",\"Noto Sans Hebrew\",\"Segoe UI\",\"Arial Hebrew\",Arial,sans-serif}"
+    + "html:lang(he) :is(h1,h2,h3,.kn){font-family:Kanit,\"Noto Sans Hebrew\",\"Segoe UI\",\"Arial Hebrew\",Arial,sans-serif}";
+  document.head.appendChild(nst);
   function flag(cc) {
     return RG && RG.svg ? RG.svg(cc) : "";
   } /* flags are in region.js */
@@ -256,17 +285,17 @@
     + lab("เลือกภาษา", "Choose language") + '" data-noi18n="1">' + flag(lang === "th" ? "TH" : RG ? RG.of(lang) : "")
     + " " + (LL.filter(function (x) {
       return x[0] === lang;
-    })[0] || ["", "", lang.toUpperCase()])[2] + " ▾</button>" + langMenu + "</div>";
+    })[0] || ["", "", lang.toUpperCase()])[2] + " " + IC.down + "</button>" + langMenu + "</div>";
   box.innerHTML = '<div class="bh-in"><a class="bh-logo" href="' + (here === "index.html" ? "#top" : "index.html"
     + pv) + '" data-noi18n="1" aria-label="BIXBUILD"><img class="bh-wm" src="img/logo-wordmark-dark.png" alt="" width="152" height="22"></a><nav class="bh-nav" id="bh-nav" aria-label="'
     + lab("เมนูหลัก", "Main menu") + '">' + navHtml + '</nav><div class="bh-tools">' + langBtn + cartBtn
     + memBtn + '<button class="bh-btn" type="button" aria-expanded="false" aria-controls="bh-nav" aria-label="'
-    + lab("เปิดเมนู", "Open menu") + '">☰</button></div></div>';
+    + lab("เปิดเมนู", "Open menu") + '">' + IC.menu + "</button></div></div>";
   var btn = box.querySelector(".bh-btn");
   function setOpen(o) {
     box.classList.toggle("open", o);
     btn.setAttribute("aria-expanded", String(o));
-    btn.textContent = o ? "✕" : "☰";
+    btn.innerHTML = o ? IC.x : IC.menu;
     btn.setAttribute("aria-label", o ? lab("ปิดเมนู", "Close menu") : lab("เปิดเมนู", "Open menu"));
   }
   function closeGroups(except) {
