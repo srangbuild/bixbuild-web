@@ -572,7 +572,7 @@
     }).join("");
   }
   function docCode(d) { // รหัสเอกสาร: -P ฉบับเต็ม · -F ฉบับฟรี · ต่อท้ายด้วยรหัสภาษา ยกเว้นฉบับอังกฤษ-ไทย
-    var base = String(d.code || ("BTH-" + d.id.replace("-", "") + "-P")).replace(/-[PF]$/, "") + "-"
+    var base = String(d.code || ("BX-" + d.id.replace("-", "") + "-P")).replace(/-[PF]$/, "") + "-"
       + (d.owned ? "P" : "F"), cs = [d.lang1, d.lang2].filter(Boolean);
     return base + (cs.length === 2 && cs.indexOf("en") >= 0 && cs.indexOf("th") >= 0 ? "" : "-" + cs.join("-").toUpperCase());
   }
@@ -724,7 +724,7 @@
     }).join(" · ") + " (" + One(L.refsFull) + ")";
   }
   function upBox() { // ฉบับฟรีบอกว่าฉบับเต็มมีอะไรเพิ่ม เหมือนใบ PDF
-    var d = D, L = d.lab, code = String(d.code || ("BTH-" + d.id.replace("-", "") + "-P")).replace(/-[PF]$/,
+    var d = D, L = d.lab, code = String(d.code || ("BX-" + d.id.replace("-", "") + "-P")).replace(/-[PF]$/,
       "") + "-P", base = window.SITE && window.SITE.site && window.SITE.site.url ? String(window.SITE.site.url).replace(/\/+$/,
         "") + "/" : "";
     return '<div class="up"><b>' + One(L.upT) + " · " + esc(code) + "</b><ul><li>" + One(L.upItems)

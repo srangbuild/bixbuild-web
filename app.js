@@ -893,13 +893,13 @@
     preview: /[?&]preview=1/.test(location.search) ? "?preview=1" : ""
   };
 })();
-// 1 พ.ย. 2026 (Q29, C03): รหัสที่ลูกค้าเห็นต้องตรงกับรหัสบน PDF (เช่น BTH-F05-P) · id ภายในไม่เปลี่ยน · ชุดรวม = BTH-BHO
+// 1 พ.ย. 2026 (Q29, C03): รหัสที่ลูกค้าเห็นต้องตรงกับรหัสบน PDF (เช่น BX-F05-P) · id ภายในไม่เปลี่ยน · ชุดรวม = BX-BHO
 window.BUILD.code = function (x) {
   if (!x) return "";
   if (x.code) return String(x.code);
   var id = String(x.id || "");
-  if (/^[FT]-\d/.test(id)) return "BTH-" + id.replace("-", "") + "-P";
-  if (x.items) return "BTH-" + id.replace(/-/g, "");
+  if (/^[FT]-\d/.test(id)) return "BX-" + id.replace("-", "") + "-P";
+  if (x.items) return "BX-" + id.replace(/-/g, "");
   return id;
 };
 /* 27 Nov 2026: each check sheet and each pack has its own page file for search engines and link previews

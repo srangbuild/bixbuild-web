@@ -510,7 +510,7 @@ window.SITE = {
         "Measure the house floor level against the road in front"
       ],
       "noteEn": "These three checks tell you more than a brochure. They do not replace an inspection by an engineer.",
-      "code": "BTH-C02",
+      "code": "BX-C02",
       "rev": "A",
       "revDate": "12/10/2026"
     },
@@ -536,7 +536,7 @@ window.SITE = {
         "Caution: raising the front yard with concrete, without a drain, does not remove the water. It moves the flood to the house next door."
       ],
       "noteEn": "Start by measuring how many centimetres the floor is above or below the road. Basic information only. It does not replace a site inspection by an engineer.",
-      "code": "BTH-C03",
+      "code": "BX-C03",
       "rev": "A",
       "revDate": "12/10/2026"
     },
@@ -560,7 +560,7 @@ window.SITE = {
         "If you are not an engineer: visit the day before the pour, photograph all rebar, send the photos to the supervising engineer. If there is none, hire an independent engineer."
       ],
       "noteEn": "Basic information. It does not replace inspection by a licensed engineer.",
-      "code": "BTH-C05",
+      "code": "BX-C05",
       "rev": "A",
       "revDate": "12/10/2026"
     },
@@ -584,7 +584,7 @@ window.SITE = {
         "How to monitor: mark the crack end, write the date, take a photo, check again next month"
       ],
       "noteEn": "If a crack gets wider or longer every month, have an engineer inspect it. Basic information. It does not replace inspection by a licensed engineer.",
-      "code": "BTH-C06",
+      "code": "BX-C06",
       "rev": "A",
       "revDate": "12/10/2026"
     },
@@ -608,7 +608,7 @@ window.SITE = {
         "If the house shakes enough for things to fall: note date and time, record video, tell the site first. If nobody responds, report to the district office or municipality."
       ],
       "noteEn": "A guide to collecting evidence. It is not legal advice.",
-      "code": "BTH-C07",
+      "code": "BX-C07",
       "rev": "A",
       "revDate": "12/10/2026"
     },
@@ -634,7 +634,7 @@ window.SITE = {
         "Do not ask who is cheaper. Ask what is included."
       ],
       "noteEn": "Budget proportions are approximate and differ by house design and location.",
-      "code": "BTH-C08",
+      "code": "BX-C08",
       "rev": "A",
       "revDate": "12/10/2026"
     }
@@ -1693,7 +1693,7 @@ window.SITE = {
     }
   ],
   "termsDate": "30 พ.ย. 2026",
-  "privacyDate": "30 พ.ย. 2026",
+  "privacyDate": "6 ธ.ค. 2026",
   "scope": "3ed",
   "plans": [
     {
@@ -1743,7 +1743,7 @@ window.SITE = {
   "sheets": [
     {
       "id": "F-01A",
-      "code": "BTH-F01A-P",
+      "code": "BX-F01A-P",
       "title": "งานเสาเข็มตอก",
       "titleEn": "Driven Piling Works",
       "group": "โครงสร้าง",
@@ -1850,7 +1850,7 @@ window.SITE = {
     },
     {
       "id": "F-01B",
-      "code": "BTH-F01B-P",
+      "code": "BX-F01B-P",
       "title": "งานเสาเข็มเจาะ",
       "titleEn": "Bored Piling Works",
       "group": "โครงสร้าง",
@@ -1969,7 +1969,7 @@ window.SITE = {
     },
     {
       "id": "F-02",
-      "code": "BTH-F02-P",
+      "code": "BX-F02-P",
       "title": "งานฐานราก ตอม่อ และคานคอดิน",
       "titleEn": "Footings, Stub Columns and Ground Beams",
       "group": "โครงสร้าง",
@@ -2076,7 +2076,7 @@ window.SITE = {
     },
     {
       "id": "F-03",
-      "code": "BTH-F03-P",
+      "code": "BX-F03-P",
       "title": "งานเหล็กเสริมคอนกรีต (เสา คาน พื้น)",
       "titleEn": "Reinforcement Works (Columns, Beams, Slabs)",
       "group": "โครงสร้าง",
@@ -2173,7 +2173,7 @@ window.SITE = {
     },
     {
       "id": "F-04",
-      "code": "BTH-F04-P",
+      "code": "BX-F04-P",
       "title": "งานไม้แบบและค้ำยัน",
       "titleEn": "Formwork and Falsework",
       "group": "โครงสร้าง",
@@ -2264,7 +2264,7 @@ window.SITE = {
     },
     {
       "id": "F-05",
-      "code": "BTH-F05-P",
+      "code": "BX-F05-P",
       "title": "งานเทคอนกรีตและบ่ม",
       "titleEn": "Concrete Pouring and Curing",
       "group": "โครงสร้าง",
@@ -2354,7 +2354,7 @@ window.SITE = {
     },
     {
       "id": "F-06",
-      "code": "BTH-F06-P",
+      "code": "BX-F06-P",
       "title": "งานก่ออิฐและฉาบปูน",
       "titleEn": "Masonry and Plastering",
       "group": "สถาปัตย์",
@@ -2439,7 +2439,7 @@ window.SITE = {
     },
     {
       "id": "F-07",
-      "code": "BTH-F07-P",
+      "code": "BX-F07-P",
       "title": "งานหลังคา (โครงหลังคาและวัสดุมุง)",
       "titleEn": "Roofing Works (Roof Structure and Covering)",
       "group": "สถาปัตย์",
@@ -2524,7 +2524,7 @@ window.SITE = {
     },
     {
       "id": "F-08",
-      "code": "BTH-F08-P",
+      "code": "BX-F08-P",
       "title": "งานกันซึม (ห้องน้ำ ระเบียง ดาดฟ้า)",
       "titleEn": "Waterproofing (Bathroom, Balcony, Roof Deck)",
       "group": "สถาปัตย์",
@@ -2609,7 +2609,7 @@ window.SITE = {
     },
     {
       "id": "F-09",
-      "code": "BTH-F09-P",
+      "code": "BX-F09-P",
       "title": "งานปูกระเบื้องพื้นและผนัง",
       "titleEn": "Floor and Wall Tiling",
       "group": "สถาปัตย์",
@@ -2688,7 +2688,7 @@ window.SITE = {
     },
     {
       "id": "F-10",
-      "code": "BTH-F10-P",
+      "code": "BX-F10-P",
       "title": "งานระบบไฟฟ้าในบ้านพักอาศัย",
       "titleEn": "Residential Electrical System",
       "group": "งานระบบ",
@@ -2791,7 +2791,7 @@ window.SITE = {
     },
     {
       "id": "F-11",
-      "code": "BTH-F11-P",
+      "code": "BX-F11-P",
       "title": "งานระบบประปาและสุขาภิบาล",
       "titleEn": "Plumbing and Sanitary System",
       "group": "งานระบบ",
@@ -2876,7 +2876,7 @@ window.SITE = {
     },
     {
       "id": "F-12",
-      "code": "BTH-F12-P",
+      "code": "BX-F12-P",
       "title": "งานติดตั้งเครื่องปรับอากาศแบบแยกส่วน",
       "titleEn": "Split-Type Air Conditioner Installation",
       "group": "งานติดตั้ง",
@@ -2961,7 +2961,7 @@ window.SITE = {
     },
     {
       "id": "F-13",
-      "code": "BTH-F13-P",
+      "code": "BX-F13-P",
       "title": "งานฝ้าเพดานและผนังเบา",
       "titleEn": "Ceiling and Drywall Partition",
       "group": "ตกแต่งและช่องเปิด",
@@ -3052,7 +3052,7 @@ window.SITE = {
     },
     {
       "id": "F-14",
-      "code": "BTH-F14-P",
+      "code": "BX-F14-P",
       "title": "งานทาสีภายในและภายนอก",
       "titleEn": "Interior and Exterior Painting",
       "group": "ตกแต่งและช่องเปิด",
@@ -3126,7 +3126,7 @@ window.SITE = {
     },
     {
       "id": "F-15",
-      "code": "BTH-F15-P",
+      "code": "BX-F15-P",
       "title": "งานประตู หน้าต่าง อะลูมิเนียมและกระจก",
       "titleEn": "Doors, Windows, Aluminium and Glazing",
       "group": "ตกแต่งและช่องเปิด",
@@ -3211,7 +3211,7 @@ window.SITE = {
     },
     {
       "id": "F-16",
-      "code": "BTH-F16-P",
+      "code": "BX-F16-P",
       "title": "งานติดตั้งโซลาร์รูฟท็อปบ้านพักอาศัย",
       "titleEn": "Residential Solar Rooftop Installation",
       "group": "พลังงานในบ้าน",
@@ -3326,7 +3326,7 @@ window.SITE = {
     },
     {
       "id": "F-17",
-      "code": "BTH-F17-P",
+      "code": "BX-F17-P",
       "title": "งานติดตั้งเครื่องชาร์จรถยนต์ไฟฟ้าที่บ้าน",
       "titleEn": "Home EV Charger Installation",
       "group": "พลังงานในบ้าน",
@@ -3412,7 +3412,7 @@ window.SITE = {
     },
     {
       "id": "F-18",
-      "code": "BTH-F18-P",
+      "code": "BX-F18-P",
       "title": "ตรวจรับบ้านก่อนโอน",
       "titleEn": "Home Handover Inspection Before Transfer",
       "group": "รับมอบบ้าน",
@@ -3533,7 +3533,7 @@ window.SITE = {
     },
     {
       "id": "F-19",
-      "code": "BTH-F19-P",
+      "code": "BX-F19-P",
       "title": "งานโครงสร้างเหล็กรูปพรรณ (ผลิตและติดตั้ง)",
       "titleEn": "Structural Steelwork (Fabrication and Erection)",
       "group": "งานเหล็กและเครื่องจักร",
@@ -3618,7 +3618,7 @@ window.SITE = {
     },
     {
       "id": "F-20",
-      "code": "BTH-F20-P",
+      "code": "BX-F20-P",
       "title": "งานเชื่อมและสลักเกลียวโครงสร้างเหล็ก",
       "titleEn": "Welding and Bolting of Structural Steel",
       "group": "งานเหล็กและเครื่องจักร",
@@ -3703,7 +3703,7 @@ window.SITE = {
     },
     {
       "id": "F-21",
-      "code": "BTH-F21-P",
+      "code": "BX-F21-P",
       "title": "งานฐานรากและติดตั้งเครื่องจักร",
       "titleEn": "Machine Foundations and Machine Installation",
       "group": "งานเหล็กและเครื่องจักร",
@@ -3783,7 +3783,7 @@ window.SITE = {
     },
     {
       "id": "F-22",
-      "code": "BTH-F22-P",
+      "code": "BX-F22-P",
       "title": "งานนั่งร้านและค้ำยันชั่วคราว",
       "titleEn": "Scaffolding and Temporary Shoring",
       "group": "งานเหล็กและเครื่องจักร",
@@ -3869,7 +3869,7 @@ window.SITE = {
     },
     {
       "id": "F-23",
-      "code": "BTH-F23-P",
+      "code": "BX-F23-P",
       "title": "ตรวจรับแบบและรายการคำนวณโครงสร้าง",
       "titleEn": "Review of Structural Drawings and Calculations",
       "group": "งานเหล็กและเครื่องจักร",
@@ -3955,7 +3955,7 @@ window.SITE = {
     },
     {
       "id": "F-24",
-      "code": "BTH-F24-P",
+      "code": "BX-F24-P",
       "title": "งานป้ายและโครงสร้างรับป้าย",
       "titleEn": "Signs and Sign Structures",
       "group": "งานเหล็กและเครื่องจักร",
@@ -4029,7 +4029,7 @@ window.SITE = {
     },
     {
       "id": "T-01",
-      "code": "BTH-T01-P",
+      "code": "BX-T01-P",
       "title": "ใบรับคอนกรีตผสมเสร็จ ค่ายุบตัว และเก็บก้อนตัวอย่าง",
       "titleEn": "Ready-Mixed Concrete Delivery, Slump and Sampling Record",
       "group": "ทดสอบและเก็บตัวอย่าง",
@@ -4092,7 +4092,7 @@ window.SITE = {
     },
     {
       "id": "T-02",
-      "code": "BTH-T02-P",
+      "code": "BX-T02-P",
       "title": "สรุปผลทดสอบกำลังอัดคอนกรีต",
       "titleEn": "Concrete Compressive Strength Results",
       "group": "ทดสอบและเก็บตัวอย่าง",
@@ -4155,7 +4155,7 @@ window.SITE = {
     },
     {
       "id": "T-03",
-      "code": "BTH-T03-P",
+      "code": "BX-T03-P",
       "title": "เก็บตัวอย่างเหล็กเสริมส่งทดสอบ",
       "titleEn": "Reinforcing Steel Sampling for Testing",
       "group": "ทดสอบและเก็บตัวอย่าง",
@@ -4224,7 +4224,7 @@ window.SITE = {
     },
     {
       "id": "T-04",
-      "code": "BTH-T04-P",
+      "code": "BX-T04-P",
       "title": "ทะเบียนตัวอย่างและผลทดสอบ",
       "titleEn": "Sample and Test Register",
       "group": "ทดสอบและเก็บตัวอย่าง",
@@ -4287,7 +4287,7 @@ window.SITE = {
     },
     {
       "id": "X-05",
-      "code": "BTH-X05-P",
+      "code": "BX-X05-P",
       "title": "ทดสอบระบบจ่ายเงิน (สำเนา F-05 งานเทคอนกรีตและบ่ม)",
       "titleEn": "Payment system test (copy of F-05 Concrete Pouring and Curing)",
       "group": "โครงสร้าง",
@@ -4310,7 +4310,7 @@ window.SITE = {
     },
     {
       "id": "X-06",
-      "code": "BTH-X06-P",
+      "code": "BX-X06-P",
       "title": "ทดสอบชำระออนไลน์ 20 บาท (สำเนา F-05 งานเทคอนกรีตและบ่ม)",
       "titleEn": "Online payment test 20 THB (copy of F-05 Concrete Pouring and Curing)",
       "group": "โครงสร้าง",

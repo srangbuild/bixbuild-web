@@ -34,7 +34,7 @@
       notices: "Close this notice"
     } : {
       open: "ถามได้เลย",
-      title: "ผู้ช่วย BIXBUILD",
+      title: "BIXBUILD Assistant", /* 6 Dec 2026 (S3) R3-03: one product name in every language */
       sub: "ตอบอัตโนมัติ ผู้ช่วยนี้ไม่ใช่คน",
       hello: "สวัสดี เลือกเรื่องที่อยากรู้ หรือพิมพ์คำถามได้เลย",
       ph: "พิมพ์คำถามของคุณ",
@@ -71,7 +71,7 @@
     +
     ".bt-pan{position:fixed;right:14px;bottom:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:96;width:min(400px,calc(100vw - 28px));height:min(600px,calc(100vh - 90px));display:flex;flex-direction:column;background:#F6F4EF;border-radius:18px;box-shadow:0 20px 50px rgba(14,30,58,.4);overflow:hidden;font:16px/1.6 \"IBM Plex Sans Thai\",sans-serif;color:#16202B}"
     +
-    ".bt-hd{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#0E1E3A;color:#fff}.bt-hd b{display:block;font-size:16.5px}.bt-hd small{display:block;font-size:12.5px;color:#CFDAE5}.bt-hd button{margin-left:auto;background:none;border:0;color:#fff;font-size:26px;line-height:1;min-width:42px;min-height:42px;cursor:pointer}"
+    ".bt-hd{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#0E1E3A;color:#fff}.bt-hd b{display:block;font-size:16.5px}.bt-hd small{display:block;font-size:12.5px;color:#CFDAE5}.bt-pan[hidden]{display:none!important}.bt-hd button{margin-left:auto;background:none;border:0;color:#fff;font-size:26px;line-height:1;min-width:42px;min-height:42px;cursor:pointer}"
     +
     ".bt-log{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}.bt-m{max-width:90%;padding:9px 12px;border-radius:14px;background:#fff;border:1px solid #DDE3EA;white-space:pre-wrap;overflow-wrap:anywhere}.bt-m.me{align-self:flex-end;background:#FFEFD2;border-color:#F2D9A8}"
     +
@@ -265,10 +265,25 @@
       }
     });
   }
+  /* 6 Dec 2026 (S3) R3-03: the panel closes with the X button and with Escape, and focus goes back to the button
+     that opened it. Before, the panel stayed on screen: ".bt-pan{display:flex}" beat the hidden attribute. */
+  var opener = null;
+  function closePan() {
+    if (!pan || pan.hidden) return;
+    pan.hidden = true;
+    fab.setAttribute("aria-expanded", "false");
+    fab.classList.remove("bt-typing"); /* on phones the button hides while a field has focus */
+    var o = opener && opener.isConnected && opener.offsetParent !== null ? opener : fab;
+    opener = null;
+    if (o && o.focus) o.focus();
+  }
   function build() {
+    var a = document.activeElement;
+    if (a && a !== document.body && !(pan && pan.contains(a))) opener = a;
+    fab.setAttribute("aria-expanded", "true");
     if (pan) {
       pan.hidden = false;
-      pan.querySelector("input").focus();
+      pan.querySelector("form input").focus();
       return;
     }
     pan = document.createElement("div");
@@ -298,8 +313,7 @@
       var t = ev.target.closest("button");
       if (!t) return;
       if (t.dataset.bt === "close") {
-        pan.hidden = true;
-        if (fab) fab.focus();
+        closePan();
         return;
       }
       if (t.dataset.q) {
@@ -346,12 +360,21 @@
         });
       }
     });
+    pan.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape" || ev.key === "Esc") {
+        ev.preventDefault();
+        ev.stopPropagation();
+        closePan();
+      }
+    });
     loadIndex(function () {});
     pan.querySelector("form input").focus();
   }
   var fab = document.createElement("button");
   fab.type = "button";
   fab.className = "bt-fab";
+  fab.setAttribute("aria-haspopup", "dialog");
+  fab.setAttribute("aria-expanded", "false");
   fab.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.7A8 8 0 1 1 21 12z"/></svg>'
     + esc(T.open);
   fab.addEventListener("click", build);
@@ -368,6 +391,13 @@
   });
   document.addEventListener("focusout", function () {
     fab.classList.remove("bt-typing");
+  });
+  // 6 Dec 2026 (S3) R3-03: Escape also closes the panel when focus has left it (clicked on the page)
+  document.addEventListener("keydown", function (ev) {
+    if ((ev.key === "Escape" || ev.key === "Esc") && pan && !pan.hidden && !ev.defaultPrevented) {
+      var a = document.activeElement;
+      if (!a || a === document.body || a === fab || pan.contains(a)) closePan();
+    }
   });
   // ปุ่มผู้ช่วยไม่ทับปุ่มตะกร้าและแถบซื้อด้านล่าง: ยกตัวเองขึ้นเหนือสิ่งที่อยู่ก้นจอ (1 พ.ย. 2026)
   function dock() {

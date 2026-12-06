@@ -59,7 +59,13 @@
     +
     ".bx-fl{font-size:14px}.bx-fl a,.bx-fl button{color:inherit;text-decoration:underline;background:none;border:0;padding:12px 4px;display:inline-block;font:inherit;cursor:pointer}"
     +
-    "@media print{.bx-ck,.bx-ad,.bx-tb,.bx-fa{display:none!important}}";
+    "@media print{.bx-ck,.bx-ad,.bx-tb,.bx-fa{display:none!important}}"
+    + /* 6 Dec 2026 (S3) R3-06 R3-10 R2-06: while the notice is open, the cart and help buttons sit above it (not under it),
+         and the short message after "add to cart" shows at the top right under the menu bar, away from the notice */
+    "@media (max-width:1060px){body.ck-on .bc-fab,body.ck-on .bt-fab{bottom:calc(var(--ck-h,0px) + 10px)!important}body.ck-on .bc-fab.on~.bt-fab{bottom:calc(var(--ck-h,0px) + 74px)!important}}"
+    + "body .bc-msg{top:70px;bottom:auto;left:auto;right:16px;transform:none;max-width:min(420px,calc(100% - 32px));border-radius:14px;text-align:start;z-index:102}"
+    + "[dir=rtl] body .bc-msg{right:auto;left:16px}.bx-fa .x svg{display:block;margin:auto}";
+  var ICX = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
   var st = document.createElement("style");
   st.textContent = css;
   document.head.appendChild(st);
@@ -84,8 +90,22 @@
   // 26 พ.ย. 2026: แถบนี้ลอยอยู่ล่างจอ จึงเว้นที่ท้ายหน้าเท่าความสูงของแถบ เพื่อไม่ให้บังลิงก์กฎหมายท้ายหน้า
   function ckRoom() {
     document.body.style.paddingBottom = bar ? bar.offsetHeight + 24 + "px" : "";
+    /* 6 Dec 2026 (S3) R3-06: --ck-h = room the bar takes at the foot of the screen. The style at the top of this file lifts the cart and help buttons
+       above it, and a field or button that gets focus scrolls above it (scroll-padding), so nothing stays under the bar. */
+    var h = bar ? Math.max(0, Math.round(window.innerHeight - bar.getBoundingClientRect().top)) : 0;
+    document.body.classList.toggle("ck-on", !!bar);
+    document.documentElement.style.setProperty("--ck-h", h + "px");
+    document.documentElement.style.scrollPaddingBottom = bar ? h + 12 + "px" : "";
   }
   window.addEventListener("resize", ckRoom);
+  window.addEventListener("load", ckRoom);
+  document.addEventListener("focusin", function (ev) {
+    var t = ev.target;
+    if (!bar || !t || !t.getBoundingClientRect || bar.contains(t) || t === document.body) return;
+    var r = t.getBoundingClientRect(), top = bar.getBoundingClientRect().top;
+    var d = Math.min(r.bottom - top + 16, Math.max(0, r.top - 80));
+    if (r.height && r.bottom > top - 8 && d > 0) window.scrollBy(0, d);
+  });
   function consent(force) {
     if (S.consent && S.consent.on === false) return;
     if (bar) {
@@ -194,7 +214,7 @@
     });
     if (!slides.length) return;
     var box = el("aside", "bx-fa",
-      '<div class="in"></div><button type="button" class="x" aria-label="ปิด">×</button>');
+      '<div class="in"></div><button type="button" class="x" aria-label="ปิด">' + ICX + "</button>"); /* 6 Dec 2026 (S3) R3-07: a drawn ✕, no font glyph (a box on some phones) */
     box.setAttribute("aria-label", "โฆษณาและข่าวจากช่อง");
     var inner = box.querySelector(".in"), at = 0, timer = null, hold = false;
     function draw() {
