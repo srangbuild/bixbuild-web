@@ -1,4 +1,4 @@
-/* app.js — ระบบสมาชิก คำสั่งซื้อ และแนบสลิป ของ สร้าง | BUILD TH (รุ่น 2 · 18 ต.ค. 2026)
+/* app.js — ระบบสมาชิก คำสั่งซื้อ และแนบสลิป ของ BIXBUILD (รุ่น 2 · 18 ต.ค. 2026)
    · ใส่ที่อยู่หลังบ้าน (Google Apps Script) ไว้ที่ data.js → member.api แล้วระบบจะต่อกับหลังบ้านจริง
    · ถ้ายังไม่ใส่ = โหมดทดลอง: รันโค้ดหลังบ้านตัวจริง (demo/code_gs.js) ในเบราว์เซอร์เครื่องนี้ ผ่านตัวจำลอง demo/gas_emu.js
      ข้อมูลอยู่ในเบราว์เซอร์เครื่องนี้เท่านั้น ไม่ส่งออกไปที่ใด ใช้ดูและทดสอบขั้นตอน ไม่ใช่การสมัครจริง */
@@ -340,7 +340,8 @@
      service, version) instead of its own answer. The member page then broke on the missing member data and showed a raw
      script error. The status reply is the only reply with service "BUILD TH member" at the top level. A read is asked
      again once; any other action stops with a message, because the action itself may have run. */
-  var STATUS_REPLY = "BUILD TH member", READ_AGAIN = { me: 1, chat: 1 };
+  /* 5 Dec 2026 (S2a): the back end may answer with the old or the new brand name; both are the status reply. */
+  var STATUS_REPLY = { "BUILD TH member": 1, "BIXBUILD member": 1 }, READ_AGAIN = { me: 1, chat: 1 };
   /* 4 Dec 2026 (S1 · R3-01 R3-02): every call to the back end ends. Before, fetch had no time limit, so a back end that
      did not answer (a slow first start of Apps Script, a lost mobile connection) left member.html and checkout.html on
      "กำลังโหลด…" for good. Now AbortController stops the request where the browser has it, and a timer ends the promise
@@ -354,7 +355,16 @@
      The limits now cover a cold start plus the work (Stripe, Drive, Sheets); a back end that is really down still ends.
      The times are in BUILD.callWait, so a test can make them short. */
   var WAIT = { read: 35000, write: 60000, big: 180000 };
-  var READS = { me: 1, chat: 1, seller: 1, track: 1, receipt: 1, payCheck: 1, payQuote: 1, promoCheck: 1 };
+  var READS = {
+    me: 1,
+    chat: 1,
+    seller: 1,
+    track: 1,
+    receipt: 1,
+    payCheck: 1,
+    payQuote: 1,
+    promoCheck: 1
+  };
   var BIG = {
     download: 1,
     docBuild: 1,
@@ -387,7 +397,7 @@
         try {
           if (ctl) ctl.abort();
         } catch (x) {}
-        var e = new Error(SLOW[side]);
+          var e = new Error(SLOW[side]);
         e.slow = true;
         rej(e);
       }, ms);
@@ -431,7 +441,7 @@
     }, ms, side)
       .then(function (j) {
         if (!j || j.ok !== true) throw new Error((j && j.error) || "ทำรายการไม่สำเร็จ");
-        if (j.service === STATUS_REPLY) {
+        if (j.service && STATUS_REPLY[j.service] === 1) {
           if (READ_AGAIN[body.action] && !again && left() > 3000) return pause(1200).then(function () {
             return post(url, body, true, kind, left());
           });
@@ -461,7 +471,13 @@
     consign: 1
   };
   function call(action, data) {
-    var body = { action: action, token: token.get(), ui: siteLang }, SM = window.SITE_MODE || {};
+    var body = {
+      action: action,
+      token: token.get(),
+      ui: siteLang,
+      origin: location.origin
+    }, SM /* 5 Dec 2026: the back end uses it only when it is in ALLOWED_SITES */ = window.SITE_MODE
+      || {};
     Object.keys(data || {}).forEach(function (k) {
       body[k] = data[k];
     });
@@ -858,7 +874,8 @@
     planSheets: planSheets,
     token: token,
     call: call,
-    callWait: WAIT, // 4 Dec 2026: time limits of call() in ms (read, write, big) · tests may make them short
+    callWait: WAIT,
+    // 4 Dec 2026: time limits of call() in ms (read, write, big) · tests may make them short
     callAdmin: callAdmin,
     ping: ping,
     demoMail: demoMail,

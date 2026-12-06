@@ -10,7 +10,7 @@ table.cx tbody th[scope="row"] { font-weight:600; color:var(--ink); }
 table.cx tr.gr th { background:#EEF2F6; color:var(--navy); font-weight:700; text-align:start; padding:8px 10px; }
 table.cx [data-c="1"] { background:#FFF8F3; }
 table.cx thead [data-c="1"] { background:var(--orange-d); }
-table.cx thead [data-c="1"] small { color:#FFE9DC; }
+table.cx thead [data-c="1"] small { color:#FFEFD2; }
 table.cx .y { font-style:normal; font-weight:700; font-size:18px; color:var(--ok); }
 table.cx .n { font-style:normal; color:var(--mute); }
 table.cx td b { color:var(--navy); }

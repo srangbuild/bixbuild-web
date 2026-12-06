@@ -420,11 +420,13 @@
     box.hidden = false;
     box.innerHTML = '<div class="card ownc">' + (img ? '<img src="' + esc(img) + '" alt="" width="300" height="424">' : "")
       + '<div><p class="code">' + esc(B.code(x) || id) + "</p><h2>" + esc(x.title || "") + '</h2><ul class="lockl">'
-      + chip("ภาษา", esc(B.LANGS[v] || v || "")) + chip("มาตรฐาน", "ไทย") + (site ? chip("กฎหมายที่ตั้งงาน", esc(site)) : "")
+      + chip("ภาษา", esc(B.LANGS[v] || v || "")) + chip("มาตรฐาน", "ไทย") + (site ? chip("กฎหมายที่ตั้งงาน",
+        esc(site)) : "")
       + (x.nPro ? chip("จำนวนข้อ", esc(x.nPro)) : "") + '</ul><p class="ownb"><a class="b line sm" href="member.html#docs">เอกสารทั้งหมดของฉัน</a>'
       + (/^[FT]-/.test(id) ? '<a class="b line sm" href="how-' + esc(id) + '.html">วิธีตรวจทีละจุด มีภาพ</a>' : "")
       + others.map(function (o) {
-        return '<a class="b line sm" href="' + esc(goHref(id, o)) + '"><span>เปิดฉบับ</span> <span>' + esc(B.LANGS[o] || o) + "</span></a>";
+        return '<a class="b line sm" href="' + esc(goHref(id, o)) + '"><span>เปิดฉบับ</span> <span>'
+          + esc(B.LANGS[o] || o) + "</span></a>";
       }).join("") + "</p></div></div>";
     if (!$("jobFold")) {
       var d = document.createElement("details");
@@ -443,7 +445,8 @@
     if (document.body.classList.contains("doc-own")) return;
     el.hidden = !vs;
     el.innerHTML = vs ? "<span>คุณซื้อใบนี้แล้ว เปิดฉบับเต็มได้เลย</span> " + vs.map(function (v) {
-      return '<a class="b pri sm" href="' + esc(goHref($("sheet").value, v)) + '"><span>เปิดฉบับ</span> <span>' + esc(B.LANGS[v] || v) + "</span></a>";
+      return '<a class="b pri sm" href="' + esc(goHref($("sheet").value, v)) + '"><span>เปิดฉบับ</span> <span>'
+        + esc(B.LANGS[v] || v) + "</span></a>";
     }).join(" ") : "";
   }
   $("sheet").addEventListener("change", drawRight);
@@ -600,7 +603,7 @@
   }
   function head(kind, plan) {
     var d = D, L = d.lab, cs = langs(), tt = d.title || [], brand = /^T-/.test(d.id) ? L.brandT : L.brandF;
-    return '<header class="hd' + (plan ? " kp" : "") + '"><div class="lg"><img src="img/logo.png" alt="BUILD TH"><div><b>สร้าง | BUILD TH</b>'
+    return '<header class="hd' + (plan ? " kp" : "") + '"><div class="lg"><img src="img/logo.png" alt=""><div><b>BIXBUILD</b>'
       + brand.map(function (x, i) {
         return "<span" + at(cs[i] || "en") + ">" + esc(x) + "</span>";
       }).join("") + '</div></div><div class="ti"><small>' + kind + "</small><h1" + at(cs[0]) + ">"
@@ -1028,7 +1031,7 @@
     var f = 'font: 7.6pt "Segoe UI", "Leelawadee UI", Arial, sans-serif; color: #111;';
     st.textContent = "@media print { @page { size: A4; margin: 12mm 11mm 15mm 11mm; @bottom-left { content: "
       + q2(docCode(d)) + "; " + f + " } @bottom-center { content: "
-      + q2("สร้าง | BUILD TH" + (d.owned && d.licensee ? " · Licensed to " + d.licensee + (d.licNo
+      + q2("BIXBUILD" + (d.owned && d.licensee ? " · Licensed to " + d.licensee + (d.licNo
         ? " · " + d.licNo : "") + planTo(d) : "")) + "; " + f + " } @bottom-right { content: " + q2(L.page[0]
           + " ") + ' counter(page) " / " counter(pages); ' + f + " }"
       + " } }";
@@ -1078,7 +1081,7 @@
     if (!D || !window.DocPages || $("result").hidden) return;
     var n = window.DocPages.layout($("sheetOut"), {
       left: docCode(D),
-      mid: "สร้าง | BUILD TH" + (D.owned && D.licensee ? " · Licensed to " + D.licensee + (D.licNo ? " · "
+      mid: "BIXBUILD" + (D.owned && D.licensee ? " · Licensed to " + D.licensee + (D.licNo ? " · "
         + D.licNo : "")
         + planTo(D) : ""),
       page: D.lab.page[0]
@@ -1133,7 +1136,7 @@
     }) ? "rtl" : "ltr");
     box.setAttribute("lang", cs[0]);
     box.innerHTML = (d.owned ? proForm(META) : freeForm(META)) + (d.owned ? '<p class="lic">' + esc(docCode(d))
-      + " · สร้าง | BUILD TH · Licensed to " + esc(d.licensee) + (d.licNo ? " · " + esc(d.licNo) : "")
+      + " · BIXBUILD · Licensed to " + esc(d.licensee) + (d.licNo ? " · " + esc(d.licNo) : "")
       + esc(planTo(d))
       + "</p>" : "") + '<p class="fine editedNote" hidden>' + One(d.lab.edited) + "</p>";
     if (window.DocBrand) window.DocBrand.apply(box, d); // 30 Nov 2026: logo, watermark and own items of the yearly plans
@@ -1144,7 +1147,7 @@
       root: DRAW_ROOT,
       code: docCode(d),
       project: (META && META.project) || "",
-      lic: docCode(d) + " · สร้าง | BUILD TH · Licensed to " + (d.licensee || "") + (d.licNo ? " · "
+      lic: docCode(d) + " · BIXBUILD · Licensed to " + (d.licensee || "") + (d.licNo ? " · "
         + d.licNo : "") + planTo(d)
     }); // the illustrated handbook
     figEl = box.querySelector(":scope > .fig");
