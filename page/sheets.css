@@ -1,15 +1,15 @@
 .hero-pts { list-style:none; margin:14px 0 0; padding:0; display:grid; gap:6px; color:#D5E1EE; font-size:15.5px; }
-.hero-pts li { padding-left:26px; position:relative; } .hero-pts li::before { content:"✓"; position:absolute; left:0; color:#FF9A5C; font-weight:700; }
+.hero-pts li { padding-left:26px; position:relative; } .hero-pts li::before { content:"✓"; position:absolute; left:0; color:#F0A020; font-weight:700; }
 .hero-cta { display:flex; gap:10px; flex-wrap:wrap; margin:18px 0 0 !important; }
 .hero-cta .b.line { background:transparent; color:#fff; border-color:rgba(255,255,255,.45); }
 .tools2 { display:flex; gap:10px; flex-wrap:wrap; margin:0 0 10px; }
 .tools2 .srch { flex:1 1 260px; }
 .tools2 input, .tools2 select { font:inherit; font-size:16px; padding:10px 12px; border:1.5px solid var(--line); border-radius:12px; background:#fff; width:100%; color:var(--ink); }
-.tools2 input:focus, .tools2 select:focus { border-color:var(--orange); outline:none; }
+.tools2 input:focus, .tools2 select:focus { border-color:var(--orange-d); outline:none; }
 .tools2 .srt { display:flex; align-items:center; gap:8px; font-size:14.5px; color:var(--mute); min-width:0; max-width:100%; }
 .tools2 .srt select { width:auto; flex:0 1 auto; min-width:0; max-width:100%; text-overflow:ellipsis; } /* 27 Nov 2026: a long option in another language made the box wider than a phone screen */
 .pack { display:flex; flex-direction:column; gap:6px; padding:12px 16px 16px; } .pack .pics { margin:0 -4px 4px; } .pack .sum { margin-top:auto !important; padding-top:8px; }
-.pack .code { font-family:Kanit,sans-serif; font-weight:700; color:#B84607; font-size:14px; }
+.pack .code { font-family:Kanit,sans-serif; font-weight:700; color:#8A5200; font-size:14px; }
 .sr { position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%); }
 @media (max-width:640px) { .hero { padding:22px 0 24px; } .hero p { font-size:16px; } .hero-pts { font-size:14px; gap:4px; } .hero-cta .b { flex:1 1 140px; min-height:44px; padding:8px 12px; font-size:15px; } }
 /* 29 Nov 2026: work groups that open and close (phone only, sheets.js draw) */
@@ -21,11 +21,11 @@
 .shg > summary > span { margin-inline-start:auto; flex:none; font-size:14px; color:var(--mute); }
 .shg > summary::after { content:""; flex:none; width:8px; height:8px; margin:0 4px; border:solid var(--orange-d); border-width:0 2.5px 2.5px 0; transform:rotate(45deg) translate(-2px,-2px); }
 .shg[open] > summary::after { transform:rotate(225deg) translate(-2px,-2px); }
-.shg > summary:focus-visible { outline:3px solid var(--orange); outline-offset:2px; border-radius:14px; }
+.shg > summary:focus-visible { outline:3px solid var(--orange-d); outline-offset:2px; border-radius:14px; }
 .shg > .sh { margin:0 10px 10px; }
 /* 30 Nov 2026: the knowledge topics that match a search (page/sheets.js) */
 .kfind { background:#fff; border:1.5px solid var(--line); border-radius:14px; padding:12px 16px; margin:0 0 14px; }
 .kfind b { color:var(--navy); }
 .kfind ul { list-style:none; margin:6px 0 0; padding:0; display:grid; gap:8px; }
-.kfind a { font-weight:600; color:#8A3A06; }
+.kfind a { font-weight:600; color:#7A4800; }
 .kfind span { display:block; font-size:15px; color:#3B4654; }

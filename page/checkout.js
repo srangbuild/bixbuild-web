@@ -291,7 +291,7 @@
 
   // ---------- ขั้นชำระของคำสั่งซื้อที่สร้างแล้ว ----------
   function payBox(o) {
-    var rows = '<dt>ยอดที่ต้องโอน</dt><dd style="font-family:Kanit,sans-serif;font-size:24px;color:#0F2A44">'
+    var rows = '<dt>ยอดที่ต้องโอน</dt><dd style="font-family:Kanit,sans-serif;font-size:24px;color:#0E1E3A">'
       + B.thb(o.amount) + copyBtn(String(o.amount), "คัดลอกยอด") + "</dd>" + (P.bank ? "<dt>ธนาคาร</dt><dd>"
         + esc(P.bank) + "</dd>" : "") + (P.name ? "<dt>ชื่อบัญชี</dt><dd>" + pv(P.name) + "</dd>" : "")
       + (P.acc ? "<dt>เลขบัญชี</dt><dd>" + esc(P.acc) + copyBtn(String(P.acc).replace(/\D/g, ""))
@@ -307,7 +307,7 @@
     };
     steps(1);
     var ms = PAY.methods(me, capNames, o.amount), online = PAY.online(me) && ms.length && o.amount >= PAY.minOnline(me);
-    var on = online ? '<div class="payopts" role="group" aria-label="ชำระออนไลน์"><p class="kn" style="margin:0 0 8px;color:#0F2A44;font-weight:700">ชำระออนไลน์ เปิดไฟล์ได้ทันที</p>'
+    var on = online ? '<div class="payopts" role="group" aria-label="ชำระออนไลน์"><p class="kn" style="margin:0 0 8px;color:#0E1E3A;font-weight:700">ชำระออนไลน์ เปิดไฟล์ได้ทันที</p>'
       + PAY.curBar(me, o.amount) + PAY.GROUPS.map(function (g) {
         var list = ms.filter(function (k) {
           return PAY.LABEL[k][2] === g[0];

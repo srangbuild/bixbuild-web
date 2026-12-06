@@ -135,7 +135,7 @@
           return '<option value="' + v + '"' + (v === B.varOf(id) ? " selected" : "") + ">" + esc(B.LANGS[v])
             + "</option>";
         }).join("") + "</select></label>" : "";
-      var opt = pl || B.isMarket(x) || (B.cfg && B.cfg.simple) ? "" : '<div class="cfl" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 0"><small style="flex:1 1 220px;color:#0F2A44">'
+      var opt = pl || B.isMarket(x) || (B.cfg && B.cfg.simple) ? "" : '<div class="cfl" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 0"><small style="flex:1 1 220px;color:#0E1E3A">'
         + esc(cl || "ภาษา: " + B.LANGS[B.varOf(id)] + " · มาตรฐาน: ไทย") + '</small><button class="b line sm" type="button" data-cfg="'
         + esc(x.id)
         + '">แก้ภาษา มาตรฐาน และที่ตั้งงาน</button></div>';

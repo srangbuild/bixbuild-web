@@ -171,7 +171,7 @@
   }
   $("packcards").innerHTML = packs.map(function (x) {
     return '<div class="card pad pack">' + (B.pics ? B.pics(x, 3) : "") + '<span class="code">'
-      + esc(AUD[x.aud] || "") + " · " + x.items.length + ' ใบ</span><h3 style="margin:0;font-size:19px;color:#0F2A44;font-family:inherit"><a href="'
+      + esc(AUD[x.aud] || "") + " · " + x.items.length + ' ใบ</span><h3 style="margin:0;font-size:19px;color:#0E1E3A;font-family:inherit"><a href="'
       + esc(pLink(x.id)) + '" style="color:inherit;text-decoration:none">' + esc(x.title) + '</a></h3><p style="margin:0;font-weight:600;font-size:15px;color:#344054">'
       + esc(x.who || "") + '</p><p style="margin:0;font-size:15px">' + esc(x.text) + '</p><p class="note" style="margin:0">ถูกกว่าซื้อแยก '
       + B.baht(saveOf(x)) + ' · <a href="' + esc(pLink(x.id)) + '">ดูว่ามีใบอะไรบ้าง ›</a></p><div class="sum" style="margin:auto 0 0">'
@@ -194,7 +194,7 @@
         + " ใบ" : "")
       : nm.join(" · ");
     return '<div class="card pad pack">' + (B.pics ? B.pics(x, 3) : "") + '<span class="code">'
-      + "<span>" + esc(B.code(x)) + "</span> · <span>" + x.items.length + ' ใบ</span></span><h3 style="margin:2px 0 4px;font-size:19px;color:#0F2A44;font-family:inherit"><a href="'
+      + "<span>" + esc(B.code(x)) + "</span> · <span>" + x.items.length + ' ใบ</span></span><h3 style="margin:2px 0 4px;font-size:19px;color:#0E1E3A;font-family:inherit"><a href="'
       + esc(pLink(x.id)) + '" style="color:inherit;text-decoration:none">' + esc(x.title) + '</a></h3><p style="margin:0 0 4px;font-size:15.5px">'
       + esc(x.text) + '</p><p class="note" style="margin:0 0 12px">' + esc(names) + ' · <a href="' + esc(pLink(x.id))
       + '">ดูรายละเอียดชุด ›</a></p><div class="sum" style="margin:0">' + buy(x) + "</div></div>";

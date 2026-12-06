@@ -64,7 +64,7 @@
   }
   if (EN) {
     document.documentElement.lang = "en";
-    document.title = T.wait + " — BUILD TH";
+    document.title = T.wait + " — BIXBUILD";
   }
   if (!url) {
     put(T.none, T.noneHint, T.home, "index.html");

@@ -1,6 +1,6 @@
 (function () {
   "use strict";
-  var NEED_API = "2026-12-04a"; // รุ่นล่าสุดของ รายได้\หลังบ้านสมาชิก\Code.gs (แก้ทุกครั้งที่เปลี่ยน VERSION ในไฟล์นั้น) · 4 Dec 2026 (S1): roles and refunds need 2026-12-04a
+  var NEED_API = "2026-12-05a"; // รุ่นล่าสุดของ รายได้\หลังบ้านสมาชิก\Code.gs (แก้ทุกครั้งที่เปลี่ยน VERSION ในไฟล์นั้น) · 6 Dec 2026 (S2a): BIXBUILD mail subjects and two-domain links need 2026-12-05a
   // 21 Nov 2026 (R3): the working copy of this device has its own key · build_site_draft now belongs to mode.js (preview) and the local test pages
   var KEY = "build_admin_work";
   try {
@@ -1778,7 +1778,8 @@
       if (!confirm("คืนเงิน " + money(b.dataset.amt) + " ของ " + id
         + " ในระบบรับเงินแล้วใช่ไหม (PayPal Opn หรือโอนคืน)?\nคืนที่ Stripe หรือ Lemon Squeezy ระบบเห็นเองภายใน 10 นาที"
         + "\n\nกดตกลง = ถอนสิทธิ์เอกสารของคำสั่งซื้อนี้ทันที และส่งอีเมลแจ้งลูกค้า · ย้อนกลับจากหน้านี้ไม่ได้")) return;
-      shopAct("adminOrder", { order: id, status: "คืนเงิน", note: rwhy.trim(), moneyBack: true }, "บันทึกคืนเงินแล้ว "
+      shopAct("adminOrder", { order: id, status: "คืนเงิน", note: rwhy.trim(), moneyBack: true },
+        "บันทึกคืนเงินแล้ว "
         + id);
       return;
     }
@@ -2602,7 +2603,7 @@
     });
     var a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([JSON.stringify({
-      about: "BUILD TH: open document fixes (no customer data)",
+      about: "BIXBUILD: open document fixes (no customer data)",
       made: new Date().toISOString(),
       fixes: open
     }, null, 2)], { type: "application/json" }));

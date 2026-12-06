@@ -63,7 +63,7 @@
     && html.getAttribute("data-id"));
   var md = document.querySelector('meta[name="description"]');
   if (!pageTx) {
-    document.title = B.code(x) + " " + title + " — สร้าง | BUILD TH";
+    document.title = B.code(x) + " " + title + " — BIXBUILD";
     if (md) md.setAttribute("content", (bundle ? x.text : src.sum) || md.getAttribute("content"));
   }
 
@@ -78,7 +78,7 @@
   // ---------- ภาพ ----------
   function media() {
     if (mk) return '<figure class="pd-media">' + (x.img ? '<div class="frame"><img src="' + esc(x.img)
-      + '" alt="' + esc(x.title) + '"></div>' : '<div class="frame wait" style="background:linear-gradient(160deg,#16395C,#0F2A44);color:#fff;font:700 22px/1.3 Kanit,sans-serif">'
+      + '" alt="' + esc(x.title) + '"></div>' : '<div class="frame wait" style="background:linear-gradient(160deg,#1B3358,#0E1E3A);color:#fff;font:700 22px/1.3 Kanit,sans-serif">'
       + esc(x.kind || "สินค้า") + "</div>") + '<figcaption>สินค้าฝากขาย' + (x.seller ? " โดย " + esc(x.seller) : "")
       + " · ร้านตรวจสินค้าและลิขสิทธิ์ก่อนวางขาย</figcaption></figure>";
     // 27 Nov 2026: each tile shows the real first page of the sheet (small picture from sheets/thumb, made by gen_sheet_thumbs.ps1)
@@ -782,7 +782,7 @@
       name: B.code(x) + " " + title,
       sku: code,
       description: bundle ? x.text : src.sum,
-      brand: { "@type": "Brand", name: "สร้าง | BUILD TH" },
+      brand: { "@type": "Brand", name: "BIXBUILD" },
       offers: {
         "@type": "Offer",
         priceCurrency: "THB",

@@ -1,9 +1,9 @@
 /* laws.html */
 .lw-wrap { max-width: 900px; margin: 0 auto; padding: 22px 16px 48px; }
-.lw-wrap h1 { margin: 0 0 8px; font-size: clamp(26px, 5vw, 36px); color: var(--navy, #0F2A44); }
+.lw-wrap h1 { margin: 0 0 8px; font-size: clamp(26px, 5vw, 36px); color: var(--navy, #0E1E3A); }
 .lw-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 16px 0 12px; }
 .lw-tools input { flex: 1 1 240px; min-height: 46px; padding: 0 14px; border: 1px solid #C9D1D9; border-radius: 12px; font: inherit; font-size: 16px; }
-.lw-tools input:focus { outline: 2px solid #F28C28; border-color: #F28C28; }
+.lw-tools input:focus { outline: 2px solid #8A5200; border-color: #8A5200; }
 .lw-warn { padding: 12px 14px; border-radius: 12px; background: #FFF6E9; border: 1px solid #F3D9B0; font-size: 14.5px; line-height: 1.55; }
 .lw-c { border: 1px solid #DDE3EA; border-radius: 12px; background: #fff; margin: 0 0 8px; scroll-margin-top: 76px; }
 .lw-c[hidden] { display: none; }

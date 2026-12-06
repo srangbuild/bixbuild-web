@@ -59,10 +59,12 @@
 
   /* 30 Nov 2026 (owner: easy to understand): one choice opens one plan; the price follows the number of users */
   function seat(box) {
-    var k = box.getAttribute("data-kind"), list = k === "b2b" ? b2b : b2g, inp = box.querySelector("input"), kind = k === "b2b"
+    var k = box.getAttribute("data-kind"), list = k === "b2b" ? b2b : b2g, inp = box.querySelector("input"),
+      kind = k === "b2b"
       ? "สิทธิ์ใช้งานสำหรับบริษัท (หลายผู้ใช้)" : "จัดซื้อสำหรับหน่วยงานรัฐ";
     function set() {
-      var n = Math.max(5, Math.min(500, Math.floor(+inp.value || 5))), sum = B.seatPrice ? B.seatPrice(list, n) : 0;
+      var n = Math.max(5, Math.min(500, Math.floor(+inp.value || 5))), sum = B.seatPrice ? B.seatPrice(list,
+        n) : 0;
       box.querySelector("output").textContent = String(n);
       box.querySelector(".pk-sum b").textContent = sum ? baht(sum) : "–";
       box.querySelector(".pk-sum i").textContent = sum ? baht(Math.round(sum / n)) : "–";
