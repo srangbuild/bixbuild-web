@@ -72,7 +72,7 @@
     var meta = [].map.call(doc.querySelectorAll(".hero p:not(.k-crumb)"), function (p) {
       return p.textContent.trim();
     })[0] || "";
-    root.innerHTML = '<table class="kp-t"><thead><tr><td><div class="kp-h"><img src="img/logo.png" alt=""><div><b>สร้าง | BUILD TH</b><span>'
+    root.innerHTML = '<table class="kp-t"><thead><tr><td><div class="kp-h"><img src="img/logo.png" alt=""><div><b>BIXBUILD</b><span>'
       + "srangbuild.com" + (L.lineId ? " · LINE " + esc(L.lineId) : "") + "</span></div>" + (o.to || o.from
         ? '<p>' + (o.to ? "<span><span>ถึง</span> "
           + esc(o.to) + "</span>" : "") + (o.from ? "<span><span>จาก</span> " + esc(o.from) + "</span>" : "")
@@ -82,7 +82,7 @@
       + '</p></div><figure>' + qr(SITE + here) + '<figcaption>อ่านบนเว็บ</figcaption></figure></div><div class="kp-b"></div>'
       + (notice ? '<p class="kp-n">'
         + esc(notice.textContent) + "</p>" : "") + (o.ads ? '<div class="kp-ads">' + promo() + "</div>" : "")
-      + '</td></tr></tbody><tfoot><tr><td><div class="kp-s"></div></td></tr></tfoot></table><div class="kp-f"><span>© สร้าง | BUILD TH</span><span>'
+      + '</td></tr></tbody><tfoot><tr><td><div class="kp-s"></div></td></tr></tfoot></table><div class="kp-f"><span>© BIXBUILD</span><span>'
       + esc(SITE.replace("https://", "") + here) + "</span></div>";
     var b = root.querySelector(".kp-b");
     parts.forEach(function (p) {
@@ -124,8 +124,9 @@
      step 2 = a clear row to add or remove parts, step 3 = names on the paper. The print button stays in sight and says what it prints. */
   function pages(n) { // a small picture of 1, 2 or 3 sheets of paper
     var s = "";
-    for (var i = n - 1; i >= 0; i--) s += '<g transform="translate(' + (4 + i * 7) + " " + (4 + (n - 1 - i) * 0) + ')"><rect width="34" height="46" rx="3" fill="#fff" stroke="#9FB1C3" stroke-width="1.6"/>'
-      + (i ? "" : '<rect x="5" y="6" width="24" height="5" rx="1" fill="#0F2A44"/>' + (n > 1 ? '<rect x="5" y="15" width="24" height="11" rx="1.5" fill="#FFD9B8"/>'
+    for (var i = n - 1; i >= 0; i--) s += '<g transform="translate(' + (4 + i * 7) + " " + (4 + (n - 1 - i) * 0)
+      + ')"><rect width="34" height="46" rx="3" fill="#fff" stroke="#9FB1C3" stroke-width="1.6"/>'
+      + (i ? "" : '<rect x="5" y="6" width="24" height="5" rx="1" fill="#0E1E3A"/>' + (n > 1 ? '<rect x="5" y="15" width="24" height="11" rx="1.5" fill="#FFD9B8"/>'
         : '<path d="M5 17h24M5 22h24" stroke="#C9D6E3" stroke-width="2"/>') + '<path d="M5 31h24M5 36h24M5 41h14" stroke="#C9D6E3" stroke-width="2"/>')
       + "</g>";
     return '<svg viewBox="0 0 58 54" width="58" height="54" aria-hidden="true">' + s + "</svg>";
@@ -136,7 +137,8 @@
     }).map(function (p) {
       return "<span>" + esc(p.title) + "</span>";
     });
-    return '<label><input type="radio" name="set" value="' + i + '"' + (i === 0 ? " checked" : "") + ">" + pages(i + 1) + "<span><b>"
+    return '<label><input type="radio" name="set" value="' + i + '"' + (i === 0 ? " checked" : "") + ">"
+      + pages(i + 1) + "<span><b>"
       + esc(s[0]) + "</b><small>" + esc(s[3]) + "</small><em>" + inc.join(" · ") + "</em></span></label>";
   }
   function tick(name, value, label, on) {
@@ -152,7 +154,8 @@
     d.className = "kp";
     d.setAttribute("aria-labelledby", "kp-t");
     d.innerHTML = '<form method="dialog"><div class="kp-hd"><h2 id="kp-t">พิมพ์ หรือบันทึกเป็น PDF</h2><button class="kp-x" value="x" aria-label="ปิด">✕</button></div>'
-      + '<div class="kp-in"><h3><i>1</i><span>เลือกแบบที่ต้องการ</span></h3><fieldset class="kp-pick" aria-label="เลือกแบบที่ต้องการ">' + SETS.map(choice).join("")
+      + '<div class="kp-in"><h3><i>1</i><span>เลือกแบบที่ต้องการ</span></h3><fieldset class="kp-pick" aria-label="เลือกแบบที่ต้องการ">'
+      + SETS.map(choice).join("")
       + '</fieldset><details class="kp-more"><summary><i>2</i><span><b>เลือกเองว่าจะพิมพ์ส่วนไหน</b><small>ไม่บังคับ แตะเพื่อเพิ่มหรือตัดออก</small></span></summary><fieldset class="two">'
       + parts.map(function (p) {
         return tick("p", p.i, p.title, inSet(SETS[0], p));
@@ -201,7 +204,8 @@
     });
     if (d.showModal) d.showModal();
     else d.setAttribute("open", "");
-  }  function print(o) { // print after the pictures are ready (3 seconds at most)
+  }
+  function print(o) { // print after the pictures are ready (3 seconds at most)
     var r = build(o), im = [].map.call(r.querySelectorAll("img"), function (m) {
       return m.decode ? m.decode().catch(function () {}) : null;
     });

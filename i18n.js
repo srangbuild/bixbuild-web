@@ -103,7 +103,7 @@
     })();
   /* Full dictionary English -> this language, built by the back end (i18nBuildAll) and fetched once a day. Kept in this browser only. */
   var EV = window.EnVar ? window.EnVar.cur() : "US", LOC = window.REGION ? window.REGION.loc(LANG) : LANG; /* 3 Nov 2026: English of the US or the UK */
-  var I18N_VER = "20261129a"; /* change this when the dictionaries change, so a returning visitor gets them at once */
+  var I18N_VER = "20261205a"; /* change this when the dictionaries change, so a returning visitor gets them at once */
   var FULL = {}, FIX = (window.I18N_FIX || {})[LANG] || {}; /* 2 Nov 2026: corrections by reviewers per language (i18n-fix.js) win over the machine dictionary */
   (function () {
     if (LANG === "en") return;
@@ -174,7 +174,8 @@
       ask().then(end, end);
     });
   }
-  var BRAND = /^(BUILD|BUILD TH|TH|สร้าง \| BUILD TH|นายห้าง AI)$/; /* 2 Nov 2026: brand words are never translated */
+  var BRAND = /^(BIXBUILD|BX|BUILD|BUILD TH|TH|สร้าง \| BUILD TH|นายห้าง AI)$/; /* 2 Nov 2026: brand words are never translated (5 Dec 2026: + BIXBUILD, BX) */
+  var KEEP_EN = /^(Standards in Your Hands|Standards in|Your Hands)$/; /* 5 Dec 2026: the slogan stays English until a checked translation is in FIX */
   /* 2 Nov 2026: text with no entry in the dictionaries (knowledge pages, new text, text with a number in it) is sent to the back end once, translated from Thai, checked, and kept in this browser */
   var EXTRA = {}, extraKey = "build_trx2_" + LANG, NEED = {}, needTimer = 0, extraBusy = 0, TRIED = {};
   try {
@@ -205,9 +206,9 @@
   function pgBuild() {
     var st = document.createElement("style");
     st.textContent = "#i18n-pg{position:fixed;z-index:2147483000;top:0;left:0;right:0;pointer-events:none;font:600 13px/1 system-ui,-apple-system,'Segoe UI',sans-serif}"
-      + "#i18n-pg i{display:block;height:3px;width:0;background:#FF6B1A;box-shadow:0 0 6px rgba(255,107,26,.6);transition:width .35s ease}"
-      + "#i18n-pg b{position:absolute;top:8px;inset-inline-end:10px;background:#0F2A44;color:#fff;border-radius:999px;padding:6px 10px;box-shadow:0 4px 14px rgba(15,42,68,.3);font-weight:600;letter-spacing:.02em}"
-      + "#i18n-pg b:before{content:'';display:inline-block;width:10px;height:10px;margin-inline-end:6px;vertical-align:-1px;border:2px solid rgba(255,255,255,.35);border-top-color:#FF6B1A;border-radius:50%;animation:i18npg .8s linear infinite}"
+      + "#i18n-pg i{display:block;height:3px;width:0;background:#F0A020;box-shadow:0 0 6px rgba(240,160,32,.6);transition:width .35s ease}"
+      + "#i18n-pg b{position:absolute;top:8px;inset-inline-end:10px;background:#0E1E3A;color:#fff;border-radius:999px;padding:6px 10px;box-shadow:0 4px 14px rgba(14,30,58,.3);font-weight:600;letter-spacing:.02em}"
+      + "#i18n-pg b:before{content:'';display:inline-block;width:10px;height:10px;margin-inline-end:6px;vertical-align:-1px;border:2px solid rgba(255,255,255,.35);border-top-color:#F0A020;border-radius:50%;animation:i18npg .8s linear infinite}"
       + "@media (max-width:760px){#i18n-pg b{top:70px}}" /* 30 Nov 2026: on a phone the chip was over the cart and the menu button */
       + "@keyframes i18npg{to{transform:rotate(360deg)}}"
       + "#i18n-pg.out{opacity:0;transition:opacity .4s ease}@media (prefers-reduced-motion:reduce){#i18n-pg i,#i18n-pg.out{transition:none}#i18n-pg b:before{animation:none}}";
@@ -332,7 +333,7 @@
     }
   }
   /* A label beside the brand name ("Cart — BUILD TH") is translated alone. A brand name inside a sentence stays in the sentence: the back end writes it in Latin letters and the translator keeps it. */
-  var BRAND_IN = /(สร้าง\s*\|\s*BUILD TH|นายห้าง AI)/, BRAND_SEP = /(^|[—–·:|]\s*)(สร้าง\s*\|\s*BUILD TH|นายห้าง AI)(\s*[—–·:|]|\s*$)/;
+  var BRAND_IN = /(BIXBUILD|สร้าง\s*\|\s*BUILD TH|นายห้าง AI)/, BRAND_SEP = /(^|[—–·:|]\s*)(BIXBUILD|สร้าง\s*\|\s*BUILD TH|นายห้าง AI)(\s*[—–·:|]|\s*$)/; /* 5 Dec 2026: + BIXBUILD */
   function tr(raw) { /* English: the result, and text already in English, take the spelling and terms of the chosen country */
     var v = tr0(raw);
     if (LANG !== "en" || !window.EnVar) return v;
@@ -347,7 +348,7 @@
     if (!t || BRAND.test(t)) return null;
     if (BRAND_SEP.test(t)) {
       var changed = false, out = t.split(BRAND_IN).map(function (p, i) {
-        if (i % 2) return p.indexOf("BUILD TH") >= 0 ? "BUILD TH" : p;
+        if (i % 2) return p.indexOf("BIXBUILD") >= 0 || p.indexOf("BUILD TH") >= 0 ? "BIXBUILD" : p; /* 5 Dec 2026: old name shows the new one */
         var m = /^([\s—–·:|,.()\-]*)([\s\S]*?)([\s—–·:|,.()\-]*)$/.exec(p);
         if (!m || !m[2]) return p;
         var v = tr1(m[2]);
@@ -388,10 +389,11 @@
       return null;
     }
     if (!THAI.test(t)) return null;
-    var en = map[t] ? norm(map[t]) : "", c = en ? (FIX[en] || FULL[en] || CORE[en]) : "";
+    var en = map[t] ? norm(map[t]) : "", c = en ? (FIX[en] || (KEEP_EN.test(en) ? en : FULL[en] || CORE[en])) : "";
     if (c && c !== t) return c;
     if (hit) { /* the translated sentence must keep each ZV mark, or a value would be lost */
-      var tc = FIX[hit.en] || FULL[hit.en] || "", marks = hit.en.match(/ZV\dZ/g) || [];
+      var tc = FIX[hit.en] || (KEEP_EN.test(hit.en) ? hit.en : FULL[hit.en]) || "", marks = hit.en.match(/ZV\dZ/g)
+        || [];
       if (tc && marks.every(function (z) {
         return tc.indexOf(z) >= 0;
       })) return tplFill(tc, hit.m);
@@ -481,7 +483,7 @@
     var tv = tr(TITLE0), h = document.querySelector("h1"), t = h ? h.textContent.replace(/\s+/g, " ").trim() : "";
     if (tv !== null) document.title = tv;
     else if (t && /[\u0e00-\u0e7f]/.test(document.title) && !/[\u0e00-\u0e7f]/.test(t)) document.title = t
-      + " — BUILD TH"; /* 30 Nov 2026: the browser tab takes the translated heading */
+      + " — BIXBUILD"; /* 30 Nov 2026: the browser tab takes the translated heading */
   }
   document.documentElement.lang = LOC;
   if (LANG === "ar" || LANG === "ur" || LANG === "he") {
@@ -497,7 +499,7 @@
     while ((n = w.nextNode())) {
       var p = n.parentElement;
       if (p && !p.closest("#bh-lmenu") && !p.closest(".bh-logo") && !BRAND.test(norm(n.nodeValue))
-        && (FIX[norm(n.nodeValue)] || FULL[norm(n.nodeValue)] || CORE[norm(n.nodeValue)])) list.push(n);
+        && !KEEP_EN.test(norm(n.nodeValue)) && (FIX[norm(n.nodeValue)] || FULL[norm(n.nodeValue)] || CORE[norm(n.nodeValue)])) list.push(n);
     }
     list.forEach(function (x) {
       x.nodeValue = FIX[norm(x.nodeValue)] || FULL[norm(x.nodeValue)] || CORE[norm(x.nodeValue)];
@@ -666,7 +668,7 @@
       || "") ? "ข้อความภาษาไทยคือฉบับที่มีผลผูกพัน ข้อความในภาษานี้แปลเพื่อให้อ่านเข้าใจ" : "";
     if (hint && document.getElementById("main")) {
       var d = document.createElement("div");
-      d.style.cssText = "background:#E4EAF1;color:#0F2A44;padding:10px 16px;font-size:15px";
+      d.style.cssText = "background:#E4EAF1;color:#0E1E3A;padding:10px 16px;font-size:15px";
       d.textContent = hint;
       var m = document.getElementById("main");
       m.parentNode.insertBefore(d, m);
@@ -686,7 +688,7 @@
           dn = rec.country;
         }
         var card = document.createElement("div");
-        card.style.cssText = "background:#F6F4EF;color:#0F2A44;padding:10px 16px;font-size:15px;border-bottom:1px solid #DDE3EA;overflow-wrap:anywhere";
+        card.style.cssText = "background:#F6F4EF;color:#0E1E3A;padding:10px 16px;font-size:15px;border-bottom:1px solid #DDE3EA;overflow-wrap:anywhere";
         var b1 = document.createElement("b");
         b1.setAttribute("data-noi18n", "1");
         b1.textContent = dn + ": ";

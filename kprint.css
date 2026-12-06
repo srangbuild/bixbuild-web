@@ -1,7 +1,7 @@
 /* kprint.css (30 Nov 2026): the print dialog of the knowledge pages and the printed A4 document (kprint.js) */
 dialog.kp { width:min(560px, calc(100vw - 20px)); max-height:calc(100dvh - 20px); overflow:hidden; border:0; border-radius:20px; padding:0; color:var(--ink); box-shadow:0 20px 60px rgba(0,0,0,.35); }
 dialog.kp[open] { display:flex; } dialog.kp form { display:flex; flex-direction:column; min-height:0; width:100%; }
-dialog.kp::backdrop { background:rgba(15,42,68,.6); }
+dialog.kp::backdrop { background:rgba(14,30,58,.6); }
 .kp-hd { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:14px 18px 10px; border-bottom:1px solid var(--line); }
 .kp h2 { margin:0; font-size:22px; color:var(--navy); }
 .kp-x { font:inherit; font-size:20px; line-height:1; width:44px; height:44px; flex:none; border:0; border-radius:50%; background:#F1F4F8; color:var(--navy); cursor:pointer; }
@@ -13,10 +13,10 @@ dialog.kp::backdrop { background:rgba(15,42,68,.6); }
 .kp-pick label { display:grid; grid-template-columns:22px 58px minmax(0,1fr); align-items:center; gap:12px; padding:11px 14px; border:2px solid var(--line); border-radius:16px; cursor:pointer; background:#fff; }
 .kp-pick input { width:22px; height:22px; accent-color:var(--orange-d); }
 .kp-pick b { display:block; color:var(--navy); font-size:17.5px; line-height:1.35; } .kp-pick small { display:block; font-size:15px; color:#3B4654; line-height:1.4; } .kp-pick em { display:block; font-style:normal; font-size:14px; color:var(--mute); line-height:1.45; margin-top:3px; }
-.kp-pick label:has(input:checked) { border-color:var(--orange-d); background:#FFF6EF; }
-.kp-pick label:has(input:focus-visible) { outline:3px solid var(--orange); outline-offset:1px; }
+.kp-pick label:has(input:checked) { border-color:var(--orange-d); background:#FFF7E6; }
+.kp-pick label:has(input:focus-visible) { outline:3px solid var(--orange-d); outline-offset:1px; }
 .kp-more { border:2px solid var(--line); border-radius:16px; background:#fff; } .kp-more > summary { min-height:60px; padding:8px 14px; cursor:pointer; list-style:none; }
-.kp-more > summary::-webkit-details-marker { display:none; } .kp-more > summary::after { content:"+"; margin-left:auto; width:34px; height:34px; flex:none; border-radius:50%; background:#FFF1E6; color:var(--orange-d); display:grid; place-items:center; font-size:22px; } .kp-more[open] > summary::after { content:"\2212"; }
+.kp-more > summary::-webkit-details-marker { display:none; } .kp-more > summary::after { content:"+"; margin-left:auto; width:34px; height:34px; flex:none; border-radius:50%; background:#FFF1D6; color:var(--orange-d); display:grid; place-items:center; font-size:22px; } .kp-more[open] > summary::after { content:"\2212"; }
 .kp-more b { display:block; font-weight:700; } .kp-more small { display:block; font:400 14.5px/1.35 "IBM Plex Sans Thai",sans-serif; color:var(--mute); }
 .kp-more fieldset, .kp-who { padding:2px 14px 12px; }
 .kp-more fieldset.two { display:grid; grid-template-columns:minmax(0,1fr); }
@@ -36,15 +36,15 @@ dialog.kp::backdrop { background:rgba(15,42,68,.6); }
   body.kp-on #kpRoot { display:block; font-size:10pt; line-height:1.45; color:#16202B; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
   /* the sheet is 182 mm wide and centred, so a margin that the reader sets in the browser does not add to ours */
   .kp-t { width:min(182mm, 100%); margin:0 auto; border-collapse:collapse; table-layout:fixed; } .kp-t > * > tr > td { padding:0; }
-  .kp-h { display:flex; align-items:center; gap:3mm; padding:6mm 0 2mm; border-bottom:.7mm solid #C24A08; margin-bottom:3.5mm; }
-  .kp-h img { width:10mm; height:10mm; object-fit:contain; } .kp-h b { display:block; font:700 12pt "Kanit",sans-serif; color:#0F2A44; line-height:1.2; } .kp-h div > span { font-size:8.5pt; color:#5A6573; }
+  .kp-h { display:flex; align-items:center; gap:3mm; padding:6mm 0 2mm; border-bottom:.7mm solid #8A5200; margin-bottom:3.5mm; }
+  .kp-h img { width:10mm; height:10mm; object-fit:contain; } .kp-h b { display:block; font:700 12pt "Kanit",sans-serif; color:#0E1E3A; line-height:1.2; } .kp-h div > span { font-size:8.5pt; color:#5A6573; }
   .kp-h p { margin:0 0 0 auto; font-size:9pt; display:grid; gap:.5mm; text-align:end; }
-  .kp-top { display:flex; gap:6mm; align-items:center; justify-content:space-between; background:#0F2A44; color:#fff; border-radius:3mm; padding:3.5mm 5mm; margin:0 0 3mm; break-inside:avoid; }
+  .kp-top { display:flex; gap:6mm; align-items:center; justify-content:space-between; background:#0E1E3A; color:#fff; border-radius:3mm; padding:3.5mm 5mm; margin:0 0 3mm; break-inside:avoid; }
   .kp-top h1 { margin:0; font:800 17pt/1.25 "Kanit",sans-serif; color:#fff; } .kp-top p { margin:1mm 0 0; font-size:9pt; color:#D5E1EE; }
   .kp-top figure { margin:0; text-align:center; flex:none; } .kp-top figcaption { font-size:7.5pt; color:#D5E1EE; margin-top:.6mm; }
   .kp-qr { display:block; width:18mm; height:18mm; border-radius:1.2mm; background:#fff; }
   .kp-b section { margin:0 0 3.5mm !important; padding:0 !important; } .kp-b .head { margin:0 0 1.6mm; break-after:avoid; }
-  .kp-b h2 { font:700 12.5pt/1.3 "Kanit",sans-serif; color:#0F2A44; margin:0; padding-inline-start:2.6mm; border-inline-start:1.4mm solid #FF6B1A; break-after:avoid; } .kp-b h2::before { display:none; }
+  .kp-b h2 { font:700 12.5pt/1.3 "Kanit",sans-serif; color:#0E1E3A; margin:0; padding-inline-start:2.6mm; border-inline-start:1.4mm solid #F0A020; break-after:avoid; } .kp-b h2::before { display:none; }
   .kp-b p { margin:0 0 1mm; } .kp-b .lead, .kp-b .k-note { font-size:8.5pt; margin:1mm 0; }
   .kp-b .k-short { padding:2.6mm 4mm; border-radius:2.5mm; border-width:.4mm; break-inside:avoid; } .kp-b .k-short ul { gap:.8mm; } .kp-b .k-short li { padding-left:6.5mm; } .kp-b .k-short li::before { width:4.6mm; height:4.6mm; font-size:8pt; top:.4mm; }
   /* steps: 3 cards in a row with a picture, 2 cards in a row without */
@@ -67,8 +67,8 @@ dialog.kp::backdrop { background:rgba(15,42,68,.6); }
   .kp-b .k-refs { font-size:8pt; line-height:1.4; gap:.6mm; padding-left:5mm; } .kp-b .k-refs li { break-inside:avoid; } .kp-b .k-refs a { color:#16202B; text-decoration:none; } .kp-b .k-tag { font-size:7pt; padding:0 1.4mm; }
   .kp-n { font-size:8pt; color:#5A6573; border-top:.3mm solid #DDE2E8; padding-top:1.6mm; margin:0 0 2.5mm; break-inside:avoid; }
   .kp-ads { display:grid; grid-template-columns:repeat(auto-fit, minmax(70mm, 1fr)); gap:2.5mm; break-inside:avoid; }
-  .kp-ad { display:flex; gap:3mm; align-items:center; border:.4mm solid #FFD2B3; background:#FFF6EF; border-radius:2.5mm; padding:2.4mm 3mm; break-inside:avoid; } .kp-ad.free { border-color:#CBE5D6; background:#F1FAF5; }
-  .kp-ad > div { flex:1; min-width:0; } .kp-ad small { display:block; font-size:7.5pt; color:#9A3A05; font-weight:700; } .kp-ad.free small { color:#1B6E40; } .kp-ad b { display:block; font:700 10.5pt/1.3 "Kanit",sans-serif; color:#0F2A44; } .kp-ad div > span { font-size:8.2pt; display:block; line-height:1.35; } .kp-ad em { font:700 10.5pt "Kanit",sans-serif; color:#C24A08; }
+  .kp-ad { display:flex; gap:3mm; align-items:center; border:.4mm solid #F2D9A8; background:#FFF7E6; border-radius:2.5mm; padding:2.4mm 3mm; break-inside:avoid; } .kp-ad.free { border-color:#CBE5D6; background:#F1FAF5; }
+  .kp-ad > div { flex:1; min-width:0; } .kp-ad small { display:block; font-size:7.5pt; color:#7A4800; font-weight:700; } .kp-ad.free small { color:#1B6E40; } .kp-ad b { display:block; font:700 10.5pt/1.3 "Kanit",sans-serif; color:#0E1E3A; } .kp-ad div > span { font-size:8.2pt; display:block; line-height:1.35; } .kp-ad em { font:700 10.5pt "Kanit",sans-serif; color:#8A5200; }
   .kp-b .k-note:has(+ .k-docs) { display:none; } .kp-ad .pics { width:20mm; flex:none; gap:1mm; } .kp-ad .kp-qr { width:15mm; height:15mm; flex:none; }
   .kp-s { height:13mm; } .kp-f { position:fixed; left:0; right:0; bottom:5mm; width:min(182mm, 100%); margin:0 auto; display:flex; justify-content:space-between; font-size:8pt; color:#5A6573; border-top:.3mm solid #DDE2E8; padding-top:1.5mm; }
 }

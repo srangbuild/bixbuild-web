@@ -27,17 +27,17 @@
     if (html != null) e.innerHTML = html;
     return e;
   }
-  var css = "@media (max-width:520px){.bx-fa{bottom:74px!important}}.bx-ck{position:fixed;left:12px;right:12px;bottom:12px;z-index:90;max-width:760px;margin:0 auto;background:#0F2A44;color:#fff;border-radius:18px;padding:16px 18px;box-shadow:0 16px 40px rgba(15,42,68,.45);font:15px/1.55 \"IBM Plex Sans Thai\",\"Leelawadee UI\",sans-serif}"
+  var css = "@media (max-width:520px){.bx-fa{bottom:74px!important}}.bx-ck{position:fixed;left:12px;right:12px;bottom:12px;z-index:90;max-width:760px;margin:0 auto;background:#0E1E3A;color:#fff;border-radius:18px;padding:16px 18px;box-shadow:0 16px 40px rgba(14,30,58,.45);font:15px/1.55 \"IBM Plex Sans Thai\",\"Leelawadee UI\",sans-serif}"
     +
     ".bx-ck p{margin:0 0 10px}.bx-ck a{color:#FFB98F}.bx-ck .r{display:flex;flex-wrap:wrap;gap:8px}.bx-ck button{border:0;border-radius:999px;padding:9px 18px;font:700 15px/1.2 \"Kanit\",\"Leelawadee UI\",sans-serif;cursor:pointer}"
     +
     /* 29 Nov 2026 (owner: too much text on a phone): on a phone the notice is one short row, and it sits above the buy bar */
     "@media (max-width:520px){.bx-ck{display:flex;align-items:center;gap:10px;padding:10px 12px 10px 14px;border-radius:14px;font-size:13.5px;line-height:1.5}.bx-ck p{margin:0;flex:1;min-width:0}.bx-ck .r{flex:none;flex-direction:column}.bx-ck button{padding:11px 14px;font-size:14px}}@media (max-width:859px){body:has(.mbar.on) .bx-ck{bottom:88px}}"
     +
-    ".bx-ck .a{background:#C24A08;color:#fff}.bx-ck .n{background:#fff;color:#0F2A44}" +
+    ".bx-ck .a{background:#F0A020;color:#0E1E3A}.bx-ck .n{background:#fff;color:#0E1E3A}" +
     ".bx-ad{border:1px dashed #C9D2DC;border-radius:16px;padding:14px 16px;background:#fff;display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:18px 0}.bx-ad .tg{font:700 12.5px/1 \"Kanit\",sans-serif;background:#E8ECF1;color:#475466;border-radius:999px;padding:5px 10px;flex:none}"
     +
-    ".bx-ad img{width:120px;height:auto;border-radius:10px;flex:none}.bx-ad b{display:block;color:#0F2A44;font-size:17px}.bx-ad span{color:#3B4654;font-size:14.5px}.bx-ad a.go{margin-left:auto;background:#0F2A44;color:#fff;text-decoration:none;border-radius:999px;padding:9px 18px;font:700 15px/1.2 \"Kanit\",sans-serif;max-width:100%;text-align:center}" // 27 Nov 2026: no nowrap, long translations (Russian, Japanese) pushed a phone screen sideways
+    ".bx-ad img{width:120px;height:auto;border-radius:10px;flex:none}.bx-ad b{display:block;color:#0E1E3A;font-size:17px}.bx-ad span{color:#3B4654;font-size:14.5px}.bx-ad a.go{margin-left:auto;background:#0E1E3A;color:#fff;text-decoration:none;border-radius:999px;padding:9px 18px;font:700 15px/1.2 \"Kanit\",sans-serif;max-width:100%;text-align:center}" // 27 Nov 2026: no nowrap, long translations (Russian, Japanese) pushed a phone screen sideways
     +
     ".bx-tb{position:fixed;inset:0;z-index:95;background:rgba(10,20,34,.82);display:grid;place-items:center;padding:16px}.bx-tc{background:#FFFDF6;color:#3A2B05;max-width:560px;width:100%;border-radius:18px;border:3px solid #C9A227;padding:26px 22px 22px;text-align:center;font-family:\"IBM Plex Sans Thai\",\"Leelawadee UI\",sans-serif;box-shadow:0 24px 60px rgba(0,0,0,.5)}"
     +
@@ -45,15 +45,15 @@
     +
     ".bx-tc .en{margin:12px 0 0;padding-top:10px;border-top:1px solid #E6D9A8;color:#5A4510}.bx-tc .en b{display:block;font:700 22px/1.3 \"Kanit\",sans-serif;color:#7A5A00;margin:0 0 2px}.bx-tc .en p{font-size:15px;margin:2px 0}.bx-tc{max-height:94vh;overflow:auto}"
     +
-    ".bx-fa{position:fixed;left:14px;bottom:14px;z-index:80;width:250px;background:#fff;border:1px solid #C9D2DC;border-radius:16px;box-shadow:0 14px 34px rgba(15,42,68,.22);padding:12px 14px 14px;font:14.5px/1.5 \"IBM Plex Sans Thai\",\"Leelawadee UI\",sans-serif;color:#16202B}"
+    ".bx-fa{position:fixed;left:14px;bottom:14px;z-index:80;width:250px;background:#fff;border:1px solid #C9D2DC;border-radius:16px;box-shadow:0 14px 34px rgba(14,30,58,.22);padding:12px 14px 14px;font:14.5px/1.5 \"IBM Plex Sans Thai\",\"Leelawadee UI\",sans-serif;color:#16202B}"
     +
     ".bx-fa .tg{display:inline-block;font:700 12.5px/1 \"Kanit\",sans-serif;background:#E8ECF1;color:#475466;border-radius:999px;padding:5px 9px}.bx-fa .x{position:absolute;right:6px;top:4px;width:34px;height:34px;border:0;background:none;font-size:22px;line-height:1;color:#475466;cursor:pointer;border-radius:999px}.bx-fa .x:hover{background:#EEF1F5}"
     +
-    ".bx-fa img{display:block;width:100%;height:auto;border-radius:10px;margin:8px 0 0}.bx-fa b{display:block;margin-top:8px;color:#0F2A44;font-size:16px;line-height:1.35}.bx-fa span.t{display:block;color:#3B4654;font-size:13.5px;margin-top:2px}"
+    ".bx-fa img{display:block;width:100%;height:auto;border-radius:10px;margin:8px 0 0}.bx-fa b{display:block;margin-top:8px;color:#0E1E3A;font-size:16px;line-height:1.35}.bx-fa span.t{display:block;color:#3B4654;font-size:13.5px;margin-top:2px}"
     +
-    ".bx-fa a.go{display:block;margin-top:10px;text-align:center;background:#0F2A44;color:#fff;text-decoration:none;border-radius:999px;padding:8px 14px;font:700 14.5px/1.2 \"Kanit\",sans-serif}"
+    ".bx-fa a.go{display:block;margin-top:10px;text-align:center;background:#0E1E3A;color:#fff;text-decoration:none;border-radius:999px;padding:8px 14px;font:700 14.5px/1.2 \"Kanit\",sans-serif}"
     +
-    ".bx-fa .dots{display:flex;gap:5px;justify-content:center;margin-top:9px}.bx-fa .dots i{width:6px;height:6px;border-radius:99px;background:#C9D2DC}.bx-fa .dots i.on{background:#FF6B1A}"
+    ".bx-fa .dots{display:flex;gap:5px;justify-content:center;margin-top:9px}.bx-fa .dots i{width:6px;height:6px;border-radius:99px;background:#C9D2DC}.bx-fa .dots i.on{background:#8A5200}"
     +
     "@media (max-width:860px){.bx-fa{left:8px;right:76px;bottom:8px;width:auto;padding:8px 40px 8px 12px;border-radius:14px}.bx-fa .in{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:\"tg go\" \"b go\";column-gap:10px;align-items:center}.bx-fa .tg{grid-area:tg;justify-self:start;font-size:12.5px;padding:3px 8px}.bx-fa img,.bx-fa span.t,.bx-fa .dots{display:none}.bx-fa b{grid-area:b;margin:3px 0 0;font-size:14px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.bx-fa a.go{grid-area:go;margin:0;padding:8px 12px;font-size:13.5px;white-space:nowrap}.bx-fa .x{top:50%;transform:translateY(-50%);right:2px}}"
     +
@@ -132,7 +132,7 @@
       var mail = (S.links && S.links.email) || "";
       box.innerHTML = '<div class="bx-ad"><span class="tg">พื้นที่โฆษณา</span><div><b>' + esc(A.pitch.title
         || "พื้นที่นี้รับโฆษณา") + "</b><span>" + esc(A.pitch.text || "") + "</span></div>" + (mail
-          ? '<a class="go" href="mailto:' + esc(mail) + "?subject=" + encodeURIComponent("สนใจลงโฆษณากับ สร้าง | BUILD TH")
+          ? '<a class="go" href="mailto:' + esc(mail) + "?subject=" + encodeURIComponent("สนใจลงโฆษณากับ BIXBUILD")
           + '">ติดต่อลงโฆษณา</a>' : "") + "</div>";
     }
   }
@@ -187,7 +187,7 @@
       title: A.pitch.title || "พื้นที่นี้รับโฆษณา",
       text: A.pitch.text || "",
       img: "",
-      href: "mailto:" + mail + "?subject=" + encodeURIComponent("สนใจลงโฆษณากับ สร้าง | BUILD TH"),
+      href: "mailto:" + mail + "?subject=" + encodeURIComponent("สนใจลงโฆษณากับ BIXBUILD"),
       cta: "ติดต่อลงโฆษณา",
       out: false,
       rel: ""
@@ -321,8 +321,9 @@
     }
     var w = f && f.querySelector(".wrap");
     if (!w || w.querySelector(".ft-g")) return;
-    var L = S.links || {}, mail = L.email || "", shop = Array.isArray(S.sheets) && S.sheets.length, adOn = !(S.ads
-      && S.ads.on === false);
+    var L = S.links || {}, mail = L.email || "", shop = Array.isArray(S.sheets) && S.sheets.length,
+      adOn = !(S.ads
+        && S.ads.on === false);
     var a = function (p, h, t) {
       return '<li><a href="' + (p === here && h ? "" : p + pv) + (h ? "#" + h : "") + '">' + t + "</a></li>";
     }, col = function (t, items) {
@@ -332,22 +333,31 @@
         + FI[k] + "</svg><span>" + t + "</span></li>";
     };
     var cols = [];
-    if (shop) cols.push(col("ใบตรวจงาน", [a("guide.html", "", "งานไหนใช้ใบไหน"), a("sheets.html", "packs",
-      "แพ็กเกจตามงาน"), a("sheets.html", "list", "เลือกทีละใบ"), a("packages.html", "", "แผนรายปี บริษัท และหน่วยงานรัฐ"),
+    if (shop) cols.push(col("ใบตรวจงาน", [a("guide.html", "", "งานไหนใช้ใบไหน"), a("sheets.html",
+      "packs",
+      "แพ็กเกจตามงาน"), a("sheets.html", "list", "เลือกทีละใบ"), a("packages.html", "",
+        "แผนรายปี บริษัท และหน่วยงานรัฐ"),
       a("index.html", "free", "ใบฟรี ไม่ต้องสมัคร")]));
-    cols.push(col("ความรู้", [a("knowledge.html", "", "ความรู้ทั้งหมด"), a("how.html", "", "วิธีตรวจงานทีละงาน"),
-      a("knowledge.html", "permit", "ขออนุญาตก่อสร้างและโรงงาน"), a("index.html", "episodes", "คลิปทุกตอน")]));
-    cols.push(col("ซื้อและช่วยเหลือ", (shop ? [a("member.html", "", "บัญชีของฉัน และคำสั่งซื้อ"), a("cart.html", "",
+    cols.push(col("ความรู้", [a("knowledge.html", "", "ความรู้ทั้งหมด"), a("how.html", "",
+      "วิธีตรวจงานทีละงาน"),
+      a("knowledge.html", "permit", "ขออนุญาตก่อสร้างและโรงงาน"), a("index.html", "episodes",
+        "คลิปทุกตอน")]));
+    cols.push(col("ซื้อและช่วยเหลือ", (shop ? [a("member.html", "", "บัญชีของฉัน และคำสั่งซื้อ"), a("cart.html",
+      "",
       "ตะกร้า")] : []).concat([a("member.html", "ask", "ติดต่อร้าน")], /^https:\/\//.test(L.line || "")
-        ? ['<li><a href="' + esc(L.line) + '" target="_blank" rel="noopener">LINE' + (L.lineId ? " " + esc(L.lineId) : "")
+        ? ['<li><a href="' + esc(L.line) + '" target="_blank" rel="noopener">LINE' + (L.lineId ? " "
+          + esc(L.lineId) : "")
           + "</a></li>"] : [], mail ? ['<li><a href="mailto:' + esc(mail) + '">' + esc(mail) + "</a></li>"] : [])));
-    cols.push(col("เกี่ยวกับ", [a("index.html", "about", "เกี่ยวกับเรา")].concat(shop ? [a("market.html", "",
-      "ร้านฝากขาย")] : [], [a("trust.html", "", "ความปลอดภัยและลิขสิทธิ์")], adOn && mail ? ['<li><a href="mailto:' + esc(mail)
-        + "?subject=" + encodeURIComponent("สนใจลงโฆษณากับ สร้าง | BUILD TH") + '">ลงโฆษณา</a></li>'] : [])));
+    cols.push(col("เกี่ยวกับ", [a("index.html", "about", "เกี่ยวกับเรา")].concat(shop ? [a("market.html",
+      "",
+      "ร้านฝากขาย")] : [], [a("trust.html", "", "ความปลอดภัยและลิขสิทธิ์")], adOn && mail ? ['<li><a href="mailto:'
+        + esc(mail)
+        + "?subject=" + encodeURIComponent("สนใจลงโฆษณากับ BIXBUILD") + '">ลงโฆษณา</a></li>'] : [])));
     // the notes of the page itself: one stays open, more than one folds
     var own = [].filter.call(w.children, function (e) {
       return e.tagName === "P" && e.textContent.trim() && !e.querySelector("#yr") && !/^©/.test(e.textContent.trim());
-    }), lg = w.querySelector(".langs"), n = own.length > 1 ? el("details", "ft-n", "<summary>ข้อควรทราบ</summary>")
+    }), lg = w.querySelector(".langs"), n = own.length > 1 ? el("details", "ft-n",
+      "<summary>ข้อควรทราบ</summary>")
       : el("div", "ft-n");
     own.forEach(function (p) {
       n.appendChild(p);
@@ -362,10 +372,12 @@
         "ไม่มีคุกกี้โฆษณา ไม่ติดตามข้ามเว็บ")));
     if (n.children.length) w.appendChild(n);
     if (lg) w.appendChild(lg);
-    var p = el("div", "ft-l", "<p><span>© " + new Date().getFullYear() + " BUILD TH</span> <span>สงวนลิขสิทธิ์</span> · <span>ห้ามคัดลอก ดัดแปลง หรือขายต่อโดยไม่ได้รับอนุญาต ไฟล์ฉบับฟรีส่งต่อได้โดยไม่ดัดแปลง</span></p>"
-      + '<p class="bx-fl"><a href="terms.html' + pv + '">ข้อตกลงการใช้งาน</a> <a href="privacy.html' + pv
+    var p = el("div", "ft-l", "<p><span>© " + new Date().getFullYear() + " BIXBUILD</span> <span>สงวนลิขสิทธิ์</span> · <span>ห้ามคัดลอก ดัดแปลง หรือขายต่อโดยไม่ได้รับอนุญาต ไฟล์ฉบับฟรีส่งต่อได้โดยไม่ดัดแปลง</span></p>"
+      + '<p class="bx-fl"><a href="terms.html' + pv + '">ข้อตกลงการใช้งาน</a> <a href="privacy.html'
+      + pv
       + '">นโยบายความเป็นส่วนตัว</a> <a href="trust.html' + pv + '">ลิขสิทธิ์และการอ้างอิง</a>' + (S.consent
-        && S.consent.on === false ? "" : ' <button type="button" data-ck="1">ตั้งค่าคุกกี้</button>') + "</p>");
+        && S.consent.on === false ? "" : ' <button type="button" data-ck="1">ตั้งค่าคุกกี้</button>')
+      + "</p>");
     p.addEventListener("click", function (ev) {
       if (ev.target && ev.target.getAttribute && ev.target.getAttribute("data-ck")) consent(true);
     });
