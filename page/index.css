@@ -162,3 +162,6 @@
   @media (min-width:900px) { .hero .wrap { grid-template-columns:1.15fr .85fr; } .stack { height:330px; max-width:none; margin:0; } .stack img { width:176px; } .stack img:nth-child(1) { left:8%; top:26px; } .stack img:nth-child(3) { left:64%; top:26px; } .eps { grid-template-columns:repeat(5, 1fr); } .dock { display:none; } footer { padding-bottom:36px; } }
   @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } .dock { transition:none; } }
   @media print { .topbar, .dock, .cta, .nav { display:none !important; } body { background:#fff; } }
+/* 11 Dec 2026 (FIX-S19): job pictures in the hero while the clip covers are off */
+.stack.pics img { aspect-ratio:240/170; width:150px; object-fit:contain; background:#fff; }
+@media (min-width:900px) { .stack.pics img { width:210px; } }

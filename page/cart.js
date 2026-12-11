@@ -131,6 +131,19 @@
       + (img ? '<img src="' + esc(img) + '" alt="" loading="lazy" width="794" height="1123">' : DOC_SVG)
       + "</a>";
   }
+  // 11 Dec 2026 (wave 3, FIX-S17): an invite code from a link (cart.js keeps it in this tab) waits for the checkout page
+  function refNote() {
+    var c = "";
+    try {
+      c = sessionStorage.getItem("build_ref") || "";
+    } catch (e) {
+      c = ""; // no storage (private mode): no note
+    }
+    if (!/^FR[A-HJ-NP-Z2-9]{8}$/.test(c)) return "";
+    return '<p class="note" id="refnote"><span>โค้ดชวนเพื่อนจากลิงก์ที่คุณเปิด</span> <b data-noi18n="1">'
+      + esc(c)
+      + "</b> · <span>ระบบใส่ให้ในขั้นชำระเงิน และตรวจสิทธิ์ตอนนั้น</span></p>";
+  }
   function draw() {
     var ids = B.cart.get();
     if (!ids.length) {
@@ -200,7 +213,11 @@
       +
       '<a class="b pri" href="' + L("checkout.html") + '"' + (blocked || !total ? ' aria-disabled="true" data-block="1"' : "")
       + ">ดำเนินการชำระเงิน →</a>" +
-      '<p class="note">เลือกวิธีชำระเงินในขั้นถัดไป · เอกสารทุกหน้ามีชื่อผู้ได้รับสิทธิ์และเลขสิทธิ์ · เปิดใช้ได้ทุกเมื่อ</p>'
+      /* 11 Dec 2026 (wave 3): pay.transfer false = no bank transfer. The note names no method (the methods are on the checkout
+         page, pay.js LABEL; what the Stripe page offers is set in the shop's Stripe account) */
+      '<p class="note" id="paynote">' + (B.P && B.P.transfer === false ? "ชำระออนไลน์ในขั้นถัดไป ผ่านหน้าของผู้ให้บริการรับชำระ · เอกสารทุกหน้ามีชื่อผู้ได้รับสิทธิ์และเลขสิทธิ์ · เปิดใช้ได้ทุกเมื่อ"
+        : "เลือกวิธีชำระเงินในขั้นถัดไป · เอกสารทุกหน้ามีชื่อผู้ได้รับสิทธิ์และเลขสิทธิ์ · เปิดใช้ได้ทุกเมื่อ")
+      + "</p>" + refNote()
       +
       (me ? '<p class="note">ราคาคิดตามสิทธิ์ที่บัญชี ' + '<span data-noi18n="1">' + esc(me.member.email
         || me.member.name) + "</span>" + " มีอยู่แล้ว</p>" : '<p class="note">มีบัญชีอยู่แล้ว: ระบบตรวจใบที่คุณมีแล้วตอนชำระเงิน</p>')

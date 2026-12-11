@@ -7,7 +7,7 @@
       if (d) S = JSON.parse(d);
     }
   } catch (e) {}
-    var L = S.links || {}, B = S.brand || {};
+    var L = (window.siteLinks ? window.siteLinks() : S.links) || {}, B = S.brand || {};
   var $ = function (id) {
     return document.getElementById(id);
   };
@@ -39,7 +39,7 @@
       || "")) : "";
   };
   var PLAT = [["tiktok", "TikTok", "TT"], ["youtube", "YouTube", "YT"], ["facebook", "Facebook",
-    "FB"], ["instagram", "Instagram", "IG"], ["threads", "Threads", "TH"], ["x", "X", "X"]];
+    "FB"], ["instagram", "Instagram", "IG"], ["x", "X", "X"]];
   var ext = ' target="_blank" rel="noopener"';
   /* 21 Nov 2026 (owner order): items that are not open yet ("เร็ว ๆ นี้") are hidden from customers.
      The admin preview (?preview=1 with an admin pass, mode.js) still shows them, so the shop can check them before opening. */
@@ -108,10 +108,14 @@
     + ((S.sheets || []).filter(function (x) {
       return x.free && x.hidden !== true;
     }).length || 29) + "</b>ใบตรวจงานฟรี</li>";
-  var st = shown.concat(eps).filter(function (e) {
+  /* 11 Dec 2026 (FIX-S01, FIX-S19): the clip covers carry the old logo and Thai text, and media work is paused (D5).
+     While SITE.mediaCovers is false the hero shows job pictures and the episode cards show no cover. */
+  var COV = S.mediaCovers !== false || ADM;
+  var st = COV ? shown.concat(eps).filter(function (e) {
     return e.cover;
-  });
+  }) : [{ cover: "img/ui/job-building.svg" }, { cover: "img/ui/job-concrete.svg" }, { cover: "img/ui/job-handover.svg" }];
   var pick = [st[3] || st[0], st[0], st[7] || st[1]].filter(Boolean);
+  $("stack").className = COV ? "stack" : "stack pics";
   $("stack").innerHTML = pick.map(function (e) {
     return '<img src="' + esc(e.cover) + '" alt="" loading="lazy">';
   }).join("");
@@ -122,10 +126,23 @@
   }, jobs = (BU.bundles || []).filter(function (x) {
     return x.aud && x.aud !== "job" && Array.isArray(x.items);
   });
+  /* 7 Dec 2026 (SL-01, owner: every topic its own picture): the job cards, the sheet box and the shop cards take their pictures
+     from the one map page/jobpics.js (tools_v10\gen_job_pics.ps1). Without the map the cards keep the strips of check-point pictures. */
+  var JP = window.BUILD_JOBPIC || null;
+  function jpImg(p) {
+    return '<img src="' + esc(p.src) + '" alt="' + esc(p.alt) + '" width="240" height="170" loading="lazy" decoding="async">';
+  }
+  function jobPics(x, n) { // the own picture of a pack, or up to n different job pictures of its sheets (11 Dec 2026: JP.strip)
+    var p = JP && JP.forItem(x.id);
+    if (p) return '<span class="pics">' + jpImg(p) + "</span>";
+    if (!JP || !JP.strip) return picsOf(x, n);
+    var out = JP.strip(x.items, n);
+    return out.length ? '<span class="pics">' + out.map(jpImg).join("") + "</span>" : picsOf(x, n);
+  }
   if ($("joblist")) $("joblist").innerHTML = jobs.map(function (x) {
     return '<a class="card job" href="guide.html' + (pv ? pv + "&" : "?") + "for=" + encodeURIComponent(x.id)
       + '">'
-      + picsOf(x, 3) + "<b>" + esc(x.who || x.title) + "</b><small><span>" + esc(x.title)
+      + jobPics(x, 3) + "<b>" + esc(x.who || x.title) + "</b><small><span>" + esc(x.title)
       + "</span> · <span>"
       + x.items.length + "</span> <span>ใบ</span></small></a>";
   }).join("");
@@ -139,7 +156,6 @@
     youtube: "Shorts และคลิปรวมตอน",
     facebook: "Reels และตอบคำถาม",
     instagram: "Reels",
-    threads: "โพสต์สั้นและภาพเบื้องหลัง",
     x: "ข่าวและเกร็ดสั้น"
   };
   $("channels").innerHTML = PLAT.filter(function (p) {
@@ -216,7 +232,7 @@
     }).sort(function (a, b) {
       return a - b;
     })[0];
-    $("sheetbox").innerHTML = picsOf({
+    $("sheetbox").innerHTML = jobPics({
       items: shs.map(function (x) {
         return x.id;
       })
@@ -259,7 +275,7 @@
       var w = links(e.watch, "p"), s = links(e.song, "");
       var badge = w ? '<span class="pill ok">ดูได้แล้ว</span>' : (notYet(e) ? '<span class="pill"><span>ปล่อย</span> '
         + airText(e) + "</span>" : '<span class="pill gray">เร็ว ๆ นี้</span>');
-      return '<article class="card ep"><div class="im">' + (e.cover ? '<img src="' + esc(e.cover)
+      return '<article class="card ep"><div class="im">' + (COV && e.cover ? '<img src="' + esc(e.cover)
         + '" alt="' + esc(e.title) + '" loading="lazy" width="360" height="480">' : "") + badge
         + '</div><div class="tx"><h3>' + esc(e.title) + '</h3><div class="meta">'
         + esc(e.topic || "") + (e.date && !notYet(e) ? " · " + fmt(e.date) : "") + "</div>" + (w ? '<div class="acts">'
@@ -307,7 +323,10 @@
     var open = ok(x.url), pg = /^[a-z0-9_-]+\.html(#[\w-]+)?$/i.test(x.page || "") ? x.page : "",
       live = open || !!pg;
     if (live && x.points) { // 30 Nov 2026 (owner): easy to read: a picture, for whom, 3 points, the price, one button
-      var pics = x.img ? '<span class="pics"><img src="' + esc(x.img) + '" alt="" loading="lazy" width="240" height="170"></span>' : '<span class="fan">'
+      // 7 Dec 2026 (SL-01): a shop card named in the map (by its page) has its own picture instead of the fan of free sheets
+      var own = JP && JP.shop && JP.shop[x.page] ? JP.of(JP.shop[x.page]) : null;
+      var pics = own ? '<span class="pics">' + jpImg(own) + "</span>" : x.img ?'<span class="pics"><img src="'
+        + esc(x.img) + '" alt="" loading="lazy" width="240" height="170"></span>' : '<span class="fan">'
         + (x.pics || []).map(function (id) {
           return '<img src="sheets/thumb/BUILD_' + esc(id) + '_free' + (hotTH ? "" : "_EN") + '.jpg" alt="" loading="lazy" width="420" height="594">';
         }).join("") + "</span>";
@@ -371,51 +390,38 @@
   sc.type = "application/ld+json";
   sc.textContent = JSON.stringify(ld);
   document.head.appendChild(sc);
-  var ga = S.site && S.site.ga4;
-  window.BUILD_GA = function () {
-    if (window.gtag || !/^G-[A-Z0-9]{6,}$/.test(ga || "")) return;
-    var g = document.createElement("script");
-    g.async = true;
-    g.src = "https://www.googletagmanager.com/gtag/js?id=" + ga;
-    document.head.appendChild(g);
-    window.dataLayer = window.dataLayer || [];
-    window.gtag = function () {
-      dataLayer.push(arguments);
-    };
-    gtag("js", new Date());
-    gtag("config", ga);
-    document.addEventListener("click", function (ev) {
-      var a = ev.target.closest("a[href^='http']");
-      if (a) gtag("event", "outbound_click", {
-        link_url: a.href,
-        link_text: (a.textContent || "").trim().slice(0, 60)
-      });
+  /* 11 Dec 2026 (07a wave 3): GA4 starts only through stat.js, whose BUILD_GA checks the consent, Do Not Track, Global
+     Privacy Control and the CSP of the page. This page no longer starts GA4 by itself; it only sends the outbound-click
+     event when GA4 already runs. */
+  document.addEventListener("click", function (ev) {
+    if (typeof window.gtag !== "function") return;
+    var a = ev.target && ev.target.closest ? ev.target.closest("a[href^='http']") : null;
+    if (a) window.gtag("event", "outbound_click", {
+      link_url: a.href,
+      link_text: (a.textContent || "").trim().slice(0, 60)
     });
-  }; /* สถิติเริ่มเมื่อผู้ชมกดยอมรับในแถบแจ้งเท่านั้น (extras.js) */
-  try {
-    if (localStorage.getItem("build_consent") === "all") window.BUILD_GA();
-  } catch (e) {}
-    /* 6 Dec 2026 (S3) R2-10: the browser jumps to #about or #episodes before this script, the pictures and the translation
+  });
+  /* 6 Dec 2026 (S3) R2-10: the browser jumps to #about or #episodes before this script, the pictures and the translation
      have filled the page, so the section moves away. Jump again when the page has its final size, unless the person has scrolled. */
-    (function () {
-      var id = "", moved = false;
-      try {
-        id = decodeURIComponent((location.hash || "").slice(1));
-      } catch (e) {}
-        if (!/^[\w-]+$/.test(id)) return;
-      ["wheel", "touchmove", "keydown", "mousedown"].forEach(function (t) {
-        window.addEventListener(t, function () {
-          moved = true;
-        }, { passive: true, once: true });
-      });
-      function go() {
-        var t = document.getElementById(id);
-        if (moved || !t || t.hidden || !t.offsetParent) return;
-        t.scrollIntoView({ block: "start", behavior: "instant" });
-      }
-      window.addEventListener("load", go);
-      document.addEventListener("build-i18n-done", go);
-      if (document.fonts && document.fonts.ready) document.fonts.ready.then(go);
-      setTimeout(go, 1500);
-    })();
+  (function () {
+    var id = "", moved = false;
+    try {
+      id = decodeURIComponent((location.hash || "").slice(1));
+    } catch (e) {}
+      if (!/^[\w-]+$/.test(id)) return;
+    ["wheel", "touchmove", "keydown", "mousedown"].forEach(function (t) {
+      window.addEventListener(t, function () {
+        moved = true;
+      }, { passive: true, once: true });
+    });
+    function go() {
+      var t = document.getElementById(id);
+      if (moved || !t || t.hidden || !t.offsetParent) return;
+      t.scrollIntoView({ block: "start", behavior: "instant" });
+    }
+    window.addEventListener("load", go);
+    document.addEventListener("build-i18n-done", go);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(go);
+    setTimeout(go, 1500);
+  })();
 })();

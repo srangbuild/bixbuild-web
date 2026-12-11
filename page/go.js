@@ -1,5 +1,5 @@
 // ลิงก์สั้นของช่อง: go.html?to=<ปลายทาง>&from=<ที่มา>
-// ปลายทาง: line, tiktok, youtube, facebook, instagram, x, naihang · E01 (ตอน) · E01s (เวอร์ชันเพลง) · free-<id> (เช็กลิสต์) · shop-1, service-1 (ลำดับในรายการ)
+// ปลายทาง: line, tiktok, youtube, facebook, instagram, x · E01 (ตอน) · E01s (เวอร์ชันเพลง) · free-<id> (เช็กลิสต์) · shop-1, service-1 (ลำดับในรายการ)
 // เปลี่ยนปลายทางได้ที่ data.js ที่เดียว ลิงก์ที่แปะไว้ในโปรไฟล์และคำอธิบายคลิปไม่ต้องแก้
 (function () {
   "use strict";

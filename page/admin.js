@@ -1,6 +1,8 @@
 (function () {
   "use strict";
-  var NEED_API = "2026-12-06b"; // รุ่นล่าสุดของ รายได้\หลังบ้านสมาชิก\Code.gs (แก้ทุกครั้งที่เปลี่ยน VERSION ในไฟล์นั้น) · 6 Dec 2026 (S2c): service 'BIXBUILD member', sender name BIXBUILD and new receipts named BIXBUILD need 2026-12-06a · 6 Dec 2026 (BX): new order numbers BX-yyMMdd-nnn need 2026-12-06b
+  // 7 Dec 2026 (SL-12): the refund scan from Stripe (adminRefundScan) and the list of rights that stay after a refund
+  // (still) need 2026-12-07a
+  var NEED_API = "2026-12-07a"; // รุ่นล่าสุดของ รายได้\หลังบ้านสมาชิก\Code.gs (แก้ทุกครั้งที่เปลี่ยน VERSION ในไฟล์นั้น) · 6 Dec 2026 (S2c): service 'BIXBUILD member', sender name BIXBUILD and new receipts named BIXBUILD need 2026-12-06a · 6 Dec 2026 (BX): new order numbers BX-yyMMdd-nnn need 2026-12-06b
   // 21 Nov 2026 (R3): the working copy of this device has its own key · build_site_draft now belongs to mode.js (preview) and the local test pages
   var KEY = "build_admin_work";
   try {
@@ -38,7 +40,7 @@
     }
   } catch (e) {}
     function shape() {
-      ["brand", "site", "links", "announce", "posts", "member", "pay"].forEach(function (k) {
+      ["brand", "site", "links", "linksEn", "announce", "posts", "member", "pay"].forEach(function (k) {
         if (!S[k] || typeof S[k] !== "object") S[k] = {};
       });
       ["episodes", "freebies", "products", "services", "shop", "music", "faq", "botfaq", "notices",
@@ -100,11 +102,15 @@
       "ตารางลงคลิป (เวลาไทย · หน้าเว็บแปลงเป็นเวลาของผู้ชมเอง)"], ["about", "แนะนำช่อง 1–2 บรรทัด",
         "long"]],
     links: [["tiktok", "TikTok", "url"], ["youtube", "YouTube", "url"], ["facebook", "Facebook",
-      "url"], ["instagram", "Instagram", "url"], ["x", "X", "url"], ["threads", "Threads", "url"], ["spotify",
+      "url"], ["instagram", "Instagram", "url"], ["x", "X", "url"], ["spotify",
         "Spotify (เพลงของช่อง)", "url"], ["line",
           "LINE: ลิงก์เพิ่มเพื่อน (ขึ้นต้น https://lin.ee/ หรือ https://line.me/)", "url"], ["lineId",
-            "LINE ID ที่ขึ้นต้นด้วย @"], ["email", "อีเมลติดต่องานและสปอนเซอร์"], ["naihang",
-              "เพจ นายห้าง AI Network", "url"]],
+            "LINE ID ที่ขึ้นต้นด้วย @"], ["email", "อีเมลติดต่องานและสปอนเซอร์"]],
+    // 11 Dec 2026 (wave 3): channels for visitors outside Thailand (English pages read linksEn)
+    linksEn: [["tiktok", "TikTok", "url"], ["youtube", "YouTube", "url"], ["facebook", "Facebook",
+      "url"], ["instagram", "Instagram", "url"], ["x", "X", "url"], ["spotify", "Spotify", "url"], ["line",
+        "LINE: ลิงก์เพิ่มเพื่อน", "url"], ["lineId", "LINE ID ที่ขึ้นต้นด้วย @"], ["email",
+          "อีเมลติดต่อ (ภาษาอังกฤษ)"]],
     site: [["url", "ที่อยู่เว็บหลังเผยแพร่ (https://…)", "url"], ["ga4",
       "รหัส Google Analytics 4 (รูปแบบ G-XXXXXXX) ถ้าต้องการสถิติ"]],
     announce: [["on", "เปิดแถบประกาศบนสุดของเว็บ", "bool"], ["text", "ข้อความประกาศ"], ["url",
@@ -121,10 +127,11 @@
         "ชวนเพิ่มเพื่อน LINE OA ตอนเข้าสู่ระบบด้วย LINE (พิมพ์ normal หรือ aggressive · เว้นว่าง = ไม่ชวน · ต้องผูก LINE OA กับ Login channel ก่อน)"],
       ["perks", "สิทธิ์สมาชิก (บรรทัดละ 1 ข้อ ใส่เฉพาะสิ่งที่ให้ได้จริง)", "lines"], ["consent",
         "ข้อความขอความยินยอมตอนสมัคร", "long"]],
-    pay: [["on", "เปิดรับชำระเงิน (โอนแล้วแนบสลิป และชำระออนไลน์ถ้าใส่คีย์ Opn)", "bool"], ["transfer",
+    // 7 Dec 2026 (SL-11): the two labels below no longer say that slip payment is the fallback (it is off now)
+    pay: [["on", "เปิดรับชำระเงิน (ทุกช่องทางที่เปิดไว้ในช่องด้านล่าง)", "bool"], ["transfer",
       "แสดงช่องทาง โอนเงินแล้วแนบสลิป ให้ลูกค้า (ไม่ติ๊ก = ซ่อนจากลูกค้า · แอดมินยังเห็นและทดสอบได้ในโหมดดูตัวอย่าง)",
       "bool"], ["opnKey",
-        "Opn Payments public key ขึ้นต้น pkey_ (ชำระด้วยบัตร พร้อมเพย์ ทรูมันนี่ ระบบตรวจยอดเอง · เว้นว่าง = โอนแล้วแนบสลิปอย่างเดียว · ห้ามใส่คีย์ลับ skey_ ที่นี่)",
+        "Opn Payments public key ขึ้นต้น pkey_ (ชำระด้วยบัตร พร้อมเพย์ ทรูมันนี่ ระบบตรวจยอดเอง · เว้นว่าง = ไม่ใช้ Opn · ห้ามใส่คีย์ลับ skey_ ที่นี่)",
         "", "full"], ["methods",
           "ช่องทางชำระออนไลน์ที่แสดงบนเว็บ บรรทัดละ 1 · เว็บแสดงเฉพาะช่องทางที่บัญชี Opn เปิดอยู่จริงให้เอง (promptpay พร้อมเพย์ · card บัตร · googlepay · alipay · stripe · paypal · wechat_pay · alipay_hk · kakaopay · touch_n_go · installment ผ่อนชำระ · mobile_banking_kbank / _scb / _bbl / _bay / _ktb แอปธนาคาร · truemoney_jumpapp · rabbit_linepay · shopeepay · grabpay)",
           "lines", "full"], ["bankMin",
@@ -484,7 +491,7 @@
       if (o && typeof o === "object") Object.keys(o).forEach(function (k) {
         walk(o[k], p + "." + k);
       });
-      else if (typeof o === "string" && /(^|\.)(url|tiktok|youtube|facebook|instagram|x|line|naihang)$/.test(p)
+      else if (typeof o === "string" && /(^|\.)(url|tiktok|youtube|facebook|instagram|x|line|spotify)$/.test(p)
         && o && !ok(o)) bad.push(p.slice(1));
     })(S, "");
     add(bad.length ? "no" : "ok", "รูปแบบลิงก์", bad.length ? "ลิงก์ที่ไม่ได้ขึ้นต้นด้วย https:// : "
@@ -503,10 +510,14 @@
       var lo = ["googleClientId", "lineChannelId", "facebookAppId", "tiktokClientKey"].filter(function (k) {
         return S.member[k];
       });
-      add(/^skey_/.test(String(S.pay.opnKey || "")) ? "no" : /^pkey_/.test(String(S.pay.opnKey || ""))
-        ? "ok" : "wa", "ชำระออนไลน์ (Opn Payments)", /^skey_/.test(String(S.pay.opnKey || "")) ? "ช่องนี้มีคีย์ลับ skey_ ลบออกทันที ห้ามขึ้นเว็บ · คีย์ลับใส่ใน Script properties ชื่อ OPN_SKEY เท่านั้น" : /^pkey_/.test(String(S.pay.opnKey
+      // 7 Dec 2026 (SL-11): the Opn row shows only while an Opn channel is on; a secret key in the file always shows
+      var skey = /^skey_/.test(String(S.pay.opnKey || ""));
+      if (skey || opnOn()) add(skey ? "no" : /^pkey_/.test(String(S.pay.opnKey || ""))
+        ? "ok" : "wa", "ชำระออนไลน์ (Opn Payments)", skey ? "ช่องนี้มีคีย์ลับ skey_ ลบออกทันที ห้ามขึ้นเว็บ · คีย์ลับใส่ใน Script properties ชื่อ OPN_SKEY เท่านั้น" : /^pkey_/.test(String(S.pay.opnKey
           || "")) ? (/^pkey_test_/.test(S.pay.opnKey) ? "คีย์ทดสอบ ยังไม่ตัดเงินจริง" : "คีย์จริง")
-        + " · ต้องใส่ OPN_SKEY ใน Script properties ด้วย" : "ยังไม่ใส่คีย์ ลูกค้าชำระด้วยการโอนแล้วแนบสลิปได้ตามเดิม · สมัคร Opn Payments ตามคู่มือ");
+        + " · ต้องใส่ OPN_SKEY ใน Script properties ด้วย" : "ยังไม่ใส่คีย์ · สมัคร Opn Payments ตามคู่มือ");
+      add(payNames().length ? "ok" : "wa", "ช่องทางชำระที่ลูกค้าเห็น", payNames().length ? esc(payNames().join(" · "))
+        : "ยังไม่เปิดช่องทางใด · ตั้งในแท็บ สมาชิกและชำระเงิน");
       add(lo.length ? "ok" : "wa", "เข้าสู่ระบบด้วย Google LINE Facebook TikTok: เปิด " + lo.length
         + " จาก 4", lo.length < 4 ? "ทำตามคู่มือ รายได้\\หลังบ้านสมาชิก\\ติดตั้งหลังบ้านสมาชิก.md ส่วนที่ 2 · ปุ่มที่ยังไม่ตั้งจะไม่แสดง สมัครด้วยอีเมลได้เสมอ" : "");
       /* 27 Nov 2026: the transfer channel is hidden (pay.transfer false), so the bank data left data.js (a public file).
@@ -524,7 +535,7 @@
           ? "เปิดช่องทางโอนเงิน แต่ยังไม่ใส่ชื่อบัญชี หรือยังไม่มีเลขบัญชีและรูปคิวอาร์" : sl
           ? "พร้อมขาย" : "ยังไม่เปิดขายใบใด") : "ใบที่เปิดขายได้ต้องตรวจรายการแล้วเท่านั้น");
     }
-    return todayCard() + siteCard() + linksCard() + '<div class="card"><h2>ความพร้อมของเว็บ</h2><p class="hint">ตรวจจากข้อมูลที่กรอกไว้ตอนนี้</p><ul class="chk">'
+    return ccLinkCard() + todayCard() + siteCard() + linksCard() + '<div class="card"><h2>ความพร้อมของเว็บ</h2><p class="hint">ตรวจจากข้อมูลที่กรอกไว้ตอนนี้</p><ul class="chk">'
       + rows.join("") + "</ul></div>" +
       '<div class="card"><h2>วิธีใช้ 4 ขั้น</h2><ul class="chk"><li><span>1</span><span>แก้ข้อมูลในแท็บด้านบน<small>ระบบจำร่างไว้ในเครื่องนี้ให้เอง ปิดหน้าแล้วเปิดใหม่ยังอยู่</small></span></li><li><span>2</span><span>กด “บันทึกร่าง” แล้ว “ดูตัวอย่าง”<small>ร่างอยู่บนหลังบ้าน ลูกค้ายังไม่เห็น · แท็บตัวอย่างมีแถบสีเขียว “โหมดพรีวิว” · ทดลองซื้อ X-05 ในแท็บนั้นได้</small></span></li><li><span>3</span><span>กด “เผยแพร่”<small>ยืนยัน 2 ครั้ง · ฉบับเดิมถูกเก็บไว้ กด “ย้อนกลับ” ได้ทันทีถ้าพบปัญหา · ต้องใส่ GITHUB_TOKEN ใน Script properties (ข้อ D15) · ถ้ายังไม่ใส่ ให้กด “ดาวน์โหลด data.js” แล้วอัปโหลดเอง</small></span></li><li><span>4</span><span>รอราว 1–2 นาที แล้วเปิดเว็บดู<small>ปิดปรับปรุงได้ที่การ์ด “ร่าง · เผยแพร่ · ปิดปรับปรุง” ด้านบน · ประวัติการแก้ทุกครั้งอยู่ใน GitHub</small></span></li></ul></div>';
   }
@@ -686,6 +697,7 @@
 
   // ----- ร้าน: คำสั่งซื้อ ยอดขาย สมาชิก คำถาม สต็อก (ต่อหลังบ้าน Code.gs ด้วยรหัสหลังบ้าน) -----
   var SHOP = null, shopErr = "", shopBusy = false, shopFilter = "ต้องทำ", shopQ = "", AK = "build_admin_key";
+  var shopGrp = ""; // 11 Dec 2026 (wave 3): order group chip (" = all)
   var STN = {
     "รอชำระ": "wait",
     "รอตรวจ": "check",
@@ -694,6 +706,28 @@
     "ยกเลิก": "cancel",
     "คืนเงิน": "cancel" // 4 Dec 2026 (S1): refunded order, same look as a cancelled order
   };
+  // 7 Dec 2026 (SL-11): the payment flags of data.js (S = the copy being edited). Texts about slip payment and Opn
+  // show only while these flags say the channel is on (now: pay.transfer false, methods ["stripe"]).
+  var NOT_OPN = ["stripe", "paypal", "lemon"];
+  function payMethods() {
+    return S.pay && Array.isArray(S.pay.methods) ? S.pay.methods : [];
+  }
+  function slipOn() {
+    return !(S.pay && S.pay.transfer === false);
+  }
+  function opnOn() {
+    return payMethods().some(function (m) {
+      return NOT_OPN.indexOf(String(m)) < 0;
+    });
+  }
+  // the channels a customer sees, in plain words
+  function payNames() {
+    var nm = { stripe: "บัตรผ่าน Stripe", paypal: "PayPal", lemon: "Lemon Squeezy" }, out = payMethods().map(function (m) {
+      return nm[m] || String(m) + " (Opn)";
+    });
+    if (slipOn()) out.unshift("โอนเงินแล้วแนบสลิป");
+    return out;
+  }
   // หลังบ้านออนไลน์ (27 ต.ค. 2026): ไม่จำรหัสหลังบ้านในเครื่องแล้ว · เข้าระบบครั้งเดียวได้บัตรผ่านชั่วคราว เก็บในแท็บนี้เท่านั้น (ปิดแท็บ = ออกจากระบบ)
   try {
     localStorage.removeItem(AK);
@@ -724,23 +758,56 @@
       return "";
     }
   }
+  // 11 Dec 2026 (wave 3, owner D17): 4 roles; manager added
+  var ROLE_TH = {
+    owner: "เจ้าของร้าน",
+    manager: "ผู้จัดการ",
+    staff: "พนักงาน",
+    viewer: "ดูอย่างเดียว"
+  },
+    ROLE_RANK = { viewer: 1, staff: 2, manager: 3, owner: 4 };
   function roleTh(r) {
-    return { owner: "เจ้าของร้าน", staff: "พนักงาน", viewer: "ดูอย่างเดียว" }[r] || "";
+    return ROLE_TH[r] || "";
+  }
+  function curRole() {
+    return SHOP && SHOP.role ? SHOP.role : tokRole();
   }
   function isOwner() {
-    var r = SHOP && SHOP.role ? SHOP.role : tokRole();
+    var r = curRole();
     return r ? r === "owner" : !live();
   }
-  function tokSet(t, who, role) {
+  // manager or owner (coupon changes, full customer e-mails); the demo page has no role and acts as the owner
+  function isMgr() {
+    var r = curRole();
+    return r ? (ROLE_RANK[r] || 0) >= 3 : !live();
+  }
+  // 11 Dec 2026 (wave 3): the tabs of this login from the back end (login answer, then adminSummary) · null = not
+  // known (demo page or an older back end): then only the owner rule hides tabs
+  // The stored list is bound to its token ({k: hash of the token, t: tabs}), so a list of an earlier login is never used.
+  var TT = "build_admin_tabs";
+  function srvTabs() {
+    if (SHOP && SHOP.tabs instanceof Array) return SHOP.tabs;
+    try {
+      var j = JSON.parse(sessionStorage.getItem(TT) || "null"), t = tokGet();
+      return t && j && j.k === hashOf(t) && j.t instanceof Array ? j.t : null;
+    } catch (e) {
+      return null;
+    }
+  }
+  function tokSet(t, who, role, tabs) {
     try {
       if (t) {
         sessionStorage.setItem(TK, t);
         sessionStorage.setItem(TW, who || "");
         sessionStorage.setItem(TR, role || "");
+        if (tabs instanceof Array) sessionStorage.setItem(TT, JSON.stringify({ k: hashOf(t), t: tabs.slice(0,
+          20).map(String) }));
+        else if (tabs !== undefined) sessionStorage.removeItem(TT);
       } else {
         sessionStorage.removeItem(TK);
         sessionStorage.removeItem(TW);
         sessionStorage.removeItem(TR);
+        sessionStorage.removeItem(TT);
       }
     } catch (e) {}
   }
@@ -761,10 +828,12 @@
     });
     if (tokGet()) d.adminToken = tokGet();
     return BB().callAdmin(action, d, "").catch(function (e) {
-      if (/หมดเวลาเข้าหลังบ้าน/.test(e.message || "")) {
+      if (/หมดเวลาเข้าหลังบ้าน|ครบเวลาเข้าหลังบ้าน/.test(e.message || "")) { // 11 Dec 2026 (wave 3): 12-hour limit and sign out everywhere
         tokSet("");
         SHOP = null;
+        refundNote = []; // 7 Dec 2026 (SL-12): the last refund result is owner data too
         ccReset(); // 6 Dec 2026 (OWN-15): owner data does not stay in memory after the session ends
+        w3Reset();
         loginErr = e.message;
         render();
       }
@@ -801,7 +870,10 @@
       SHOP._at = new Date().toISOString();
       CR = r.chats || null;
       shopBusy = false;
-      if (SHOPTABS.indexOf(tab) >= 0) render();
+      // 7 Dec 2026 (SL-11 / D13): on another tab only the tab bar is drawn again (to-do counts, role),
+      // so text typed in the command center stays. A role that is not owner leaves the command center at once.
+      if (SHOPTABS.indexOf(tab) >= 0 || tab === "cc" && !isOwner()) render();
+      else navDraw();
     })
       .catch(function (e) {
         shopErr = e.message || "โหลดไม่สำเร็จ";
@@ -809,11 +881,80 @@
         if (SHOPTABS.indexOf(tab) >= 0) render();
       });
   }
+  // 7 Dec 2026 (SL-12): result of the last refund action, shown above the order list until the next refund action.
+  // A toast is gone in 2 seconds, too short to read a list of orders. Plain text only; drawn through esc().
+  var REFUND_API = "2026-12-07a", refundNote = [];
+  function refundApiOk() {
+    return !!(SHOP && SHOP.setup && String(SHOP.setup.version || "") >= REFUND_API);
+  }
+  // 7 Dec 2026 (SL-14 / D3): an order that is a company seat (method seat; the 07a summary also gives kind ที่นั่ง)
+  function isSeat(o) {
+    return !!o && (o.method === "seat" || o.kind === "ที่นั่ง");
+  }
+  function textList(a) { // an answer field that should be a list of short texts
+    return (a instanceof Array ? a : []).map(function (x) {
+      return String(x && typeof x === "object" ? x.id || x.order || "" : x == null ? "" : x);
+    }).filter(String).slice(0, 40);
+  }
+  function refundNoteHtml() {
+    return refundNote.length ? '<div class="hint" role="status" style="margin:0 0 10px">' + refundNote.map(function (t,
+      i) {
+        return (i ? "" : "<b>") + esc(t) + (i ? "" : "</b>");
+      }).join("<br>") + "</div>" : "";
+  }
+  // the sheets of a refunded order that the buyer still holds from another paid order or a plan (back end: still)
+  function refundStillNote(id, r) {
+    var still = textList(r && r.still);
+    refundNote = still.length ? ["คืนเงิน " + id + " แล้ว · ลูกค้ายังมีสิทธิ์ใบเดียวกันจากคำสั่งซื้ออื่นหรือแผนที่ชำระแล้ว "
+      + still.length + " รายการ (ถ้าต้องถอนด้วย ให้คืนเงินคำสั่งซื้อนั้น)"].concat(still) : [];
+    return still.length;
+  }
+  // owner asks the back end to look for refunds made in Stripe that the 10-minute check did not see (old refunds)
+  function refundScan() {
+    if (shopBusy) return;
+    if (!refundApiOk()) {
+      toast("หลังบ้านรุ่น " + ((SHOP && SHOP.setup && SHOP.setup.version) || "เก่า") + " ยังตรวจการคืนเงินย้อนหลังไม่ได้ · วาง Code.gs รุ่น "
+        + REFUND_API + " แล้ว Deploy เป็น New version");
+      return;
+    }
+    if (!confirm("ตรวจการคืนเงินที่ทำใน Stripe ย้อนหลัง 60 วัน?\n\nคำสั่งซื้อที่คืนเงินแล้ว (เต็มจำนวนหรือบางส่วน) ระบบถอนสิทธิ์เอกสารและส่งอีเมลแจ้งลูกค้าตามปกติ · ย้อนกลับจากหน้านี้ไม่ได้")) return;
+    shopBusy = true;
+    toast("กำลังตรวจการคืนเงินจาก Stripe…");
+    adm("adminRefundScan", {}).then(function (r) {
+      r = r || {};
+      shopBusy = false;
+      var ids = textList(r.orders || r.ids || (r.removed instanceof Array ? r.removed : [])), n = function (v) {
+        return v instanceof Array ? v.length : +v || 0;
+      };
+      // 11 Dec 2026 (D1): a part refund now removes the rights too; the back end counts it in removed and in partial
+      refundNote = ["ตรวจการคืนเงินจาก Stripe แล้ว · พบ " + n(r.found) + " รายการ · ถอนสิทธิ์ " + n(r.removed)
+        + " คำสั่งซื้อ (ในนั้นคืนบางส่วน " + n(r.partial) + ") · ข้าม " + n(r.skipped)].concat(ids.length
+          ? ["คำสั่งซื้อที่ถอนสิทธิ์: " + ids.join(" ")] : []);
+      // 7 Dec 2026 (SL-12): the back end says when the scan is not complete (more = older refunds not read,
+      // error = Stripe stopped part way). Say so, or the owner believes every old refund was handled.
+      if (r.more) refundNote.push("ยังมีรายการคืนเงินที่เก่ากว่านี้ที่ยังไม่ได้อ่าน · กดตรวจอีกครั้ง");
+      if (r.error) refundNote.push("อ่านจาก Stripe ไม่ครบ: " + String(r.error).slice(0, 80) + " · กดตรวจอีกครั้ง");
+      toast((r.more || r.error ? "ตรวจแล้ว (ยังไม่ครบ)" : "ตรวจแล้ว") + " · ถอนสิทธิ์ " + n(r.removed)
+        + " คำสั่งซื้อ");
+      shopLoad();
+    }).catch(function (e) {
+      shopBusy = false;
+      var m = String((e && e.message) || "");
+      // an older back end does not know the action
+      toast(/ไม่รู้จัก|unknown|not found|ไม่พบคำสั่ง/i.test(m) ? "หลังบ้านยังไม่มีคำสั่งนี้ · วาง Code.gs รุ่น "
+        + REFUND_API
+        + " แล้ว Deploy เป็น New version" : m || "ตรวจไม่สำเร็จ");
+    });
+  }
   function shopAct(action, data, okText) {
     if (shopBusy) return;
     shopBusy = true;
     adm(action, data).then(function (r) {
       shopBusy = false;
+      // 11 Dec 2026 (wave 3): okText may be a function of the answer (the request toast reads mailed)
+      if (typeof okText === "function") okText = okText(r || {});
+      // 7 Dec 2026 (SL-12): after a refund, say when the buyer keeps the same sheets from another order
+      if (data && data.status === "คืนเงิน" && refundStillNote(data.order, r)) okText += " · ลูกค้ายังมีสิทธิ์จากคำสั่งซื้ออื่น ดูรายการเหนือตาราง";
       toast(okText + (r && r.mailed === false && /ชำระแล้ว|ไม่ผ่าน/.test(okText) ? " (ส่งอีเมลไม่สำเร็จ ดูชีต)" : ""));
       shopLoad();
     })
@@ -866,8 +1007,13 @@
       })) ? '<button class="sm" type="button" data-sh="ship" data-id="' + esc(o.id) + '">' + (o.ship
         ? "แก้เลขพัสดุ" : "ใส่เลขพัสดุ") + "</button>" : ""; // เลขพัสดุเฉพาะสินค้าจริง · เอกสารส่งมอบแบบดิจิทัล
     // 4 Dec 2026 (S1 OWN-14): refund of a paid order, owner only (the back end checks the role again)
-    if (o.status === "ชำระแล้ว" && isOwner()) acts += '<button class="sm del" type="button" data-sh="refund" data-id="'
+    // 7 Dec 2026 (SL-14 / D3): a company seat (0 baht, no payment to give back) gets "ปิดที่นั่ง" instead, owner only,
+    // and only when the back end knows adminSeatClose (07a)
+    var seat = isSeat(o);
+    if (o.status === "ชำระแล้ว" && isOwner() && !seat) acts += '<button class="sm del" type="button" data-sh="refund" data-id="'
       + esc(o.id) + '" data-amt="' + o.amount + '">คืนเงิน</button>';
+    if (o.status === "ชำระแล้ว" && isOwner() && seat && refundApiOk()) acts += '<button class="sm del" type="button" data-sh="seatclose" data-id="'
+      + esc(o.id) + '">ปิดที่นั่ง</button>';
     if (o.receiptUrl && /\/receipt\.html\?/.test(o.receiptUrl)) acts += '<a class="btn sm" href="'
       + esc(o.receiptUrl) + '" target="_blank" rel="noopener">ใบเสร็จ' + (o.receipt ? " " + esc(o.receipt) : "")
       + "</a>";
@@ -878,8 +1024,13 @@
         return esc(id);
       }).join(" ") + "</td><td>" + money(o.amount) + "</td><td>" + stTag(o.status) + (o.note ? "<br><small>"
         + esc(o.note) + "</small>" : "") + "</td><td><small>" + (o.method ? "ชำระด้วย " + esc(o.method)
-          + (o.payState && o.status !== "ชำระแล้ว" ? " (" + esc({ pending: "รอผล", failed: "ไม่สำเร็จ",
-            expired: "หมดอายุ", successful: "สำเร็จ" }[o.payState] || o.payState) + ")" : "") + "<br>" : "")
+          + (o.payState && o.status !== "ชำระแล้ว" ? " (" + esc({
+            pending: "รอผล",
+            failed: "ไม่สำเร็จ",
+            expired: "หมดอายุ",
+            successful: "สำเร็จ",
+            partial_refund: "คืนเงินบางส่วน ถอนสิทธิ์แล้ว"
+          }[o.payState] || o.payState) + ")" : "") + "<br>" : "")
       + (o.okAt ? "ยืนยัน " + esc(wh(o.okAt)) + (o.okBy ? " โดย " + esc(o.okBy) : "") + "<br>" : "")
       + thLine(o)
       + (o.dl1 ? "เปิดไฟล์ " + o.dlN + " ครั้ง ครั้งแรก " + esc(wh(o.dl1)) : o.status === "ชำระแล้ว"
@@ -895,9 +1046,16 @@
       + ' · ออกจากระบบเองเมื่อปิดแท็บ หรือไม่ได้ใช้ 6 ชั่วโมง</p>')
       +
       '<div class="tools"><button type="button" class="pri" data-sh="load">' + (SHOP ? "โหลดข้อมูลใหม่" : "เชื่อมต่อและโหลดข้อมูล")
-      + "</button>" + (SHOP ? '<button type="button" data-sh="csv">ส่งออกคำสั่งซื้อ (CSV)</button><button type="button" data-sh="seat">เปิดที่นั่งบริษัทหรือหน่วยงานรัฐ</button>' : "")
+      + "</button>" + (SHOP ? '<button type="button" data-sh="csv">ส่งออกคำสั่งซื้อ (CSV)</button>' : "")
+      // 7 Dec 2026 (SL-14 / D3): opening and closing seats is for the owner only (the back end checks again)
+      + (SHOP && isOwner() ? '<button type="button" data-sh="seat">ให้สิทธิ์ใช้งานแก่บริษัทหรือหน่วยงาน (ที่นั่ง)</button>' : "")
       + (SHOP ? '<span class="hint" style="margin:0;align-self:center">โหลดเมื่อ ' + esc(wh(SHOP._at))
-        + " · หลังบ้านรุ่น " + esc(SHOP.setup.version) + "</span>" : "") + "</div>" + (shopBusy ? '<p class="hint" style="margin:8px 0 0">กำลังโหลด…</p>' : "")
+        + " · หลังบ้านรุ่น " + esc(SHOP.setup.version) + "</span>" : "") + "</div>"
+      // 7 Dec 2026 (SL-14): one help line for the seat button (same action as before, new wording)
+      + (SHOP && isOwner() ? '<p class="hint" style="margin:8px 0 0">ที่นั่ง = สิทธิ์ใช้แผนรายปีของสมาชิก 1 คน · ใช้หลังบริษัทหรือหน่วยงานตกลงใบเสนอราคาและชำระกับร้านแล้ว · คนที่ได้สิทธิ์คืออีเมลสมาชิกที่ใส่ในขั้นตอนถัดไป · ปุ่มนี้ไม่เก็บเงินและไม่ออกใบเสร็จ</p>'
+        // 11 Dec 2026 (SL2 review): who issues the receipt of a seat order
+        + '<p class="hint" id="seat-rc" style="margin:4px 0 0">' + esc(SEAT_RC) + "</p>" : "") + (shopBusy
+          ? '<p class="hint" style="margin:8px 0 0">กำลังโหลด…</p>' : "")
       + (shopErr ? '<p class="hint" style="color:var(--bad);margin:8px 0 0">' + esc(shopErr) + "</p>" : "")
       + "</div>";
     if (!SHOP) return conn;
@@ -910,14 +1068,17 @@
       money(k.revenue), k.paid + " คำสั่งซื้อ · เฉลี่ย " + money(k.aov)], ["รอตรวจสลิป", k.check,
         k.check ? "ต้องทำ" : "", k.check > 0], ["รอลูกค้าชำระ", k.wait], ["แชตรอตอบ", k.asksOpen,
           k.asksOpen ? "ต้องทำ" : "", k.asksOpen > 0], ["สมาชิก", k.members, "ใหม่ 30 วัน " + k.members30],
-      ["ลูกค้าเปิดไฟล์แล้ว", k.downloaded + " / " + k.paid, "คำสั่งซื้อที่ชำระแล้ว"]];
+      ["ลูกค้าเปิดไฟล์แล้ว", k.downloaded + " / " + k.paid, "คำสั่งซื้อที่ชำระแล้ว"]].filter(function (x) {
+        return x[0] !== "รอตรวจสลิป" || slipOn() || k.check > 0; // 7 Dec 2026 (SL-11): no slip box while slips are off
+      });
     var kpis = '<div class="card"><div class="kpis">' + kp.map(function (x) {
       return '<div class="kpi' + (x[3] ? " todo" : "") + '"><span>' + esc(x[0]) + "</span><b>" + esc(x[1])
         + "</b>" + (x[2] ? "<small>" + esc(x[2]) + "</small>" : "") + "</div>";
     }).join("") + "</div></div>";
     var todo = '<div class="card"><h2>ต้องทำตอนนี้ <span class="tag ' + (todoO.length + todoQ.length
       ? "no" : "ok") + '">' + (todoO.length + todoQ.length) + " งาน</span></h2>" + (todoO.length + todoQ.length
-        ? "" : '<p class="hint" style="margin:0">ไม่มีสลิปรอตรวจ และไม่มีแชตรอตอบ</p>') +
+        ? "" : '<p class="hint" style="margin:0">' + (slipOn() ? "ไม่มีสลิปรอตรวจ และไม่มีแชตรอตอบ"
+          : "ไม่มีคำสั่งซื้อรอตรวจ และไม่มีแชตรอตอบ") + "</p>") + // 7 Dec 2026 (SL-11)
       todoO.map(function (o) {
         return '<div class="todo-it"><b>' + esc(o.id) + "</b> " + stTag(o.status) + " · " + money(o.amount)
           + " · " + esc(o.email) + "<br><small>แนบสลิป " + esc(wh(o.slipAt)) + (o.paidAt ? " · ลูกค้าแจ้งโอน "
@@ -944,9 +1105,17 @@
         return "<tr><td>" + esc(x.id + " " + x.title) + "</td><td>" + x.n + "</td><td>" + money(x.rev)
           + "</td></tr>";
       }).join("") : '<tr><td colspan="3">ยังไม่มียอดขาย</td></tr>') + "</tbody></table></div></div>";
-    var FL = ["ต้องทำ", "ทั้งหมด", "รอชำระ", "รอตรวจ", "ชำระแล้ว", "สลิปไม่ผ่าน", "ยกเลิก"];
+    // 7 Dec 2026 (SL-12): chip "คืนเงิน" added (refunded orders could only be found through "ทั้งหมด")
+    var FL = ["ต้องทำ", "ทั้งหมด", "รอชำระ", "รอตรวจ", "ชำระแล้ว", "คืนเงิน", "สลิปไม่ผ่าน",
+      "ยกเลิก"];
+    // 11 Dec 2026 (wave 3): a second chip row by the order group from the back end (group); "" = every group
+    var hasGrp = SHOP.orders.some(function (o) {
+      return !!o.group;
+    });
     var list = SHOP.orders.filter(function (o) {
       return shopFilter === "ทั้งหมด" ? true : shopFilter === "ต้องทำ" ? (o.status === "รอตรวจ" || o.status === "รอชำระ") : o.status === shopFilter;
+    }).filter(function (o) {
+      return !shopGrp || o.group === shopGrp;
     }).filter(function (o) {
       var t = shopQ.toLowerCase();
       return !t || (o.id + " " + o.email + " " + o.items.join(" ")).toLowerCase().indexOf(t) >= 0;
@@ -955,7 +1124,22 @@
       + '<div class="chips">' + FL.map(function (f) {
         return '<button class="sm" type="button" data-sh="f" data-v="' + f + '" aria-pressed="' + (f === shopFilter)
           + '">' + f + "</button>";
-      }).join("") + '</div><label>ค้นหาเลขคำสั่งซื้อ อีเมล หรือรหัสใบ<input type="text" id="shq" value="'
+      }).join("") + "</div>"
+      + (hasGrp ? '<div class="chips" role="group" aria-label="กลุ่มคำสั่งซื้อ"><span class="hint inl" aria-hidden="true">กลุ่ม</span>'
+        + [""].concat(OGRP.map(function (g) {
+          return g[0];
+        })).map(function (g) {
+          var n = SHOP.orders.filter(function (o) {
+            return !g || o.group === g;
+          }).length;
+          return '<button class="sm" type="button" data-sh="og" data-v="' + g + '" aria-pressed="' + (g === shopGrp)
+            + '">' + esc(g ? grpTh(g) : "ทุกกลุ่ม") + " " + n + "</button>";
+        }).join("") + "</div>" : "")
+      + (SHOP.masked ? '<p class="hint w3-note">บัญชีนี้เห็นอีเมลและเบอร์โทรของลูกค้าแบบซ่อนบางส่วน และไม่มีลิงก์ใบเสร็จ (สิทธิ์ต่ำกว่าผู้จัดการ)</p>' : "")
+      // 7 Dec 2026 (SL-12): owner-only check for refunds made in Stripe that the 10-minute check missed
+      + (isOwner() ? '<div class="tools" style="margin:8px 0"><button class="sm" type="button" data-sh="rfscan" title="ตรวจย้อนหลัง 60 วัน · ปกติระบบตรวจเองทุก 10 นาที">ตรวจการคืนเงินจาก Stripe</button></div>'
+        : "") + refundNoteHtml()
+      + '<label>ค้นหาเลขคำสั่งซื้อ อีเมล หรือรหัสใบ<input type="text" id="shq" value="'
       + esc(shopQ) + '"></label>' +
       '<div class="tbl" style="margin-top:10px"><table><thead><tr><th>เลขที่</th><th>อีเมล</th><th>รายการ</th><th>ยอด</th><th>สถานะ</th><th>ยืนยัน · การส่งไฟล์</th><th></th></tr></thead><tbody>'
       + (list.length ? list.map(orderRowHtml).join("") : '<tr><td colspan="7">ไม่มีรายการในตัวกรองนี้</td></tr>')
@@ -1000,15 +1184,19 @@
       "เข้าสู่ระบบด้วยบริการภายนอก", "Google " + (su.login.google ? "เปิด" : "ปิด") + " · LINE " + (su.login.line
         ? "เปิด" : "ปิด") + " · Facebook " + (su.login.facebook ? "เปิด" : "ปิด") + " · TikTok " + (su.login.tiktok
           ? "เปิด" : "ปิด") + " (ตั้งคีย์ใน Script properties ตามคู่มือ)");
-    if (su.pay) add(su.pay.opn ? "ok" : "wa", "ชำระออนไลน์ (Opn) ฝั่งหลังบ้าน", su.pay.opn ? (su.pay.test
-      ? "คีย์ทดสอบ ยังไม่ตัดเงินจริง" : "คีย์จริง ตัดเงินจริง") : "ยังไม่ใส่ OPN_SKEY ใน Script properties · ลูกค้าโอนแล้วแนบสลิปได้ตามเดิม");
-    add(su.slipAuto ? "ok" : "wa", "ตรวจสลิปอัตโนมัติ (EasySlip)", su.slipAuto ? "เปิดแล้ว ร้านไม่ต้องตรวจสลิปเอง · สลิปที่ระบบตรวจไม่ได้ จะมีอีเมลแจ้งร้าน" : "ยังไม่ใส่ EASYSLIP_KEY ใน Script properties · ตอนนี้ร้านตรวจสลิปเอง (ดูขั้นตอนใน 00_สิ่งที่คุณต้องทำ.md ข้อ D13)");
+    // 7 Dec 2026 (SL-11): the Opn and EasySlip rows show only while that channel is on (data.js flags) or has a key
+    if (su.pay && (su.pay.opn || opnOn())) add(su.pay.opn ? "ok" : "wa",
+      "ชำระออนไลน์ (Opn) ฝั่งหลังบ้าน", su.pay.opn
+      ? (su.pay.test ? "คีย์ทดสอบ ยังไม่ตัดเงินจริง" : "คีย์จริง ตัดเงินจริง") : "ยังไม่ใส่ OPN_SKEY ใน Script properties");
+    if (slipOn() || su.slipAuto) add(su.slipAuto ? "ok" : "wa", "ตรวจสลิปอัตโนมัติ (EasySlip)", su.slipAuto
+      ? "เปิดแล้ว ร้านไม่ต้องตรวจสลิปเอง · สลิปที่ระบบตรวจไม่ได้ จะมีอีเมลแจ้งร้าน" : "ยังไม่ใส่ EASYSLIP_KEY ใน Script properties · ตอนนี้ร้านตรวจสลิปเอง (ดูขั้นตอนใน 00_สิ่งที่คุณต้องทำ.md ข้อ D13)");
     if (su.receipt) add(su.receipt.ready ? "ok" : "wa", "ใบเสร็จรับเงินอัตโนมัติ" + (su.receipt.vat
       ? " + ใบกำกับภาษี (VAT " + su.receipt.rate + "%)" : ""), su.receipt.ready ? "ออกเลขที่ใบเสร็จทุกคำสั่งซื้อที่ชำระแล้ว ลูกค้าเปิดและพิมพ์ได้จากหน้าสมาชิก อีเมล และหน้าติดตาม" : "ระบบออกเลขที่ใบเสร็จแล้ว แต่ยังขาดข้อมูลผู้ออก · ใส่ SHOP_LEGAL_NAME SHOP_TAX_ID SHOP_ADDRESS ใน Script properties (ข้อ D16)");
     add(su.github ? "ok" : "wa", "แก้เว็บจากหลังบ้านออนไลน์ (GitHub)", su.github ? "เปิดแล้ว · กด บันทึกขึ้นเว็บ ได้จากทุกเครื่อง · ประวัติการแก้อยู่ใน GitHub" : "ยังไม่ใส่ GITHUB_TOKEN ใน Script properties · ตอนนี้แก้เนื้อหาแล้วต้องดาวน์โหลด data.js ไปอัปโหลดเอง (ข้อ D15)");
     add(Array.isArray(S.pay.methods) && S.pay.methods.length ? "ok" : "wa",
       "ช่องทางชำระออนไลน์ที่แสดงบนเว็บ " + ((S.pay.methods || []).length) + " ช่องทาง",
-      "เว็บแสดงเฉพาะช่องทางที่บัญชี Opn เปิดอยู่จริง · ขอเปิดช่องทางเพิ่มที่ support@omise.co");
+      opnOn() ? "เว็บแสดงเฉพาะช่องทางที่บัญชี Opn เปิดอยู่จริง · ขอเปิดช่องทางเพิ่มที่ support@omise.co"
+      : "ลูกค้าเห็น: " + esc(payNames().join(" · ") || "ยังไม่มี")); // 7 Dec 2026 (SL-11)
     add(su.shopMail ? "ok" : "wa", "อีเมลแจ้งเตือนของร้าน", esc(su.shopMail || ""));
     if (su.mailLeft !== undefined) add(su.mailLeft < 0 ? "wa" : su.mailLeft <= 30 ? "no" : "ok",
       "โควตาอีเมลวันนี้" + (su.mailLeft < 0 ? "" : " เหลือ " + su.mailLeft + " จาก " + (su.mailMax
@@ -1052,12 +1240,27 @@
       + (shopBusy ? '<p class="hint">กำลังโหลด…</p>' : "") + (shopErr ? '<p class="hint" style="color:var(--bad)">'
         + esc(shopErr) + "</p>" : "") + "</div>";
   }
+  // 11 Dec 2026 (SL2 review): the slip chip and box show only while slips are on or a member still has a slip to check (as in shopTab)
+  function slipSeen(all) {
+    return slipOn() || (all || []).some(function (m) {
+      return m.check > 0;
+    });
+  }
+  function segList(all) {
+    var on = slipSeen(all);
+    return SEG.filter(function (s) {
+      return s[0] !== "รอตรวจสลิป" || on;
+    });
+  }
   function custTab() {
+    return custSrvCard() + custTab0(); // 11 Dec 2026 (wave 3): the full list from the back end first
+  }
+  function custTab0() {
     if (!SHOP) return needShop("ลูกค้า");
     var all = SHOP.members || [], hasStats = all.length && "orders" in all[0];
     if (!hasStats) return '<div class="card"><h2>ลูกค้า</h2><p class="hint">หลังบ้านรุ่น ' + esc(SHOP.setup.version)
       + ' ยังไม่ส่งข้อมูลยอดซื้อรายคน · วาง Code.gs รุ่น ' + NEED_API + " แล้ว Deploy เป็น New version</p></div>";
-    var seg = SEG.filter(function (s) {
+    var segs = segList(all), seg = segs.filter(function (s) {
       return s[0] === custSeg;
     })[0] || SEG[0], t = custQ.toLowerCase();
     var list = all.filter(seg[1]).filter(function (m) {
@@ -1094,7 +1297,9 @@
         return m.asksOpen > 0;
       }).length, "", all.some(function (m) {
         return m.asksOpen > 0;
-      })]];
+      })]].filter(function (x) {
+        return x[0] !== "รอตรวจสลิป" || slipSeen(all);
+      });
     var st = function (m) {
       var s = [];
       if (m.check) s.push('<span class="tag no">รอตรวจ ' + m.check + "</span>");
@@ -1123,10 +1328,10 @@
         return '<div class="kpi' + (x[3] ? " todo" : "") + '"><span>' + esc(x[0]) + "</span><b>" + esc(x[1])
           + "</b>" + (x[2] ? "<small>" + esc(x[2]) + "</small>" : "") + "</div>";
       }).join("") + "</div></div>" +
-      '<div class="card"><div class="chips">' + SEG.map(function (s) {
+      '<div class="card"><div class="chips">' + segs.map(function (s) {
         var n = all.filter(s[1]).length;
         return '<button class="sm" type="button" data-sh="cseg" data-v="' + esc(s[0]) + '" aria-pressed="'
-          + (s[0] === custSeg) + '">' + esc(s[0]) + " " + n + "</button>";
+          + (s[0] === seg[0]) + '">' + esc(s[0]) + " " + n + "</button>";
       }).join("") + '</div><div class="grid"><label>ค้นหา ชื่อ อีเมล บริษัท จังหวัด โทรศัพท์<input type="text" id="cq" value="'
       + esc(custQ) + '"></label><label>เรียงตาม<select id="csort"><option value="new"' + (custSort === "new"
         ? " selected" : "") + '>สมัครล่าสุด</option><option value="spent"' + (custSort === "spent"
@@ -1139,7 +1344,7 @@
       + "</div>";
   }
   function custCsv() {
-    var seg = SEG.filter(function (s) {
+    var seg = segList(SHOP && SHOP.members).filter(function (s) {
       return s[0] === custSeg;
     })[0] || SEG[0], t = custQ.toLowerCase(), q = function (v) {
       v = String(v == null ? "" : v);
@@ -1287,7 +1492,7 @@
         }).join("") : '<p class="hint" style="margin:0">ไม่มีใบสมัครในตัวกรองนี้</p>') + "</div>" + payoutCard();
     }
     return top + listCard("market", "สินค้าฝากขายบนเว็บ (หน้า market.html)",
-      "เพิ่ม 1 รายการต่อ 1 สินค้า · ส่งมอบแบบ file = ลูกค้าดาวน์โหลดจากหน้าสมาชิก (อัปโหลดไฟล์ชื่อตามช่อง ชื่อไฟล์ เข้าโฟลเดอร์ไดรฟ์ BUILD TH ไฟล์ฉบับมืออาชีพ) · ship = ส่งพัสดุ ใส่เลขพัสดุในแท็บ ร้าน · manual = ร้านส่งลิงก์หรือคีย์ทางอีเมล · ติ๊ก ตรวจสินค้าแล้ว + เปิดขาย แล้วบันทึกและอัปโหลด data.js");
+      "เพิ่ม 1 รายการต่อ 1 สินค้า · ส่งมอบแบบ file = ลูกค้าดาวน์โหลดจากหน้าสมาชิก (อัปโหลดไฟล์ชื่อตามช่อง ชื่อไฟล์ เข้าโฟลเดอร์ไฟล์ฉบับมืออาชีพของร้านใน Google Drive) · ship = ส่งพัสดุ ใส่เลขพัสดุในแท็บ ร้าน · manual = ร้านส่งลิงก์หรือคีย์ทางอีเมล · ติ๊ก ตรวจสินค้าแล้ว + เปิดขาย แล้วบันทึกและอัปโหลด data.js");
   }
   // คำขอสั่งทำ (27 ต.ค. 2026): ลูกค้าส่งจาก request.html → ร้านประเมิน เสนอราคา ตอบอีเมล และติดตามสถานะในแท็บนี้
   var rqSeg = "ใหม่";
@@ -1347,12 +1552,15 @@
       return "<tr><td>" + esc(r[1]) + "</td><td>" + (h === null ? "กำลังอ่าน…" : h ? '<span class="tag ok">เปิด</span>' : '<span class="tag no">รอ Opn เปิด</span>')
         + "</td><td>" + (w ? "แสดง" : "ไม่แสดง") + "</td><td>" + esc(r[2]) + "</td></tr>";
     }).join("");
-    var opnCard = !key ? '<div class="card"><h2>Opn Payments <span class="tag no">ปิด</span></h2><p class="hint">ซ่อนช่องทางของ Opn จากลูกค้าแล้ว (ไม่มี opnKey ในข้อมูลเว็บ) · ลูกค้าชำระด้วย Stripe Lemon Squeezy หรือโอนเงินแล้วแนบสลิป · ถ้าจะเปิด Opn ภายหลัง ใส่ opnKey และเลือกช่องทางในแท็บ สมาชิกและชำระเงิน</p></div>' : null; // 24 Nov 2026: Opn application not approved, hidden by owner
+    var opnCard = !key ? '<div class="card"><h2>Opn Payments <span class="tag no">ปิด</span></h2><p class="hint">ซ่อนช่องทางของ Opn จากลูกค้าแล้ว (ไม่มี opnKey ในข้อมูลเว็บ) · ลูกค้าเห็น: '
+      + esc(payNames().join(" · ") || "ยังไม่มี")
+      + ' · ถ้าจะเปิด Opn ภายหลัง ใส่ opnKey และเลือกช่องทางในแท็บ สมาชิกและชำระเงิน</p></div>' : null; // 24 Nov 2026: Opn application not approved, hidden by owner · 7 Dec 2026 (SL-11): channels from the data.js flags
     return wait + (opnCard !== null ? opnCard + "<div hidden>" : "") + '<div class="card"><h2>ช่องทางชำระเงิน '
       + mode + '</h2><p class="hint">ลูกค้าเห็นเฉพาะช่องทางที่ เปิดในบัญชี + แสดงบนเว็บ · โหมดทดสอบของ Opn ลูกค้าทั่วไปไม่เห็นช่องทางของ Opn · ร้านไม่เก็บค่าธรรมเนียมเพิ่มจากลูกค้า หน้าชำระเงินบอกค่าใช้จ่ายของแต่ละวิธีตอนเลือก · เลือกช่องทางที่แสดงได้ในแท็บ สมาชิกและชำระเงิน ช่อง ช่องทางชำระออนไลน์</p>'
       +
       '<div class="tbl"><table><thead><tr><th>ผ่าน Opn Payments</th><th>ในบัญชี</th><th>บนเว็บ</th><th>ค่าธรรมเนียม</th></tr></thead><tbody>'
-      + rows + "</tbody></table></div></div>" + (opnCard !== null ? "</div>" : "") + slipCard(su, hl)
+      + rows + "</tbody></table></div></div>" + (opnCard !== null ? "</div>" : "")
+      + (slipOn() || su.slipAuto ? slipCard(su, hl) : "") // 7 Dec 2026 (SL-11): the EasySlip card only while slips are on
       +
       '<div class="card"><h2>ช่องทางอื่น</h2><div class="tbl"><table><tbody>' +
       "<tr><td>โอนเงินหรือพร้อมเพย์ แล้วแนบสลิป</td><td>" + (S.pay && S.pay.on ? (S.pay.transfer === false
@@ -1476,7 +1684,9 @@
       }).join("") + "</div>" +
       (list.length ? list.map(function (c) {
         return '<div class="todo-it"><b>' + esc(c.id) + "</b> " + esc(c.kind) + (c.items ? " · " + esc(c.items) : "")
-          + " · ภาษา " + esc(c.lang1) + (c.lang2 ? " + " + esc(c.lang2) : " (1 ภาษา)") + (c.std ? " · มาตรฐาน "
+          // 7 Dec 2026 (plan 2.8): languages are asked for check sheets only, so other kinds may have none
+          + (c.lang1 ? " · ภาษา " + esc(c.lang1) + (c.lang2 ? " + " + esc(c.lang2) : " (1 ภาษา)") : "")
+          + (c.std ? " · มาตรฐาน "
             + esc(c.std) : "") + " · จำนวน " + esc(c.qty) + (c.due ? " · ต้องการภายใน " + esc(c.due) : "")
           +
           "<br><small>" + esc(c.name) + (c.org ? " · " + esc(c.org) : "") + " · " + esc(c.email) + (c.contact
@@ -1486,26 +1696,154 @@
           '<div class="grid"><label>สถานะ<select id="rq-st-' + esc(c.id) + '">' + RS.slice(0, 7).map(function (s) {
             return "<option" + (s === c.status ? " selected" : "") + ">" + s + "</option>";
           }).join("") + '</select></label><label>ราคาที่เสนอ (บาท)<input type="text" inputmode="numeric" id="rq-q-'
-          + esc(c.id) + '" value="' + (c.quote || "") + '"></label><label class="full">ข้อความถึงลูกค้า หรือบันทึกของร้าน (ขอบเขต ระยะเวลา เงื่อนไข)<textarea id="rq-nt-'
+          + esc(c.id) + '" value="' + esc(c.quote || "") + '"></label>'
+          // 7 Dec 2026 (plan 2.8): with back end 07a the message to the customer has its own box; the shop's note is never mailed
+          + (refundApiOk() ? '<label class="full">ข้อความถึงลูกค้า (ส่งในอีเมลเมื่อติ๊กด้านล่าง: ขอบเขต ระยะเวลา เงื่อนไข)<textarea id="rq-msg-'
+            + esc(c.id) + '" rows="3">' + esc(c.msg || "") + '</textarea></label><label class="full">บันทึกของร้าน (ลูกค้าไม่เห็น)<textarea id="rq-nt-'
+            : '<label class="full">ข้อความถึงลูกค้า หรือบันทึกของร้าน (ขอบเขต ระยะเวลา เงื่อนไข)<textarea id="rq-nt-')
           + esc(c.id) + '" rows="3">' + esc(c.note) + '</textarea></label><label class="chk"><input type="checkbox" id="rq-tell-'
           + esc(c.id) + '"> ส่งอีเมลแจ้งลูกค้า</label></div><div class="tools"><button class="sm pri" type="button" data-sh="rqsave" data-id="'
           + esc(c.id) + '">บันทึก</button><button class="sm" type="button" data-sh="cmail" data-v="'
           + esc(c.email) + '">คัดลอกอีเมล</button></div></div>';
       }).join("") : '<p class="hint" style="margin:0">ไม่มีคำขอในสถานะนี้</p>') + "</div>";
   }
-  function modal(html) {
-    var d = document.createElement("div");
+  // 7 Dec 2026 (SL-14): lab = id of the heading that names the window; Escape closes it; the first field gets the focus;
+  // the window is returned so a form can add its own buttons (data-form, not data-sh: a data-sh button closes the window)
+  function modal(html, lab) {
+    var d = document.createElement("div"), back = document.activeElement;
     d.className = "modal";
-    d.innerHTML = '<div class="box" role="dialog" aria-modal="true">' + html + '<div class="tools"><button type="button" data-close="1">ปิด</button></div></div>';
+    d.innerHTML = '<div class="box" role="dialog" aria-modal="true"' + (lab ? ' aria-labelledby="' + esc(lab)
+      + '"'
+      : "") + ">" + html + '<div class="tools"><button type="button" data-close="1">ปิด</button></div></div>';
+    var shut = function () {
+      d.remove();
+      if (back && back.focus && document.body.contains(back)) back.focus();
+    };
     d.addEventListener("click", function (ev) {
-      if (ev.target === d || ev.target.closest("[data-close]")) d.remove();
+      if (ev.target === d || ev.target.closest("[data-close]")) shut();
       var b = ev.target.closest("[data-sh]");
       if (b) {
         d.remove();
         shopClick(b);
       }
     });
+    d.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape") shut();
+    });
     document.body.appendChild(d);
+    var f = d.querySelector("input, textarea, select, button");
+    if (f) f.focus();
+    d.shut = shut;
+    return d;
+  }
+  // 7 Dec 2026 (SL-14 / D3): the seat form in one window (before: 4 prompts in a row). Owner only; the back end checks again.
+  // Same back end action and fields as before (adminPlanGrant: plan, org, ref, emails, replace).
+  var SEAT_MAX = 100, MAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  // 11 Dec 2026 (SL2 review): one plain line on who issues the receipt (the system issues none for seats)
+  var SEAT_RC = "คำสั่งซื้อที่นั่งของบริษัทและหน่วยงานรัฐ: ร้านออกใบเสร็จให้เอง ระบบไม่ออกใบเสร็จให้ที่นั่ง";
+  // 11 Dec 2026 (SL2 review): lower case and no repeats, as the back end counts them (adminPlanGrant)
+  function seatMails(t) {
+    return String(t || "").toLowerCase().split(/[\s,;]+/).filter(function (x, i, a) {
+      return x && a.indexOf(x) === i;
+    });
+  }
+  // pure: the first problem of the seat form, "" = ready to send
+  function seatErr(f) {
+    var m = seatMails(f.emails), bad = m.filter(function (x) {
+      return !MAIL_RE.test(x);
+    });
+    if (!String(f.org || "").trim()) return "ใส่ชื่อบริษัทหรือหน่วยงาน";
+    if (!String(f.ref || "").trim()) return "ใส่เลขที่ใบเสนอราคาหรือใบสั่งซื้อ";
+    if (!m.length) return "ใส่อีเมลสมาชิกอย่างน้อย 1 คน";
+    if (bad.length) return "อีเมลไม่ถูกต้อง: " + bad.slice(0, 3).join(", ");
+    if (m.length > SEAT_MAX) return "ครั้งละไม่เกิน " + SEAT_MAX + " คน (ตอนนี้ " + m.length + " คน)";
+    if (String(f.replace || "").trim() && m.length !== 1) return "เปลี่ยนคนได้ครั้งละ 1 ที่นั่ง"; // same rule as the back end
+    return "";
+  }
+  function seatForm() {
+    if (!isOwner()) {
+      toast("เปิดที่นั่งได้เฉพาะเจ้าของร้าน");
+      return;
+    }
+    var d = modal('<h2 id="st-h" style="font-size:19px;color:var(--navy)">ให้สิทธิ์ใช้งานแก่บริษัทหรือหน่วยงาน (ที่นั่ง)</h2>'
+      + '<p class="hint">ที่นั่ง = สิทธิ์ใช้แผนรายปีของสมาชิก 1 คน · ใช้หลังบริษัทหรือหน่วยงานตกลงใบเสนอราคาและชำระกับร้านแล้ว · ปุ่มนี้ไม่เก็บเงินและไม่ออกใบเสร็จ</p>'
+      + '<p class="hint st-rc">' + esc(SEAT_RC) + "</p>"
+      + '<div class="grid"><label class="full">ชื่อบริษัทหรือหน่วยงาน<input type="text" id="st-org" maxlength="120" autocomplete="organization"><small>พิมพ์ในอีเมลแจ้งผู้ใช้ และบันทึกในคำสั่งซื้อ</small></label>'
+      + '<label class="full">เลขที่ใบเสนอราคาหรือใบสั่งซื้อ<input type="text" id="st-ref" maxlength="60" spellcheck="false"></label>'
+      + '<label class="full">อีเมลสมาชิกของผู้ใช้ทุกคน<textarea id="st-mails" rows="4" spellcheck="false"></textarea><small>คั่นด้วยเว้นวรรค จุลภาค หรือขึ้นบรรทัดใหม่ · ครั้งละไม่เกิน '
+      + SEAT_MAX + ' คน · ทุกคนต้องสมัครสมาชิกแล้ว</small></label>'
+      + '<label class="full">เปลี่ยนคน: เลขคำสั่งซื้อที่นั่งเดิม (ไม่บังคับ)<input type="text" id="st-rep" maxlength="40" spellcheck="false"><small>เว้นว่าง = เปิดที่นั่งใหม่ · ใส่เลข = ปิดที่นั่งเดิม คนใหม่ได้วันหมดอายุเดิม</small></label></div>'
+      + '<p class="hint" id="st-err" role="alert" style="color:var(--bad);margin:8px 0 0"></p><div class="tools"><button type="button" class="pri" data-form="seatgo">เปิดที่นั่ง</button></div>',
+      "st-h");
+    d.addEventListener("click", function (ev) {
+      var b = ev.target.closest('[data-form="seatgo"]');
+      if (!b || b.disabled) return;
+      var f = {
+        plan: "P-12",
+        org: $("st-org").value.trim(),
+        ref: $("st-ref").value.trim(),
+        emails: seatMails($("st-mails").value).join(" "),
+        replace: $("st-rep").value.trim()
+      }, err = seatErr(f);
+      $("st-err").textContent = err;
+      if (err) return;
+      if (!confirm("เปิดแผนรายปีให้ " + seatMails(f.emails).length + " คน ของ " + f.org + " ?")) return;
+      b.disabled = true;
+      b.textContent = "กำลังเปิด…";
+      adm("adminPlanGrant", f).then(function (r) {
+        var got = (r && r.granted) || [], miss = (r && r.missing) || [];
+        d.shut();
+        toast("เปิดที่นั่งแล้ว " + got.length + " คน" + (miss.length ? " · ยังไม่เป็นสมาชิก: " + miss.join(", ") : ""));
+        shopLoad();
+      }).catch(function (e) {
+        if (!tokGet()) return d.shut(); // the session ended: the sign-in card is drawn, the window goes
+        b.disabled = false;
+        b.textContent = "เปิดที่นั่ง";
+        $("st-err").textContent = e.message || "ทำรายการไม่สำเร็จ";
+      });
+    });
+  }
+  // 7 Dec 2026 (D3): close a company seat (back end adminSeatClose, owner only): a reason is required, the mail is optional
+  function seatCloseForm(id) {
+    if (!isOwner()) {
+      toast("ปิดที่นั่งได้เฉพาะเจ้าของร้าน");
+      return;
+    }
+    var d = modal('<h2 id="sc-h" style="font-size:19px;color:var(--navy)">ปิดที่นั่ง ' + esc(id) + "</h2>"
+      + '<p class="hint">สมาชิกคนนี้สร้างเอกสารใหม่จากที่นั่งนี้ไม่ได้อีก · เอกสารที่กรอกแล้วยังเก็บไว้ได้ · ไม่มีการคืนเงิน</p>'
+      + '<div class="grid"><label class="full">เหตุผล (บันทึกในคำสั่งซื้อ อย่างน้อย 3 ตัวอักษร)<textarea id="sc-note" rows="3" maxlength="300"></textarea></label>'
+      // 11 Dec 2026 (wave 3): the reason above stays in the shop; only this optional text goes into the mail (msg)
+      + '<label class="full">ข้อความถึงสมาชิก (ไม่บังคับ)<textarea id="sc-msg" rows="2" maxlength="300"></textarea><small>ส่งในอีเมลแจ้งสมาชิก · เหตุผลด้านบนไม่ส่งถึงสมาชิก</small></label>'
+      + '<label class="chk"><input type="checkbox" id="sc-tell" checked> ส่งอีเมลแจ้งสมาชิก</label></div>'
+      + '<p class="hint" id="sc-err" role="alert" style="color:var(--bad);margin:8px 0 0"></p><div class="tools"><button type="button" class="del" data-form="scgo">ปิดที่นั่ง</button></div>',
+      "sc-h");
+    d.addEventListener("click", function (ev) {
+      var b = ev.target.closest('[data-form="scgo"]');
+      if (!b || b.disabled) return;
+      var note = $("sc-note").value.trim();
+      if (note.length < 3) {
+        $("sc-err").textContent = "ใส่เหตุผลอย่างน้อย 3 ตัวอักษร";
+        return;
+      }
+      b.disabled = true;
+      var tell = !!$("sc-tell").checked;
+      adm("adminSeatClose", {
+        order: id,
+        note: note,
+        msg: $("sc-msg").value.trim().slice(0, 300),
+        tell: tell
+      }).then(function (r) {
+        d.shut();
+        // 11 Dec 2026 (wave 3 fix): like the request toast, say so when the mail was asked for and not sent
+        toast("ปิดที่นั่งแล้ว " + id + (r && r.mailed === true ? " · ส่งอีเมลแจ้งสมาชิกแล้ว" : tell
+          ? " · ส่งอีเมลแจ้งสมาชิกไม่สำเร็จ ติดต่อสมาชิกเอง" : ""));
+        shopLoad();
+      }).catch(function (e) {
+        if (!tokGet()) return d.shut();
+        b.disabled = false;
+        $("sc-err").textContent = e.message || "ทำรายการไม่สำเร็จ";
+      });
+    });
   }
   function csv() {
     var head = ["เลขคำสั่งซื้อ", "สร้างเมื่อ", "อีเมล", "รายการ", "ยอด (บาท)", "สถานะ", "หมายเหตุ",
@@ -1526,7 +1864,7 @@
     }));
     var a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob(["﻿" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" }));
-    a.download = "BUILD_คำสั่งซื้อ_" + new Date().toISOString().slice(0, 10) + ".csv";
+    a.download = "BIXBUILD_คำสั่งซื้อ_" + new Date().toISOString().slice(0, 10) + ".csv"; // 7 Dec 2026: shop name
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -1633,14 +1971,20 @@
     }
     if (sh === "rqsave") {
       var rst = $("rq-st-" + id), rnt = $("rq-nt-" + id), rtl = $("rq-tell-" + id), rqv = (($("rq-q-"
-        + id) || {}).value || "").replace(/[^\d]/g, "");
-      shopAct("adminRequest", {
-        id: id,
-        status: rst.value,
-        note: rnt.value.trim(),
-        quote: +rqv || 0,
-        tell: !!(rtl && rtl.checked)
-      }, "บันทึกคำขอ " + id + (rtl && rtl.checked ? " และส่งอีเมลแจ้งลูกค้าแล้ว" : ""));
+        + id) || {}).value || "").replace(/[^\d]/g, ""), rqm = $("rq-msg-" + id), rqd = {
+          id: id,
+          status: rst.value,
+          note: rnt.value.trim(),
+          quote: +rqv || 0,
+          tell: !!(rtl && rtl.checked)
+        };
+      if (rqm) rqd.msg = rqm.value.trim(); // 7 Dec 2026 (plan 2.8): only this text is mailed (back end 07a)
+      if (rqm && rqd.tell && !rqd.msg && !confirm("ยังไม่มีข้อความถึงลูกค้า อีเมลจะมีแค่สถานะและราคา ส่งต่อไหม?")) return;
+      // 11 Dec 2026 (wave 3): say the mail went out only when the back end answers mailed: true
+      shopAct("adminRequest", rqd, function (r) {
+        return "บันทึกคำขอ " + id + (r.mailed === true ? " และส่งอีเมลแจ้งลูกค้าแล้ว" : rqd.tell
+          ? " · ส่งอีเมลแจ้งลูกค้าไม่สำเร็จ ลองอีกครั้งหรือติดต่อลูกค้าเอง" : "");
+      });
       return;
     }
     if (sh === "ghreload") {
@@ -1655,11 +1999,24 @@
       csv();
       return;
     }
+    if (sh === "rfscan") { // 7 Dec 2026 (SL-12)
+      refundScan();
+      return;
+    }
     if (sh === "f") {
       shopFilter = b.dataset.v;
       render();
       return;
     }
+    if (sh === "og") { // 11 Dec 2026 (wave 3): order group chip; a group shows all its orders (status chip ทั้งหมด)
+      shopGrp = OGRP.some(function (g) {
+        return g[0] === b.dataset.v;
+      }) ? b.dataset.v : "";
+      if (shopGrp) shopFilter = "ทั้งหมด";
+      render();
+      return;
+    }
+    if (wave3Click(sh, b)) return;
     if (sh === "cseg") {
       custSeg = b.dataset.v;
       render();
@@ -1675,6 +2032,7 @@
     }
     if (sh === "cord") {
       shopFilter = "ทั้งหมด";
+      shopGrp = "";
       shopQ = b.dataset.v;
       tab = "shop";
       render();
@@ -1781,7 +2139,7 @@
       var rwhy = prompt("เหตุผลที่คืนเงิน " + id + " (ส่งถึงลูกค้า และบันทึกในคำสั่งซื้อ):", "");
       if (!rwhy || rwhy.trim().length < 3) return;
       if (!confirm("คืนเงิน " + money(b.dataset.amt) + " ของ " + id
-        + " ในระบบรับเงินแล้วใช่ไหม (PayPal Opn หรือโอนคืน)?\nคืนที่ Stripe หรือ Lemon Squeezy ระบบเห็นเองภายใน 10 นาที"
+        + " ในระบบรับเงินแล้วใช่ไหม (PayPal " + (opnOn() ? "Opn " : "") + "หรือโอนคืน)?\nคืนที่ Stripe หรือ Lemon Squeezy ระบบเห็นเองภายใน 10 นาที"
         + "\n\nกดตกลง = ถอนสิทธิ์เอกสารของคำสั่งซื้อนี้ทันที และส่งอีเมลแจ้งลูกค้า · ย้อนกลับจากหน้านี้ไม่ได้")) return;
       shopAct("adminOrder", { order: id, status: "คืนเงิน", note: rwhy.trim(), moneyBack: true },
         "บันทึกคืนเงินแล้ว "
@@ -1794,31 +2152,13 @@
     }
     // 28 Nov 2026 (28c): open plan seats after a company or agency quote is accepted (back end adminPlanGrant).
     // Each e-mail must be a member already. "replace" = the seat order of a person who left: that seat closes and the new person keeps its end date.
+    // 7 Dec 2026 (SL-14 / D3): one window for the whole seat form (seatForm), and the seat close window (seatCloseForm)
     if (sh === "seat") {
-      var org = prompt("ชื่อบริษัทหรือหน่วยงาน (พิมพ์ในอีเมลแจ้งผู้ใช้และบันทึกในคำสั่งซื้อ):", "");
-      if (!org || !org.trim()) return;
-      var ref = prompt("เลขที่ใบเสนอราคาหรือใบสั่งซื้อ:", "");
-      if (!ref || !ref.trim()) return;
-      var mails = prompt("อีเมลสมาชิกของผู้ใช้ทุกคน (คั่นด้วยเว้นวรรคหรือจุลภาค · ครั้งละไม่เกิน 100):",
-        "");
-      if (!mails || !mails.trim()) return;
-      var rep = prompt("เปลี่ยนคน: เลขคำสั่งซื้อที่นั่งเดิม (เว้นว่าง = เปิดที่นั่งใหม่):", "") || "";
-      if (!confirm("เปิดแผนรายปีให้ " + mails.trim().split(/[\s,;]+/).length + " คน ของ " + org.trim()
-        + " ?")) return;
-      adm("adminPlanGrant", {
-        plan: "P-12",
-        org: org.trim(),
-        ref: ref.trim(),
-        emails: mails.trim(),
-        replace: rep.trim()
-      })
-        .then(function (r) {
-          var got = (r && r.granted) || [], miss = (r && r.missing) || [];
-          toast("เปิดที่นั่งแล้ว " + got.length + " คน" + (miss.length ? " · ยังไม่เป็นสมาชิก: " + miss.join(", ") : ""));
-          shopLoad();
-        }).catch(function (e) {
-          toast(e.message || "ทำรายการไม่สำเร็จ");
-        });
+      seatForm();
+      return;
+    }
+    if (sh === "seatclose") {
+      seatCloseForm(id);
       return;
     }
     // ส่งพัสดุ (สินค้าจริง เช่น สินค้าด้อม): ใส่บริษัทขนส่ง เลขพัสดุ และลิงก์ติดตามของบริษัท (ไม่บังคับ) · ระบบแสดงในหน้าติดตามและส่งอีเมลแจ้งลูกค้า
@@ -1875,18 +2215,27 @@
       +
       (gid && live() ? '<div id="g-btn" style="min-height:44px"></div><p class="hint" style="margin:6px 0 0">ใช้บัญชี Google ของอีเมลที่เจ้าของร้านอนุญาต</p>' : "")
       + (live() && !gid ? '<p class="hint" style="color:var(--bad)">ยังไม่ได้ตั้ง Google Client ID ของเว็บ จึงเข้าด้วย Google ไม่ได้</p>' : "")
-      // 4 Dec 2026 (S1, decision D2): the key box shows only in the test mode, or with ?key=1 when the owner
-      // has turned on the emergency switch ADMIN_KEY_ON in the back end
-      + (keyBox() ? (gid && live() ? '<div class="or">หรือ (ฉุกเฉิน)</div>' : "")
-        + '<label>รหัสหลังบ้าน<input type="password" id="ak" autocomplete="current-password" spellcheck="false"></label><div class="tools"><button type="button" class="pri" data-sh="login"'
+      // 4 Dec 2026 (S1, decision D2): the key box shows only in the test mode
+      // 7 Dec 2026 (SL-11): never on the live site, also not with ?key=1. Only the test pages on this computer draw it.
+      + (keyBox() ? '<label>รหัสหลังบ้าน<input type="password" id="ak" autocomplete="current-password" spellcheck="false"></label><div class="tools"><button type="button" class="pri" data-sh="login"'
         + (loginBusy ? " disabled" : "") + ">" + (loginBusy ? "กำลังเข้า…" : "เข้าสู่ระบบ") + "</button></div>" : "")
       +
       (loginErr ? '<p class="hint" style="color:var(--bad);margin:8px 0 0" role="alert">' + esc(loginErr)
         + "</p>" : "") +
-      '<p class="hint" style="margin:12px 0 0">ปิดแท็บ = ออกจากระบบ · ไม่ได้ใช้ 6 ชั่วโมง ต้องเข้าใหม่ · สิทธิ์ของแต่ละบัญชี (เจ้าของร้าน พนักงาน ดูอย่างเดียว) เจ้าของร้านตั้งในหลังบ้าน · อย่าเข้าหลังบ้านจากเครื่องสาธารณะ</p></div>';
+      // 7 Dec 2026 (SL-11): say how staff get access (the owner adds them inside this page, then they use Google)
+      // 11 Dec 2026 (wave 3, owner D17): 4 roles, the owner adds people in the tab ผู้ดูแล, 6 hours idle / 12 hours at most
+      '<p class="hint" style="margin:12px 0 0">ผู้ดูแลคนอื่นเข้าได้เมื่อเจ้าของร้านเพิ่มอีเมลในแท็บ ผู้ดูแล แล้วเข้าด้วยบัญชี Google นั้น · สิทธิ์มี 4 แบบ (เจ้าของร้าน ผู้จัดการ พนักงาน ดูอย่างเดียว) · ปิดแท็บ = ออกจากระบบ · ไม่ได้ใช้ 6 ชั่วโมง หรือครบ 12 ชั่วโมงหลังเข้า ต้องเข้าใหม่ · อย่าเข้าหลังบ้านจากเครื่องสาธารณะ</p></div>';
+  }
+  // 7 Dec 2026 (SL-11): the key box is for the test pages only: this computer (localhost, a file opened from disk)
+  // and the test mode with no real back end. On any other host it is never drawn, whatever the address says.
+  function localHost() {
+    var h = String(location.hostname || "").toLowerCase();
+    return location.protocol === "file:" || h === "localhost" || h === "127.0.0.1" || h === "[::1]"
+      || h === "::1"
+      || /\.localhost$/.test(h);
   }
   function keyBox() {
-    return !live() || /[?&]key=1(&|$)/.test(location.search);
+    return localHost() && !live();
   }
   var gReady = false;
   function gDraw() {
@@ -1936,10 +2285,12 @@
     BB().callAdmin("adminLogin", cred.credential ? { credential: cred.credential } : {}, key)
       .then(function (r) {
         loginBusy = false;
-        tokSet(r.adminToken, r.who, r.role);
+        tokSet(r.adminToken, r.who, r.role, r.tabs instanceof Array ? r.tabs : null); // 11 Dec 2026 (wave 3): tabs
         GH.on = r.github ? null : false;
+        refundNote = []; // 7 Dec 2026 (SL-12): a new sign-in starts without the last refund result
         ccReset();
-        tab = "ov";
+        w3Reset();
+        tab = ""; // 7 Dec 2026 (SL-11 / D13): render() opens the home tab (command center for the owner)
         render();
         siteLoad(false);
       })
@@ -2126,15 +2477,17 @@
               return c.status === "ใหม่";
             }).length, true], ["shop", "รอลูกค้าชำระ", k.wait, false], ["cust", "สมาชิกใหม่ 30 วัน",
               k.members30,
-              false]];
+              false]].filter(function (x) {
+                return x[1] !== "สลิปรอตรวจ" || slipOn() || k.check > 0; // 7 Dec 2026 (SL-11)
+              });
     return '<div class="card"><h2>ต้องทำวันนี้</h2><div class="kpis">' + it.map(function (x) {
       return '<button type="button" class="kpi' + (x[2] && x[3] ? " todo" : "") + '" data-go="' + x[0]
         + '" style="text-align:left;display:block;min-height:0;font:inherit;cursor:pointer"><span>'
         + esc(x[1]) + "</span><b>" + x[2] + "</b></button>";
     }).join("") +
       '</div><p class="hint" style="margin:8px 0 0">ยอดขายเดือนนี้ ' + money(k.revenueMonth) + " · ทั้งหมด "
-      + money(k.revenue) + " · สมาชิก " + k.members + " คน · ข้อมูลเมื่อ " + esc(wh(SHOP._at)) + ' · ตรวจสลิป: '
-      + (SHOP.setup.slipAuto ? "อัตโนมัติ" : "ร้านตรวจเอง") + ' <button type="button" class="sm" data-sh="load">โหลดใหม่</button></p></div>';
+      + money(k.revenue) + " · สมาชิก " + k.members + " คน · ข้อมูลเมื่อ " + esc(wh(SHOP._at))
+      + (slipOn() ? " · ตรวจสลิป: " + (SHOP.setup.slipAuto ? "อัตโนมัติ" : "ร้านตรวจเอง") : "") + ' <button type="button" class="sm" data-sh="load">โหลดใหม่</button></p></div>';
   }
   function linksCard() {
     var L = (SHOP && SHOP.setup && SHOP.setup.links) || {}, site = (S.site || {}).url || "";
@@ -2143,14 +2496,18 @@
         "โฟลเดอร์ไดรฟ์ที่ระบบส่งให้ผู้ซื้อ"], [L.slips, "สลิปลูกค้า", "โฟลเดอร์ไดรฟ์"],
       [L.script, "โค้ดหลังบ้าน", "Apps Script · Script properties · Deploy"], [L.repo || "https://github.com/srangbuild/srang-build",
         "ที่เก็บเว็บ (GitHub)", "ไฟล์เว็บ และประวัติการแก้ทุกครั้ง"],
-      ["https://dashboard.omise.co/", "Opn Payments", "บัตร พร้อมเพย์ ยอดเงินเข้า"], ["https://easyslip.com/",
-        "EasySlip", "ตรวจสลิปอัตโนมัติ และโควตา"], ["https://analytics.google.com/",
-          "Google Analytics", "สถิติคนเข้าเว็บ"], ["https://search.google.com/search-console",
-            "Search Console", "การค้นหาใน Google"],
+      // 11 Dec 2026 (SL2 review): payment links follow the live flags (now Stripe only)
+      payMethods().indexOf("stripe") >= 0 || !payMethods().length ? ["https://dashboard.stripe.com/",
+        "Stripe",
+        "ยอดเงินเข้า การคืนเงิน"] : null, opnOn() ? ["https://dashboard.omise.co/", "Opn Payments",
+          "บัตร พร้อมเพย์ ยอดเงินเข้า"] : null, slipOn() || (SHOP && SHOP.setup && SHOP.setup.slipAuto)
+      ? ["https://easyslip.com/", "EasySlip", "ตรวจสลิปอัตโนมัติ และโควตา"] : null, ["https://analytics.google.com/",
+        "Google Analytics", "สถิติคนเข้าเว็บ"], ["https://search.google.com/search-console",
+          "Search Console", "การค้นหาใน Google"],
       ["https://manager.line.biz/", "LINE Official Account", "ข้อความและผู้ติดตาม"], ["https://studio.youtube.com/",
         "YouTube Studio", "คลิปและสถิติ"], ["https://www.tiktok.com/tiktokstudio", "TikTok Studio",
           "คลิปและสถิติ"], ["https://business.facebook.com/", "Meta Business Suite",
-            "Facebook และ Instagram"]];
+            "Facebook และ Instagram"]].filter(Boolean);
     return '<div class="card"><h2>ทางลัดทุกระบบ</h2><p class="hint">ระบบหลังร้านทั้งหมดในที่เดียว · ชีตและไดรฟ์เปิดได้เฉพาะบัญชี Google ของร้าน'
       + (SHOP ? "" : " · ลิงก์ชีต ไดรฟ์ และโค้ดหลังบ้าน แสดงหลังโหลดข้อมูลร้าน") + '</p><div class="links">'
       +
@@ -2992,6 +3349,7 @@
         rev: r && r.rev != null ? r.rev : st.rev
       };
       if (tab === "cc") render();
+      else navDraw(); // 7 Dec 2026 (SL-11): the to-do count on the ภาพรวม group
     }).catch(function (e) {
       if (g !== ccGen) return;
       ccBusy = false;
@@ -3085,12 +3443,12 @@
       return ccDraft[k] !== (it && it[p[1]] || "");
     });
   }
-  function ccBadge() {
-    if (!CC || !CC.cc) return "";
-    var n = ccArr(CC.cc.ownerTasks).map(ccObj).filter(function (o) {
+  // 7 Dec 2026 (SL-11 / D13): the number alone, so the group button can add it to the other to-do counts
+  function ccCount() {
+    if (!CC || !CC.cc) return 0;
+    return ccArr(CC.cc.ownerTasks).map(ccObj).filter(function (o) {
       return !ccIsDone(o);
     }).length;
-    return n ? "<i>" + n + "</i>" : "";
   }
   function ccTab() {
     var head = '<div class="card"><h2>ศูนย์บัญชาการ <span class="tag no">เฉพาะเจ้าของร้าน</span></h2>';
@@ -3255,10 +3613,658 @@
     }
   });
 
+  // ----- 11 Dec 2026 (wave 3, back end 2026-12-07a): statistics, coupons, customers, admins, activity log -----
+  // Actions: adminStats / adminStatsCsv (page/admin-stats.js), adminCoupons / adminCouponSet, adminCustomers,
+  // adminAdmins / adminAdminSet / adminSignOutAll and adminLog (owner only). The back end checks the role and the tab of
+  // every call again; this page only hides what the login cannot use. Every value is drawn through esc().
+  var OGRP = [["unpaid", "รอชำระ"], ["paid", "ชำระแล้ว"], ["part_refund", "คืนเงินบางส่วน"], ["refunded",
+    "คืนเงินแล้ว"], ["cancelled", "ยกเลิก"], ["seat", "ที่นั่งองค์กร"], ["quote", "ใบเสนอราคา"]];
+  function grpTh(g) {
+    var x = OGRP.filter(function (o) {
+      return o[0] === g;
+    })[0];
+    return x ? x[1] : String(g || "");
+  }
+  // page tab -> back end tab (ADM_TABS of Code.gs). A page tab not in this list is web content or settings: shown for
+  // manager and owner (the back end lets manager save a draft only; publish stays with the owner), or for the tab site.
+  var TAB_SRV = {
+    cc: "cc",
+    ov: "overview",
+    stat: "stats",
+    coup: "orders",
+    adm: "admins",
+    log: "admins",
+    shop: "orders",
+    chat: "chats",
+    rep: "reports",
+    cust: "customers",
+    cons: "consign",
+    req: "requests",
+    bot: "chats",
+    soon: "overview"
+  };
+  var OWN_TABS = ["cc", "adm", "log"];
+  var TAB_TH = {
+    overview: "ภาพรวม",
+    orders: "คำสั่งซื้อและคูปอง",
+    customers: "ลูกค้า",
+    chats: "แชตและผู้ช่วย",
+    requests: "สั่งทำ",
+    reports: "แจ้งปัญหาเอกสาร",
+    stats: "สถิติ",
+    consign: "ฝากขาย",
+    payouts: "จ่ายเงินผู้ขาย",
+    site: "เนื้อหาเว็บ",
+    cc: "ศูนย์บัญชาการ",
+    admins: "ผู้ดูแล"
+  };
+  // may this login open the page tab id? null tabs (demo page, older back end) = the old rule (owner tabs only)
+  function tabOk(id, own) {
+    if (OWN_TABS.indexOf(id) >= 0 && !own) return false;
+    var T = srvTabs();
+    if (!T) return true;
+    if (TAB_SRV[id]) return T.indexOf(TAB_SRV[id]) >= 0;
+    return T.indexOf("site") >= 0 || isMgr();
+  }
+  var W3 = null;
+  function w3Reset() { // also on sign-out and session end: no customer, coupon or admin data stays in memory
+    W3 = {
+      cust: null,
+      custQ: "",
+      custOff: 0,
+      custBusy: false,
+      custErr: "",
+      coup: null,
+      coupBusy: false,
+      coupErr: "",
+      adm: null,
+      admBusy: false,
+      admErr: "",
+      admRole: "staff",
+      log: null,
+      logBusy: false,
+      logErr: "",
+      logQ: "",
+      logN: 200,
+      statBox: null
+    };
+  }
+  w3Reset();
+  function w3Can() {
+    return !!BB() && (BB().demo || !!tokGet());
+  }
+  function w3Err(m) {
+    return '<p class="w3-err" role="alert">' + esc(m) + "</p>";
+  }
+  function w3Busy(on) {
+    return on ? '<p class="hint w3-busy" role="status">กำลังโหลด…</p>' : "";
+  }
+  function bkkDay() { // today in Thailand (the back end works in Asia/Bangkok)
+    return new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10);
+  }
+  function w3Load(key, action, data, done) {
+    W3[key + "Busy"] = true;
+    W3[key + "Err"] = "";
+    // 11 Dec 2026 (wave 3 fix): a request counter per tab; an older answer that arrives late is dropped
+    // (two fast page clicks, or a search and then a page click, must not show the wrong page)
+    var n = W3[key + "Seq"] = (W3[key + "Seq"] || 0) + 1, w0 = W3;
+    var t0 = tab, box = $("main");
+    if (box && !box.querySelector('[role="status"].w3-busy')) box.insertAdjacentHTML("beforeend",
+      '<p class="hint w3-busy" role="status">กำลังโหลด…</p>'); // shown until the answer draws the tab again
+    adm(action, data).then(function (r) {
+      if (W3 !== w0 || W3[key + "Seq"] !== n) return;
+      W3[key + "Busy"] = false;
+      done(r || {});
+      if (tab === t0) render();
+    }).catch(function (e) {
+      if (W3 !== w0 || W3[key + "Seq"] !== n) return;
+      W3[key + "Busy"] = false;
+      W3[key + "Err"] = (e && e.message) || "โหลดไม่สำเร็จ ลองใหม่อีกครั้ง";
+      if (tab === t0) render();
+    });
+  }
+  // after a tab is drawn: mount the statistics, or load the data of a new tab once
+  function w3After() {
+    if (tab === "stat") statMount();
+    if (!w3Can()) return;
+    if (tab === "cust" && !W3.cust && !W3.custBusy && !W3.custErr) custLoad();
+    else if (tab === "coup" && !W3.coup && !W3.coupBusy && !W3.coupErr) coupLoad();
+    else if (tab === "adm" && !W3.adm && !W3.admBusy && !W3.admErr) admLoad();
+    else if (tab === "log" && !W3.log && !W3.logBusy && !W3.logErr) logLoad();
+  }
+
+  // overview: a card that opens the command center (owner)
+  function ccLinkCard() {
+    if (!tabList().some(function (t) {
+      return t[0] === "cc";
+    })) return "";
+    var n = ccCount();
+    return '<div class="card"><h2>ศูนย์บัญชาการ' + (n ? ' <span class="tag no">รอคุณ ' + n + " งาน</span>" : "")
+      + '</h2><p class="hint">งานที่คุณต้องทำ คำสั่งงาน และความพร้อมของงานทั้งหมด อยู่ในแท็บนี้ (เห็นเฉพาะเจ้าของร้าน)</p><div class="tools"><button type="button" class="pri" data-go="cc">เปิดศูนย์บัญชาการ</button></div></div>';
+  }
+
+  // statistics: the body comes from page/admin-stats.js; mounted once and moved back into each new drawing of the tab
+  function statTab() {
+    if (!window.BXADMINSTATS) return '<div class="card"><h2>สถิติ</h2>' + w3Err("โหลดไฟล์ page/admin-stats.js ไม่ได้ · โหลดหน้านี้ใหม่อีกครั้ง")
+      + "</div>";
+    return '<div id="w3-stat"></div>';
+  }
+  function statMount() {
+    var slot = $("w3-stat");
+    if (!slot || !window.BXADMINSTATS) return;
+    if (W3.statBox) {
+      slot.appendChild(W3.statBox);
+      return;
+    }
+    W3.statBox = document.createElement("div");
+    slot.appendChild(W3.statBox);
+    try {
+      window.BXADMINSTATS.mount(W3.statBox, { call: adm, role: curRole() || (live() ? "" : "owner"),
+        toast: toast });
+    } catch (e) {
+      W3.statBox.innerHTML = '<div class="card">' + w3Err("แสดงสถิติไม่ได้ · โหลดหน้านี้ใหม่อีกครั้ง")
+        + "</div>";
+    }
+  }
+
+  // customers from the back end (adminCustomers): every member, paged; e-mails masked below manager
+  var CUST_N = 50, SEG_TH = { b2c: "B2C บุคคล", b2b: "B2B บริษัท", b2g: "B2G หน่วยงานรัฐ" };
+  function custLoad() {
+    w3Load("cust", "adminCustomers", { q: W3.custQ, limit: CUST_N, offset: W3.custOff }, function (r) {
+      W3.cust = {
+        total: +r.total || 0,
+        offset: +r.offset || 0,
+        limit: +r.limit || CUST_N,
+        masked: r.masked === true,
+        list: r.customers instanceof Array ? r.customers : []
+      };
+    });
+  }
+  function custSrvCard() {
+    var C = W3.cust, mg = C ? !C.masked : isMgr();
+    var rows = C ? C.list.map(function (c) {
+      var fl = [c.news ? "รับข่าวสาร" : "", c.cart ? "เตือนตะกร้า" : "", c.remind === false ? "ปิดเตือนชำระ" : ""]
+        .filter(String);
+      return "<tr><td><b>" + esc(c.name || "-") + "</b><br><small>" + esc(c.id) + "</small></td><td><small>"
+        + esc(c.email || "-") + "</small></td><td>" + esc(SEG_TH[c.seg] || c.seg || "-") + "</td><td>"
+        + esc(c.orders)
+        + (c.paid ? " (ชำระ " + esc(c.paid) + ")" : "") + "</td><td>" + money(c.spent) + "</td><td><small>"
+        + esc(wh(c.lastOrder) || "-") + "<br>สมัคร " + esc(wh(c.created) || "-") + "</small></td><td>"
+        + esc(c.lang || "-")
+        + "</td><td><small>" + esc(fl.join(" · ") || "-") + "</small></td></tr>";
+    }).join("") : "";
+    var from = C && C.total ? C.offset + 1 : 0, to = C ? Math.min(C.total, C.offset + C.list.length) : 0;
+    return '<div class="card" id="w3-cust"><h2>รายชื่อลูกค้าทั้งหมด' + (C ? ' <span class="tag">' + esc(C.total)
+      + " คน</span>" : "")
+      + '</h2><p class="hint">ข้อมูลจากหลังบ้านโดยตรง เรียงตามคำสั่งซื้อล่าสุด · ใช้เพื่อดูแลคำสั่งซื้อเท่านั้น</p>'
+      + '<div class="grid"><label>ค้นหาเลขสมาชิกหรือชื่อ' + (mg ? " หรืออีเมล" : "")
+      + '<input type="text" id="w3-cq" maxlength="60" autocomplete="off" value="' + esc(W3.custQ)
+      + '"></label></div><div class="tools"><button class="sm pri" type="button" data-sh="w3cq">ค้นหา</button><button class="sm" type="button" data-sh="w3cload">โหลดใหม่</button></div>'
+      + (C && C.masked ? '<p class="hint w3-note">บัญชีนี้เห็นอีเมลแบบซ่อนบางส่วน และค้นหาด้วยอีเมลไม่ได้ (สิทธิ์ต่ำกว่าผู้จัดการ)</p>' : "")
+      + w3Busy(W3.custBusy) + (W3.custErr ? w3Err(W3.custErr) : "")
+      + (C ? '<div class="tbl"><table><thead><tr><th>ลูกค้า</th><th>อีเมล</th><th>กลุ่ม</th><th>คำสั่งซื้อ</th><th>ยอดซื้อ</th><th>ล่าสุด</th><th>ภาษา</th><th>การแจ้งเตือน</th></tr></thead><tbody>'
+        + (rows || '<tr><td colspan="8">ไม่พบลูกค้า</td></tr>') + "</tbody></table></div>"
+        + '<div class="w3-pager"><span class="hint inl" role="status">แสดง ' + from + "–" + to + " จาก "
+        + esc(C.total)
+        + '</span><button class="sm" type="button" data-sh="w3cpg" data-v="' + Math.max(0, C.offset - C.limit)
+        + '"'
+        + (C.offset > 0 ? "" : " disabled") + '>ก่อนหน้า</button><button class="sm" type="button" data-sh="w3cpg" data-v="'
+        + (C.offset + C.limit) + '"' + (C.offset + C.limit < C.total ? "" : " disabled") + ">ถัดไป</button></div>"
+        : "") + "</div>";
+  }
+
+  // coupons (adminCoupons for viewer and up, adminCouponSet for manager and up; both need the tab orders)
+  var CP_RE = /^[A-Z0-9][A-Z0-9_-]{2,23}$/, DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+  function coupLoad() {
+    w3Load("coup", "adminCoupons", {}, function (r) {
+      W3.coup = {
+        list: r.coupons instanceof Array ? r.coupons : [],
+        inv: r.invite && typeof r.invite === "object" ? r.invite : null
+      };
+    });
+  }
+  function cpState(c) {
+    if (!c.active) return ["no", "ปิดอยู่"];
+    if (c.end && c.end < bkkDay()) return ["no", "หมดอายุ"];
+    if (c.start && c.start > bkkDay()) return ["", "ยังไม่ถึงวันเริ่ม"];
+    if (c.maxUses && c.used >= c.maxUses) return ["no", "ใช้ครบแล้ว"];
+    return ["ok", "ใช้ได้"];
+  }
+  function coupTab() {
+    var K = W3.coup, mg = isMgr(), I = K && K.inv;
+    var inv = I ? '<div class="card"><h2>ชวนเพื่อน</h2><p class="hint">เพื่อนได้ส่วนลด ' + esc(I.off)
+      + "% ในคำสั่งซื้อแรกที่ยอดตั้งแต่ " + money(I.min) + " · ผู้ชวนได้โค้ดส่วนลด " + esc(I.reward)
+      + "% เมื่อคำสั่งซื้อของเพื่อนชำระแล้วและผ่านไป " + esc(I.days)
+      + ' วันโดยไม่มีการคืนเงิน</p><div class="kpis"><div class="kpi"><span>รอครบกำหนด</span><b>' + esc(I.wait
+        || 0)
+      + '</b></div><div class="kpi"><span>ให้โค้ดรางวัลแล้ว</span><b>' + esc(I.done || 0)
+      + '</b></div><div class="kpi"><span>ยกเลิก (คืนเงินหรือชวนตัวเอง)</span><b>' + esc(I.cancel || 0)
+      + "</b></div></div></div>" : "";
+    var list = K ? K.list.slice().sort(function (a, b) {
+      return (b.active ? 1 : 0) - (a.active ? 1 : 0) || (String(b.created) < String(a.created) ? -1 : 1);
+    }).slice(0, 300) : [];
+    var rows = list.map(function (c) {
+      var s = cpState(c);
+      return '<tr data-code="' + esc(c.code) + '"><td><code>' + esc(c.code) + "</code>" + (c.oneMember
+        ? "<br><small>รางวัลชวนเพื่อน (สมาชิก 1 คน)</small>" : "") + "</td><td>" + (c.kind === "pct"
+          ? esc(c.value) + "%"
+          : money(c.value)) + (c.plans ? "<br><small>ใช้กับแผนรายปีได้</small>" : "") + "</td><td>"
+        + (c.minTotal
+          ? money(c.minTotal) : "-") + "</td><td><small>" + esc(c.start || "-") + " ถึง " + esc(c.end
+            || "ไม่กำหนด")
+        + "</small></td><td>" + esc(c.used || 0) + " / " + (c.maxUses ? esc(c.maxUses) : "ไม่จำกัด")
+        + "</td><td>"
+        + (c.perMember ? esc(c.perMember) : "ไม่จำกัด") + '</td><td><span class="tag ' + s[0] + '">'
+        + esc(s[1])
+        + "</span></td><td><small>" + esc(c.note || "") + "</small></td><td>" + (mg ? '<button class="sm'
+          + (c.active ? " del" : "") + '" type="button" data-sh="w3ktog" data-id="' + esc(c.code) + '" data-v="'
+          + (c.active ? "0" : "1") + '">' + (c.active ? "ปิดใช้" : "เปิดใช้") + "</button>" : "") + "</td></tr>";
+    }).join("");
+    var form = !mg ? '<p class="hint w3-note">ผู้จัดการและเจ้าของร้านเพิ่มหรือปิดโค้ดได้ · บัญชีนี้ดูรายการได้อย่างเดียว</p>'
+      : '<div class="card" id="w3-kform"><h2>เพิ่มโค้ดส่วนลด</h2><p class="hint">ระบบคิดราคาและส่วนลดที่หลังบ้านเสมอ · คำสั่งซื้อหนึ่งใช้ได้ 1 โค้ด · สร้างแล้วเปลี่ยนได้เฉพาะเปิดหรือปิดใช้ ถ้าต้องการค่าใหม่ ให้ปิดโค้ดเดิมแล้วสร้างโค้ดใหม่</p><div class="grid">'
+      + '<label>โค้ด (A-Z 0-9 _ - ยาว 3–24 ตัว)<input type="text" id="w3k-code" maxlength="24" autocomplete="off" spellcheck="false" aria-describedby="w3k-err"></label>'
+      + '<label>ชนิดส่วนลด<select id="w3k-kind"><option value="pct">เปอร์เซ็นต์ (%)</option><option value="amt">บาท (฿)</option></select></label>'
+      + '<label>ส่วนลด (% 1–90 หรือ บาท 1–100000)<input type="text" id="w3k-val" inputmode="numeric" maxlength="6"></label>'
+      + '<label>ยอดขั้นต่ำ (บาท · ว่าง = ไม่มี)<input type="text" id="w3k-min" inputmode="numeric" maxlength="7"></label>'
+      + '<label>เริ่มใช้ (ว่าง = วันนี้)<input type="date" id="w3k-start"></label>'
+      + '<label>ใช้ได้ถึง (ว่าง = ไม่กำหนด)<input type="date" id="w3k-end"></label>'
+      + '<label>ใช้ได้ทั้งหมดกี่ครั้ง (0 = ไม่จำกัด)<input type="text" id="w3k-max" inputmode="numeric" maxlength="6" value="0"></label>'
+      + '<label>ต่อสมาชิกกี่ครั้ง (0 = ไม่จำกัด)<input type="text" id="w3k-per" inputmode="numeric" maxlength="3" value="1"></label>'
+      + '<label class="full">หมายเหตุ (เห็นเฉพาะหลังบ้าน)<input type="text" id="w3k-note" maxlength="200"></label>'
+      + '<label class="chk full"><input type="checkbox" id="w3k-plans"> ใช้กับแผนรายปี (P-xx) ได้ด้วย</label></div>'
+      + '<p class="w3-err" id="w3k-err" role="alert"></p><div class="tools"><button class="pri" type="button" data-sh="w3kadd">เพิ่มโค้ด</button></div></div>';
+    return '<div class="card"><h2>คูปองและโค้ดส่วนลด' + (K ? ' <span class="tag">' + K.list.length + " โค้ด</span>" : "")
+      + '</h2><p class="hint">โค้ดไม่ใช้กับคำสั่งซื้อที่นั่งองค์กรและใบเสนอราคา · ยอดที่ลูกค้าจ่ายคิดใหม่ที่หลังบ้านทุกครั้ง</p><div class="tools"><button class="sm" type="button" data-sh="w3kload">โหลดใหม่</button></div>'
+      + w3Busy(W3.coupBusy) + (W3.coupErr ? w3Err(W3.coupErr) : "")
+      + (K ? '<div class="tbl"><table><thead><tr><th>โค้ด</th><th>ส่วนลด</th><th>ขั้นต่ำ</th><th>ช่วงวันที่</th><th>ใช้แล้ว</th><th>ต่อสมาชิก</th><th>สถานะ</th><th>หมายเหตุ</th><th></th></tr></thead><tbody>'
+        + (rows || '<tr><td colspan="9">ยังไม่มีโค้ด</td></tr>') + "</tbody></table></div>" : "") + "</div>"
+      + form
+      + inv;
+  }
+  function intIn(v, lo, hi) { // a whole number in [lo, hi] from a text box, or NaN
+    v = String(v == null ? "" : v).trim().replace(/,/g, "");
+    if (!/^\d{1,7}$/.test(v)) return NaN;
+    var n = +v;
+    return n >= lo && n <= hi ? n : NaN;
+  }
+  function formErr(errId, m, el) {
+    Array.prototype.forEach.call(document.querySelectorAll("#main [aria-invalid]"), function (x) {
+      x.removeAttribute("aria-invalid");
+    });
+    $(errId).textContent = m || "";
+    if (el) {
+      el.setAttribute("aria-invalid", "true");
+      el.focus();
+    }
+    return !m;
+  }
+  // 11 Dec 2026 (wave 3 fix): the field a back-end error is about, from its text ([pattern, field id] pairs);
+  // null for errors about no one field (network, rate limit, permission), so no field is marked wrong
+  function errField(m, pairs) {
+    m = String(m || "");
+    for (var i = 0; i < pairs.length; i++) if (pairs[i][0].test(m)) return $(pairs[i][1]);
+    return null;
+  }
+  var COUP_ERR = [[/^โค้ด|\bcode\b/, "w3k-code"], [/ชนิดส่วนลด|\bkind\b/, "w3k-kind"], [/^ส่วนลดเป็น|\bvalue\b/,
+    "w3k-val"],
+    [/ยอดขั้นต่ำ|\bminTotal\b/, "w3k-min"], [/วันสิ้นสุด|\bend\b/, "w3k-end"], [/วันที่ใช้รูปแบบ|\bstart\b/,
+      "w3k-start"],
+    [/จำนวนครั้ง|\bmaxUses\b/, "w3k-max"], [/\bperMember\b/, "w3k-per"], [/^หมายเหตุ|\bnote\b/,
+      "w3k-note"]];
+  var ADM_ERR = [[/^อีเมล|\bemail\b|^บัญชีเจ้าของร้าน|บัญชีตัวเอง|^ไม่พบผู้ดูแล/, "w3a-mail"], [/^เลือกสิทธิ์|\brole\b/,
+    "w3a-role"], [/^หมายเหตุ|\bnote\b/,
+      "w3a-note"]];
+  function coupAdd(btn) {
+    var g = function (id) {
+      return $("w3k-" + id);
+    }, code = g("code").value.trim().toUpperCase(), kind = g("kind").value, pct = kind === "pct";
+    var val = intIn(g("val").value, 1, pct ? 90 : 100000), min = g("min").value.trim() ? intIn(g("min").value,
+      0,
+      1000000) : 0, st = g("start").value, en = g("end").value, max = intIn(g("max").value || "0", 0,
+        100000),
+      per = intIn(g("per").value || "0", 0, 100);
+    if (!CP_RE.test(code)) return formErr("w3k-err",
+      "โค้ดใช้ A-Z 0-9 _ หรือ - ยาว 3 ถึง 24 ตัว ขึ้นต้นด้วยตัวอักษรหรือตัวเลข", g("code"));
+    if (isNaN(val)) return formErr("w3k-err", pct ? "ส่วนลดเป็นเปอร์เซ็นต์ 1 ถึง 90" : "ส่วนลดเป็นบาท 1 ถึง 100000",
+      g("val"));
+    if (isNaN(min)) return formErr("w3k-err", "ยอดขั้นต่ำ 0 ถึง 1000000 บาท", g("min"));
+    if (st && !DAY_RE.test(st)) return formErr("w3k-err", "วันที่ใช้รูปแบบ ปปปป-ดด-วว", g("start"));
+    if (en && !DAY_RE.test(en)) return formErr("w3k-err", "วันที่ใช้รูปแบบ ปปปป-ดด-วว", g("end"));
+    if (en && en < (st || bkkDay())) return formErr("w3k-err", "วันสิ้นสุดต้องไม่ก่อนวันเริ่ม", g("end"));
+    if (isNaN(max)) return formErr("w3k-err", "จำนวนครั้งทั้งหมด 0 ถึง 100000", g("max"));
+    if (isNaN(per)) return formErr("w3k-err", "จำนวนครั้งต่อสมาชิก 0 ถึง 100", g("per"));
+    if (W3.coup && W3.coup.list.some(function (c) {
+      return String(c.code).toUpperCase() === code;
+    })) return formErr("w3k-err",
+      "มีโค้ดนี้แล้ว · เปลี่ยนได้เฉพาะเปิดหรือปิดใช้ ถ้าต้องการค่าใหม่ ให้ปิดโค้ดนี้แล้วสร้างโค้ดใหม่",
+      g("code"));
+    formErr("w3k-err", "");
+    var d = {
+      code: code,
+      kind: kind,
+      value: val,
+      minTotal: min,
+      end: en,
+      maxUses: max,
+      perMember: per,
+      plans: g("plans").checked,
+      note: g("note").value.trim().slice(0, 200)
+    };
+    if (st) d.start = st;
+    btn.disabled = true;
+    adm("adminCouponSet", d).then(function (r) {
+      btn.disabled = false;
+      toast(r && r.created === false ? "มีโค้ด " + code + " อยู่แล้ว · บันทึกหมายเหตุแล้ว" : "เพิ่มโค้ด "
+        + code + " แล้ว");
+      W3.coup = null;
+      coupLoad();
+    }).catch(function (e) {
+      btn.disabled = false;
+      var m = (e && e.message) || "เพิ่มโค้ดไม่สำเร็จ";
+      formErr("w3k-err", m, errField(m, COUP_ERR));
+    });
+  }
+  function coupToggle(btn) {
+    var code = btn.dataset.id, on = btn.dataset.v === "1";
+    if (!on && !confirm("ปิดโค้ด " + code + "? ลูกค้าจะใช้โค้ดนี้ไม่ได้ตั้งแต่ตอนนี้ (เปิดใหม่ได้ภายหลัง)")) return;
+    btn.disabled = true;
+    adm("adminCouponSet", { code: code, active: on }).then(function () {
+      toast((on ? "เปิดใช้โค้ด " : "ปิดโค้ด ") + code + " แล้ว");
+      W3.coup = null;
+      coupLoad();
+    }).catch(function (e) {
+      btn.disabled = false;
+      toast((e && e.message) || "ทำรายการไม่สำเร็จ");
+    });
+  }
+
+  // admins (owner only): add, change, close; sign out one admin or everyone
+  var ADM_MAIL = /^[a-z0-9][a-z0-9._%+-]{0,63}@[a-z0-9.-]{1,180}\.[a-z]{2,24}$/;
+  var ROLE_HELP = {
+    manager: "งานร้าน คูปอง ลูกค้า ฝากขาย สั่งทำ ส่งออกสถิติ และแก้เนื้อหาเว็บเป็นร่าง (เผยแพร่ คืนเงิน จ่ายเงินผู้ขาย ศูนย์บัญชาการ และรายชื่อผู้ดูแล เป็นของเจ้าของร้าน)",
+    staff: "ดูข้อมูล ทำงานคำสั่งซื้อ ส่งของ และตอบแชต · เห็นอีเมลและเบอร์ลูกค้าแบบซ่อนบางส่วน",
+    viewer: "ดูข้อมูลอย่างเดียว ไม่แก้ไขอะไร · เห็นอีเมลและเบอร์ลูกค้าแบบซ่อนบางส่วน"
+  };
+  var SRC_TH = {
+    owner: "เจ้าของบัญชีร้าน",
+    sheet: "เพิ่มในหน้านี้",
+    ADMIN_ROLES: "ตั้งค่าเดิม (ADMIN_ROLES)",
+    ADMIN_EMAILS: "ตั้งค่าเดิม (ADMIN_EMAILS)"
+  };
+  // 11 Dec 2026 (wave 3 fix): no role chosen yet ("") when an account is opened again whose earlier role was not kept
+  var ROLE_ASK = "ระบบไม่ได้เก็บสิทธิ์เดิมของบัญชีนี้ · เลือกสิทธิ์ก่อนบันทึก";
+  function roleHelp(role) {
+    return role ? ROLE_HELP[role] || "" : ROLE_ASK;
+  }
+  function admLoad() {
+    w3Load("adm", "adminAdmins", {}, admSetData);
+  }
+  function admSetData(r) {
+    W3.adm = {
+      list: r.admins instanceof Array ? r.admins : [],
+      setRoles: r.setRoles instanceof Array ? r.setRoles : ["manager", "staff", "viewer"],
+      roleTabs: r.roleTabs && typeof r.roleTabs === "object" ? r.roleTabs : {},
+      maxHours: +r.maxHours || 12,
+      idleHours: +r.idleHours || 6
+    };
+  }
+  function tabsTh(list) {
+    return (list instanceof Array ? list : []).map(function (t) {
+      return TAB_TH[t] || t;
+    }).join(" · ");
+  }
+  function admTabBoxes(role) {
+    var all = (W3.adm && W3.adm.roleTabs[role]) || [];
+    return '<legend>แท็บที่เปิดให้ (ติ๊กออกเพื่อปิดบางแท็บ)</legend>' + all.map(function (t) {
+      return '<label class="chk"><input type="checkbox" name="w3a-tab" value="' + esc(t) + '" checked> '
+        + esc(TAB_TH[t] || t) + "</label>";
+    }).join("");
+  }
+  function admTab() {
+    var A = W3.adm, me = tokWho().toLowerCase();
+    var rows = A ? A.list.map(function (x) {
+      var mine = x.fixed || String(x.email).toLowerCase() === me, on = x.status !== "ปิด";
+      return '<tr data-mail="' + esc(x.email) + '"><td>' + esc(x.email) + (x.note ? "<br><small>" + esc(x.note)
+        + "</small>" : "") + "</td><td>" + esc(roleTh(x.role) || x.role) + "</td><td><small>" + esc(tabsTh(x.tabs))
+        + '</small></td><td><span class="tag ' + (on ? "ok" : "no") + '">' + esc(on ? "ใช้งาน" : "ปิด")
+        + "</span></td><td><small>" + esc(SRC_TH[x.source] || x.source || "") + (x.lastLogin ? "<br>เข้าล่าสุด "
+          + esc(wh(x.lastLogin)) : "") + '</small></td><td><div class="tools w3-row">' + (mine ? "" : '<button class="sm" type="button" data-sh="w3aedit" data-id="'
+            + esc(x.email) + '">' + (on ? "แก้สิทธิ์" : "เปิดสิทธิ์อีกครั้ง") + "</button>" + (on
+              ? '<button class="sm del" type="button" data-sh="w3aoff" data-id="' + esc(x.email)
+              + '">ปิดสิทธิ์</button><button class="sm" type="button" data-sh="w3aout1" data-id="' + esc(x.email)
+              + '">ให้ออกจากระบบ</button>' : "")) + "</div></td></tr>";
+    }).join("") : "";
+    var role = W3.admRole;
+    var form = A ? '<div class="card" id="w3-aform"><h2>เพิ่มหรือแก้ผู้ดูแล</h2><p class="hint">ผู้ดูแลเข้าหลังบ้านด้วยบัญชี Google ของอีเมลนี้ · เพิ่มอีเมลเดิมซ้ำ = เปลี่ยนสิทธิ์ · บัญชีเจ้าของร้านและบัญชีของคุณเองแก้ในหน้านี้ไม่ได้</p><div class="grid">'
+      + '<label>อีเมล Google ของผู้ดูแล<input type="email" id="w3a-mail" maxlength="120" autocomplete="off" spellcheck="false" aria-describedby="w3a-err"></label>'
+      + '<label>สิทธิ์<select id="w3a-role">' + (role ? "" : '<option value="" selected>เลือกสิทธิ์</option>')
+      + A.setRoles.map(function (r) {
+        return '<option value="' + esc(r) + '"' + (r === role ? " selected" : "") + ">" + esc(roleTh(r)
+          || r)
+          + "</option>";
+      }).join("") + '</select><small id="w3a-help">' + esc(roleHelp(role)) + "</small></label>"
+      + '<fieldset class="w3-tabs full" id="w3a-tabs">' + admTabBoxes(role) + "</fieldset>"
+      + '<label class="full">หมายเหตุ (ไม่บังคับ เช่น ชื่อหรือหน้าที่)<input type="text" id="w3a-note" maxlength="100"></label>'
+      + '<label class="chk full"><input type="checkbox" id="w3a-test"> บัญชีทดสอบ (ใส่คำว่า บัญชีทดสอบ ในหมายเหตุ)</label></div>'
+      + '<p class="w3-err" id="w3a-err" role="alert"></p><div class="tools"><button class="pri" type="button" data-sh="w3aset">บันทึกผู้ดูแล</button></div></div>'
+      : "";
+    return '<div class="card"><h2>ผู้ดูแลหลังบ้าน' + (A ? ' <span class="tag">' + A.list.length + " บัญชี</span>" : "")
+      + ' <span class="tag no">เฉพาะเจ้าของร้าน</span></h2><p class="hint">สิทธิ์มี 4 แบบ: เจ้าของร้าน ผู้จัดการ พนักงาน ดูอย่างเดียว · หลังบ้านตรวจสิทธิ์ทุกครั้งที่กด'
+      + (A ? " · ออกจากระบบเองเมื่อไม่ได้ใช้ " + esc(A.idleHours) + " ชั่วโมง หรือครบ " + esc(A.maxHours)
+        + " ชั่วโมงหลังเข้า" : "")
+      + '</p><div class="tools"><button class="sm" type="button" data-sh="w3aload">โหลดใหม่</button><button class="sm del" type="button" data-sh="w3aoutall">ให้ผู้ดูแลทุกคนออกจากระบบทุกเครื่อง</button></div>'
+      + w3Busy(W3.admBusy) + (W3.admErr ? w3Err(W3.admErr) : "")
+      + (A ? '<div class="tbl"><table><thead><tr><th>อีเมล</th><th>สิทธิ์</th><th>แท็บ</th><th>สถานะ</th><th>ที่มา</th><th></th></tr></thead><tbody>'
+        + (rows || '<tr><td colspan="6">ยังไม่มีผู้ดูแล</td></tr>') + "</tbody></table></div>" : "")
+      + "</div>" + form;
+  }
+  function admSave(btn) {
+    var mail = $("w3a-mail"), e = mail.value.trim().toLowerCase(), role = $("w3a-role").value,
+      box = Array.prototype.slice.call(document.querySelectorAll('#w3a-tabs input[name="w3a-tab"]')),
+      on = box.filter(function (x) {
+        return x.checked;
+      }).map(function (x) {
+        return x.value;
+      });
+    if (e.length > 120 || !ADM_MAIL.test(e)) return formErr("w3a-err", "อีเมลไม่ถูกต้อง", mail);
+    if (e === tokWho().toLowerCase()) return formErr("w3a-err", "แก้สิทธิ์ของบัญชีตัวเองไม่ได้",
+      mail);
+    if (!role) return formErr("w3a-err", "เลือกสิทธิ์ก่อนบันทึก", $("w3a-role"));
+    if (!on.length) return formErr("w3a-err", "เลือกแท็บอย่างน้อย 1 แท็บ", box[0] || null);
+    formErr("w3a-err", "");
+    var d = {
+      email: e,
+      role: role,
+      note: $("w3a-note").value.trim().slice(0, 100),
+      test: $("w3a-test").checked
+    };
+    if (on.length < box.length) d.tabs = on;
+    btn.disabled = true;
+    adm("adminAdminSet", d).then(function (r) {
+      btn.disabled = false;
+      admSetData(r || {});
+      toast("บันทึกสิทธิ์ของ " + e + " แล้ว · มีผลตั้งแต่การกดครั้งถัดไปของบัญชีนั้น");
+      render();
+    }).catch(function (x) {
+      btn.disabled = false;
+      var m = (x && x.message) || "บันทึกไม่สำเร็จ";
+      formErr("w3a-err", m, errField(m, ADM_ERR));
+    });
+  }
+  function admEdit(email) {
+    var x = W3.adm && W3.adm.list.filter(function (a) {
+      return a.email === email;
+    })[0];
+    if (!x) return;
+    // 11 Dec 2026 (wave 3 fix): closing an admin of the old settings (ADMIN_ROLES / ADMIN_EMAILS) writes a new row
+    // with role viewer and the note ปิดสิทธิ์, so the earlier role is lost: the owner must choose a role again.
+    // A closed row of this page keeps its role. The closing note is never offered as the new note.
+    var shut = x.status === "ปิด", note = String(x.note || "").replace(/^บัญชีทดสอบ · ?/, "");
+    if (shut && note === "ปิดสิทธิ์") note = "";
+    W3.admRole = shut && x.role === "viewer" && note === "" && /ปิดสิทธิ์$/.test(String(x.note || ""))
+      ? ""
+      : W3.adm.setRoles.indexOf(x.role) >= 0 ? x.role : "staff";
+    render();
+    $("w3a-mail").value = x.email;
+    $("w3a-note").value = note;
+    $("w3a-test").checked = /^บัญชีทดสอบ/.test(String(x.note || ""));
+    var want = x.tabs instanceof Array ? x.tabs : [];
+    Array.prototype.forEach.call(document.querySelectorAll('#w3a-tabs input[name="w3a-tab"]'),
+      function (b) {
+        b.checked = !want.length || want.indexOf(b.value) >= 0;
+      });
+    var f = $("w3-aform");
+    if (f && f.scrollIntoView) f.scrollIntoView({ block: "start" });
+    $("w3a-mail").focus();
+  }
+  function admOff(email, btn) {
+    if (!confirm("ปิดสิทธิ์ของ " + email + "? บัญชีนี้จะออกจากระบบทุกเครื่องและเข้าหลังบ้านไม่ได้จนกว่าจะเปิดสิทธิ์อีกครั้ง")) return;
+    btn.disabled = true;
+    adm("adminAdminSet", { email: email, remove: true }).then(function (r) {
+      admSetData(r || {});
+      toast("ปิดสิทธิ์ของ " + email + " แล้ว");
+      render();
+    }).catch(function (e) {
+      btn.disabled = false;
+      toast((e && e.message) || "ปิดสิทธิ์ไม่สำเร็จ");
+    });
+  }
+  function admOut(email, btn) {
+    if (!confirm(email ? "ให้ " + email + " ออกจากระบบทุกเครื่องตอนนี้? (เข้าใหม่ได้ด้วยบัญชี Google เดิม)"
+      : "ให้ผู้ดูแลทุกคนออกจากระบบทุกเครื่องตอนนี้? คุณยังอยู่ในระบบต่อ ส่วนคนอื่นต้องเข้าใหม่")) return;
+    btn.disabled = true;
+    var keep = srvTabs();
+    adm("adminSignOutAll", email ? { email: email } : {}).then(function (r) {
+      btn.disabled = false;
+      if (r && r.adminToken) tokSet(r.adminToken, tokWho(), tokRole(), keep || undefined); // the owner stays signed in
+      toast(email ? email + " ออกจากระบบทุกเครื่องแล้ว" : "ผู้ดูแลทุกคนออกจากระบบทุกเครื่องแล้ว");
+    }).catch(function (e) {
+      btn.disabled = false;
+      toast((e && e.message) || "ทำรายการไม่สำเร็จ");
+    });
+  }
+
+  // activity log (owner only): the newest rows first; the filter only hides rows on this page
+  var ACT_TH = {
+    adminLogin: "เข้าหลังบ้าน",
+    adminLogout: "ออกจากระบบ",
+    adminOrder: "แก้คำสั่งซื้อ",
+    adminSlipCheck: "ตรวจสลิป",
+    adminShip: "บันทึกการส่งของ",
+    adminReceipt: "เปิดใบเสร็จ",
+    adminRequest: "แก้คำขอสั่งทำ",
+    adminConsign: "แก้คำขอฝากขาย",
+    adminCouponSet: "เพิ่มหรือปิดโค้ดส่วนลด",
+    adminAdminSet: "แก้ผู้ดูแล",
+    adminSignOutAll: "ให้ออกจากระบบทุกเครื่อง",
+    adminDraftSave: "บันทึกร่างเว็บ",
+    adminStatsCsv: "ส่งออกสถิติ",
+    adminSeatClose: "ปิดที่นั่ง",
+    adminPlanGrant: "เปิดที่นั่ง",
+    adminRefundScan: "ตรวจการคืนเงิน",
+    adminChatSend: "ตอบแชต"
+  };
+  function logLoad() {
+    w3Load("log", "adminLog", { limit: W3.logN }, function (r) {
+      W3.log = r.log instanceof Array ? r.log : [];
+    });
+  }
+  function logRows() {
+    var q = W3.logQ.toLowerCase(), list = (W3.log || []).filter(function (x) {
+      return !q || [x.who, x.role, x.action, ACT_TH[x.action] || "", x.ref, x.result].join(" ").toLowerCase()
+        .indexOf(q) >= 0;
+    });
+    return list.map(function (x) {
+      return "<tr><td><small>" + esc(wh(x.at) || x.at) + "</small></td><td><small>" + esc(x.who) + "</small></td><td>"
+        + esc(roleTh(x.role) || x.role || "-") + "</td><td>" + (ACT_TH[x.action] ? esc(ACT_TH[x.action])
+          + "<br>"
+          : "") + "<code>" + esc(x.action) + "</code></td><td><small>" + esc(x.ref || "") + "</small></td><td>"
+        + esc(x.result || "") + "</td></tr>";
+    }).join("") || '<tr><td colspan="6">ไม่มีรายการ</td></tr>';
+  }
+  function logTab() {
+    return '<div class="card"><h2>บันทึกการใช้งานหลังบ้าน' + (W3.log ? ' <span class="tag">' + W3.log.length
+      + " รายการ</span>" : "")
+      + ' <span class="tag no">เฉพาะเจ้าของร้าน</span></h2><p class="hint">ทุกคำสั่งของผู้ดูแล ทั้งที่ทำได้และที่ถูกปฏิเสธ · ใหม่สุดอยู่บน</p><div class="chips" role="group" aria-label="จำนวนรายการ">'
+      + [100, 200, 500].map(function (n) {
+        return '<button class="sm" type="button" data-sh="w3lim" data-v="' + n + '" aria-pressed="'
+          + (n === W3.logN)
+          + '">ล่าสุด ' + n + "</button>";
+      }).join("") + '<button class="sm" type="button" data-sh="w3lload">โหลดใหม่</button></div>'
+      + '<label>กรองตามอีเมล คำสั่ง หรือเลขอ้างอิง<input type="text" id="w3-lq" maxlength="60" autocomplete="off" value="'
+      + esc(W3.logQ) + '"></label>' + w3Busy(W3.logBusy) + (W3.logErr ? w3Err(W3.logErr) : "")
+      + (W3.log ? '<div class="tbl"><table><thead><tr><th>เวลา</th><th>ผู้ดูแล</th><th>สิทธิ์</th><th>คำสั่ง</th><th>อ้างอิง</th><th>ผล</th></tr></thead><tbody id="w3-lbody">'
+        + logRows() + "</tbody></table></div>" : "") + "</div>";
+  }
+
+  // the buttons of the wave 3 tabs (called from shopClick); true = handled
+  function wave3Click(sh, b) {
+    if (!/^w3/.test(sh)) return false;
+    if (sh === "w3cq") {
+      W3.custQ = (($("w3-cq") || {}).value || "").trim().slice(0, 60);
+      W3.custOff = 0;
+      custLoad();
+    } else if (sh === "w3cload") {
+      W3.cust = null;
+      custLoad();
+    } else if (sh === "w3cpg") {
+      W3.custOff = Math.max(0, +b.dataset.v || 0);
+      custLoad();
+    } else if (sh === "w3kload") {
+      W3.coup = null;
+      coupLoad();
+    } else if (sh === "w3kadd") coupAdd(b);
+    else if (sh === "w3ktog") coupToggle(b);
+    else if (sh === "w3aload") {
+      W3.adm = null;
+      admLoad();
+    } else if (sh === "w3aset") admSave(b);
+    else if (sh === "w3aedit") admEdit(b.dataset.id);
+    else if (sh === "w3aoff") admOff(b.dataset.id, b);
+    else if (sh === "w3aout1") admOut(b.dataset.id, b);
+    else if (sh === "w3aoutall") admOut("", b);
+    else if (sh === "w3lload") {
+      W3.log = null;
+      logLoad();
+    } else if (sh === "w3lim") {
+      W3.logN = [100, 200, 500].indexOf(+b.dataset.v) >= 0 ? +b.dataset.v : 200;
+      W3.log = null;
+      logLoad();
+    }
+    return true;
+  }
+  $("main").addEventListener("input", function (ev) {
+    var el = ev.target;
+    if (el.id === "w3-lq") {
+      W3.logQ = el.value.slice(0, 60);
+      var tb = $("w3-lbody");
+      if (tb) tb.innerHTML = logRows();
+    }
+  });
+  $("main").addEventListener("change", function (ev) {
+    var el = ev.target;
+    if (el.id === "w3a-role") { // a new role: its own help line and the tick boxes of its tabs (all ticked)
+      W3.admRole = el.value;
+      var bx = $("w3a-tabs"), hp = $("w3a-help");
+      if (bx) bx.innerHTML = admTabBoxes(el.value);
+      if (hp) hp.textContent = roleHelp(el.value);
+    }
+  });
+  $("main").addEventListener("keydown", function (ev) {
+    if (ev.key === "Enter" && ev.target.id === "w3-cq") {
+      ev.preventDefault();
+      wave3Click("w3cq", ev.target);
+    }
+  });
+
   // ----- แท็บ -----
   var TABS = [
     ["cc", "ศูนย์บัญชาการ", ccTab],
     ["ov", "ภาพรวม", overview],
+    ["stat", "สถิติ", statTab], // 11 Dec 2026 (wave 3): the tab body comes from page/admin-stats.js
+    ["coup", "คูปอง", coupTab],
+    ["adm", "ผู้ดูแล", admTab], // owner only
+    ["log", "บันทึกการใช้งาน", logTab], // owner only
     ["shop", "ร้าน (คำสั่งซื้อ)", shopTab],
     ["chat", "แชตกับลูกค้า", chatTab],
     ["rep", "แจ้งปัญหาเอกสาร", reportTab],
@@ -3269,9 +4275,14 @@
     ["bot", "ผู้ช่วย", botTab],
     ["soon", "รอเปิดตัว", soonTab],
     ["brand", "แบรนด์และลิงก์", function () {
-      return objCard("links", "ลิงก์ช่องทาง", "เว้นว่าง = ปุ่มบนเว็บขึ้นว่า “เร็ว ๆ นี้”") + objCard("brand",
-        "แบรนด์") + objCard("site", "เว็บและสถิติ") + objCard("announce", "แถบประกาศ",
-          "ใช้ตอนเปิดขาย เปิดรับงาน หรือปล่อยอัลบั้ม") + upCard("ปกตอน รูปสินค้า หรือรูปประกอบหน้าเว็บ · แล้วนำที่อยู่ไปใส่ในช่องรูปของรายการนั้น");
+      // 11 Dec 2026 (wave 3): Thai channels (links) and channels for visitors outside Thailand (linksEn)
+      return objCard("links", "ลิงก์ช่องทาง (หน้าภาษาไทย)",
+        "เว้นว่าง = ปุ่มบนเว็บขึ้นว่า “เร็ว ๆ นี้”")
+        + objCard("linksEn", "ลิงก์ช่องทาง (หน้าภาษาอื่น)",
+          "หน้าภาษาอังกฤษและภาษาอื่นใช้ลิงก์ชุดนี้ทั้งชุด · ช่องที่เว้นว่างจะไม่แสดงในหน้าเหล่านั้น")
+        + objCard("brand",
+          "แบรนด์") + objCard("site", "เว็บและสถิติ") + objCard("announce", "แถบประกาศ",
+            "ใช้ตอนเปิดขาย เปิดรับงาน หรือปล่อยอัลบั้ม") + upCard("ปกตอน รูปสินค้า หรือรูปประกอบหน้าเว็บ · แล้วนำที่อยู่ไปใส่ในช่องรูปของรายการนั้น");
     }],
     ["ep", "ตอน", function () {
       return listCard("episodes", "ตอนทั้งหมด",
@@ -3296,10 +4307,13 @@
     ["mem", "สมาชิกและชำระเงิน", function () {
       return objCard("member", "ระบบสมาชิก",
         "สมัครฟรีด้วยอีเมล · ข้อมูลสมาชิกอยู่ในไฟล์ชีตของบัญชี Google ร้าน ไม่อยู่ในเว็บนี้") + objCard("pay",
-          "รับชำระเงินด้วยการโอนและแนบสลิป",
-          "ลูกค้าโอนตามยอด แนบรูปสลิปในหน้าสมาชิก ร้านตรวจยอดเข้าบัญชีจริงแล้วเปลี่ยนสถานะในไฟล์ชีต · ข้อมูลในช่องนี้แสดงต่อสาธารณะ ใส่เฉพาะที่ลูกค้าต้องใช้โอน")
-        + '<div class="card"><h2>ขั้นตอนของร้าน</h2><ul class="chk"><li><span>1</span><span>ติดตั้งหลังบ้านตามไฟล์ รายได้\\หลังบ้านสมาชิก\\ติดตั้งหลังบ้านสมาชิก.md<small>ทำครั้งเดียว ใช้บัญชี Google ของร้าน</small></span></li><li><span>2</span><span>มีอีเมล “มีสลิปรอตรวจ” → เปิดแอปธนาคารดูว่ายอดเข้าจริง<small>อย่าเชื่อรูปสลิปอย่างเดียว</small></span></li><li><span>3</span><span>เปลี่ยนสถานะในแผ่น orders เป็น ชำระแล้ว<small>ลูกค้าได้อีเมลและดาวน์โหลดได้ทันที</small></span></li></ul></div>'
-        + upCard("รูปคิวอาร์รับเงิน: บันทึกเป็น pay/qr.jpg แล้วพิมพ์ pay/qr.jpg ในช่อง รูปคิวอาร์รับเงิน ด้านบน");
+          // 7 Dec 2026 (SL-11): while slip payment is off, the card and its steps do not talk about slips
+          slipOn() ? "รับชำระเงินด้วยการโอนและแนบสลิป" : "การรับชำระเงิน", slipOn()
+          ? "ลูกค้าโอนตามยอด แนบรูปสลิปในหน้าสมาชิก ร้านตรวจยอดเข้าบัญชีจริงแล้วเปลี่ยนสถานะในไฟล์ชีต · ข้อมูลในช่องนี้แสดงต่อสาธารณะ ใส่เฉพาะที่ลูกค้าต้องใช้โอน"
+          : "ตอนนี้ลูกค้าเห็น: " + esc(payNames().join(" · ") || "ยังไม่มี")
+          + " · ช่องทางโอนแล้วแนบสลิปปิดอยู่ · ข้อมูลในช่องนี้แสดงต่อสาธารณะ")
+        + (!slipOn() ? "" : '<div class="card"><h2>ขั้นตอนของร้าน</h2><ul class="chk"><li><span>1</span><span>ติดตั้งหลังบ้านตามไฟล์ รายได้\\หลังบ้านสมาชิก\\ติดตั้งหลังบ้านสมาชิก.md<small>ทำครั้งเดียว ใช้บัญชี Google ของร้าน</small></span></li><li><span>2</span><span>มีอีเมล “มีสลิปรอตรวจ” → เปิดแอปธนาคารดูว่ายอดเข้าจริง<small>อย่าเชื่อรูปสลิปอย่างเดียว</small></span></li><li><span>3</span><span>เปลี่ยนสถานะในแผ่น orders เป็น ชำระแล้ว<small>ลูกค้าได้อีเมลและดาวน์โหลดได้ทันที</small></span></li></ul></div>'
+          + upCard("รูปคิวอาร์รับเงิน: บันทึกเป็น pay/qr.jpg แล้วพิมพ์ pay/qr.jpg ในช่อง รูปคิวอาร์รับเงิน ด้านบน"));
     }],
     ["ann", "ประกาศและคำตอบ", function () {
       return listCard("notices", "แถบประกาศบนเว็บ",
@@ -3310,16 +4324,54 @@
     ["kit", "ชุดโพสต์", kitTab],
     ["lnk", "ลิงก์และติดตามผล", linksTab]
   ];
-  var tab = "ov";
-  // กลุ่มแท็บ (27 ต.ค. 2026): งานร้านอยู่หน้าสุด · เนื้อหาเว็บ · การตลาด · ตัวเลขสีส้ม = งานที่รอทำ
-  // 6 Dec 2026 (OWN-15): the command center is the first tab, for the owner only (group "เจ้าของร้าน")
-  var GROUPS = { cc: "เจ้าของร้าน", ov: "งานร้าน", brand: "เนื้อหาเว็บ", kit: "การตลาด" }, SHOPTABS = ["ov",
-    "shop",
-    "chat", "rep",
-    "cust", "cons", "req", "pay", "bot", "soon"];
+  // 7 Dec 2026 (SL-11 / D13): the tabs in 6 groups. Row 1 = the groups, row 2 = the tabs of the open group.
+  // Every tab button stays in #tabs (the tabs of other groups are hidden), so [data-tab] still finds each tab.
+  // The command center is the owner's first screen. The paused media tabs sit in one folded group at the end.
+  // The orange number = work that waits (a group shows the sum of its tabs).
+  var TGRP = [
+    ["home", "ภาพรวม", ["cc", "ov", "stat"]],
+    ["sale", "ร้านและคำสั่งซื้อ", ["shop", "coup", "req", "cons", "soon"]],
+    ["care", "ลูกค้าและสมาชิก", ["cust", "chat", "rep", "bot"]],
+    ["web", "เนื้อหาเว็บ", ["sheet", "brand", "ann", "lnk"]],
+    ["sys", "ระบบ", ["pay", "mem", "adm", "log"]],
+    ["media", "งานสื่อ (พักไว้)", ["ep", "free", "prod", "biz", "kit"], 1]
+  ];
+  var tab = "", grpLast = {}, grpWired = false, SHOPTABS = ["ov", "shop", "chat", "rep", "cust",
+    "cons", "req",
+    "pay", "bot", "soon"];
+  function grpOf(id) {
+    for (var i = 0; i < TGRP.length; i++) if (TGRP[i][2].indexOf(id) >= 0) return TGRP[i];
+    return TGRP[0];
+  }
+  // the first screen: the command center for a signed-in owner, else ภาพรวม (no command center call in the demo)
+  // 11 Dec 2026 (wave 3): a login limited to some tabs opens its first tab ("" = no tab at all)
+  function tabHome() {
+    var ids = tabList().map(function (t) {
+      return t[0];
+    }), want = isOwner() && tokGet() ? "cc" : "ov";
+    return ids.indexOf(want) >= 0 ? want : ids[0] || "";
+  }
+  // the tabs this login may open, in group order
+  function tabList() {
+    var own = isOwner(), all = {}, out = [];
+    // 11 Dec 2026 (wave 3): also the tabs the back end opened for this login (tabOk)
+    TABS.forEach(function (t) {
+      all[t[0]] = t;
+    });
+    TGRP.forEach(function (g) {
+      g[2].forEach(function (id) {
+        if (all[id] && tabOk(id, own)) out.push(all[id]);
+      });
+    });
+    return out;
+  }
   function badge(id) {
-    if (id === "cc") return ccBadge();
-    if (!SHOP) return "";
+    var n = badgeN(id);
+    return n ? "<i>" + n + "</i>" : "";
+  }
+  function badgeN(id) {
+    if (id === "cc") return isOwner() ? ccCount() : 0;
+    if (!SHOP) return 0;
     var n = id === "shop" ? SHOP.kpi.check || 0 : id === "chat" ? SHOP.kpi.asksOpen || 0 : id === "rep"
       ? (SHOP.kpi.reportsOpen || 0) + (SHOP.kpi.fixesOpen || 0) : id === "cons"
       ? (SHOP.consigns
@@ -3330,7 +4382,99 @@
         }).length : id === "bot" ? (SHOP.bot || []).filter(function (c) {
           return c.status === "ใหม่";
         }).length : 0;
-    return n ? "<i>" + n + "</i>" : "";
+    return n || 0;
+  }
+  // the group bar: in admin.html; made here when a page has only #tabs (the _dev copy of the page)
+  function grpBar() {
+    var b = $("grps"), t = $("tabs");
+    if (!b) {
+      b = document.createElement("div");
+      b.className = "tabs grps";
+      b.id = "grps";
+      b.setAttribute("role", "tablist");
+      b.setAttribute("aria-label", "หมวดของหลังบ้าน");
+      t.parentNode.insertBefore(b, t);
+    }
+    if (!grpWired) {
+      grpWired = true;
+      b.addEventListener("click", function (ev) {
+        var x = ev.target.closest("[data-grp]");
+        if (x) grpOpen(x.dataset.grp, false);
+      });
+      b.addEventListener("keydown", navKey);
+      t.addEventListener("keydown", navKey);
+    }
+    return b;
+  }
+  // open a group: the tab used last in it, else its first tab this login may open
+  function grpOpen(id, focus) {
+    var ids = tabList().map(function (t) {
+      return t[0];
+    }), g = TGRP.filter(function (x) {
+      return x[0] === id;
+    })[0];
+    if (!g) return;
+    var pick = grpLast[id] && ids.indexOf(grpLast[id]) >= 0 ? grpLast[id] : g[2].filter(function (x) {
+      return ids.indexOf(x) >= 0;
+    })[0];
+    if (!pick) return;
+    tab = pick;
+    render();
+    window.scrollTo(0, 0);
+    var f = $(focus ? "g-" + id : "");
+    if (f) f.focus();
+  }
+  // arrow keys, Home and End move along one tab row and open the tab (WAI-ARIA tabs, automatic activation)
+  function navKey(ev) {
+    var k = ev.key, row = ev.currentTarget, cur = ev.target.closest("[role=tab]");
+    if (!cur || ["ArrowLeft", "ArrowRight", "Home", "End"].indexOf(k) < 0) return;
+    var all = Array.prototype.filter.call(row.querySelectorAll("[role=tab]"), function (b) {
+      return !b.hidden;
+    }), i = all.indexOf(cur), n = all.length;
+    if (!n) return;
+    ev.preventDefault();
+    var j = k === "Home" ? 0 : k === "End" ? n - 1 : (i + (k === "ArrowRight" ? 1 : -1) + n) % n, nx = all[j];
+    if (nx.dataset.grp) grpOpen(nx.dataset.grp, true);
+    else {
+      tab = nx.dataset.tab;
+      render();
+      var f = $("t-" + tab);
+      if (f) f.focus();
+    }
+  }
+  // draw the group row and the tab row (no panel); also called when to-do counts arrive
+  function navDraw() {
+    if (gated()) return;
+    // 11 Dec 2026 (SL2 review): keep the keyboard focus on the same group or tab button when the rows are drawn again
+    var tabs = tabList(), gb = grpBar(), g0 = grpOf(tab)[0], ae = document.activeElement;
+    var fid = ae && ae.closest && ae.closest("#grps, #tabs") ? ae.id || "" : "";
+    gb.innerHTML = TGRP.filter(function (g) {
+      return tabs.some(function (t) {
+        return g[2].indexOf(t[0]) >= 0;
+      });
+    }).map(function (g) {
+      var on = g[0] === g0, n = 0;
+      g[2].forEach(function (id) {
+        n += badgeN(id);
+      });
+      return '<button type="button" role="tab" id="g-' + g[0] + '" data-grp="' + g[0] + '" aria-selected="'
+        + on
+        + '" aria-controls="tabs" tabindex="' + (on ? 0 : -1) + '"' + (g[3] ? ' class="fold" data-fold="1" title="งานที่พักไว้ ยังเปิดดูและแก้ได้"' : "")
+        + ">" + esc(g[1]) + (n ? "<i>" + n + "</i>" : "") + "</button>";
+    }).join("");
+    $("tabs").setAttribute("aria-labelledby", "g-" + g0);
+    $("tabs").innerHTML = tabs.map(function (t) {
+      var on = t[0] === tab;
+      return '<button type="button" role="tab" id="t-' + t[0] + '" data-tab="' + t[0] + '" aria-selected="'
+        + on
+        + '" aria-controls="main" tabindex="' + (on ? 0 : -1) + '"' + (grpOf(t[0])[0] === g0 ? "" : " hidden")
+        + ">"
+        + esc(t[1]) + badge(t[0]) + "</button>";
+    }).join("");
+    var m = $("main");
+    m.setAttribute("role", "tabpanel");
+    m.setAttribute("aria-labelledby", "t-" + tab);
+    if (/^[gt]-/.test(fid) && $(fid) && document.activeElement !== $(fid)) $(fid).focus();
   }
   function render() {
     var g = gated(), on1 = !!tokGet();
@@ -3346,6 +4490,8 @@
     $("who").textContent = on1 ? tokWho() + (roleTh(tokRole()) ? " · " + roleTh(tokRole()) : "") : "";
     $("b-save").className = GH.on === true ? "dark" : "pri";
     if (g) {
+      $("main").removeAttribute("role");
+      $("main").removeAttribute("aria-labelledby");
       $("main").innerHTML = loginCard();
       gDraw();
       var k0 = $("ak");
@@ -3353,23 +4499,27 @@
       return;
     }
     // 6 Dec 2026 (OWN-15): a non-owner never sees the command center tab (the back end refuses its actions anyway)
-    var own = isOwner(), tabs = TABS.filter(function (t) {
-      return t[0] !== "cc" || own;
-    });
+    var tabs = tabList();
     if (!tabs.some(function (t) {
       return t[0] === tab;
-    })) tab = "ov";
-    $("tabs").innerHTML = tabs.map(function (t) {
-      return (GROUPS[t[0]] ? '<span class="grp" role="presentation">' + GROUPS[t[0]] + "</span>" : "")
-        + '<button type="button" role="tab" data-tab="' + t[0] + '" aria-selected="' + (t[0] === tab)
-        + '">' + t[1] + badge(t[0]) + "</button>";
-    }).join("");
+    })) tab = tabHome();
+    if (!tab) { // 11 Dec 2026 (wave 3): the back end opened no tab of this page for this login
+      navDraw();
+      $("main").innerHTML = '<div class="card"><h2>ยังไม่มีแท็บที่เปิดให้บัญชีนี้</h2><p class="hint">ติดต่อเจ้าของร้านเพื่อเปิดแท็บที่ต้องใช้ แล้วออกจากระบบและเข้าใหม่</p></div>';
+      touch();
+      return;
+    }
+    grpLast[grpOf(tab)[0]] = tab;
+    navDraw();
     $("main").innerHTML = tabs.filter(function (t) {
       return t[0] === tab;
     })[0][2]();
+    w3After(); // 11 Dec 2026 (wave 3): statistics mount and first loads of the new tabs
     drawUtm();
     touch();
-    if (SHOPTABS.indexOf(tab) >= 0 && !SHOP && !shopBusy && !shopErr && BB() && (BB().demo || tokGet())) shopLoad();
+    // 7 Dec 2026 (SL-11): on the command center the shop summary loads too, for the to-do counts on the groups
+    if ((SHOPTABS.indexOf(tab) >= 0 || tab === "cc") && !SHOP && !shopBusy && !shopErr && BB() && (BB().demo
+      || tokGet())) shopLoad();
     var on = $("tabs").querySelector("[aria-selected=true]");
     if (on && on.scrollIntoView) on.scrollIntoView({ block: "nearest", inline: "center" });
     if (tab === "chat" && SHOP) { // แชต: เลื่อนไปข้อความล่าสุด แล้วดึงข้อความใหม่
@@ -3689,7 +4839,9 @@
     tokSet("");
     SHOP = null;
     shopErr = "";
+    refundNote = []; // 7 Dec 2026 (SL-12): the next person on this tab must not see the last refund result
     ccReset(); // 6 Dec 2026 (OWN-15): clear the command center data and typed drafts
+    w3Reset();
     GH = { sha: "", on: null, at: "", err: "" };
     loginErr = "";
     var pb = $("pubbar");

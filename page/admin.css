@@ -134,3 +134,38 @@
 .chat-pend img { width:48px; height:48px; object-fit:cover; border-radius:8px; }
 .chat-pend span { flex:1; overflow-wrap:anywhere; }
 .chat-empty { margin:auto; color:#5A6573; text-align:center; }
+/* หลังบ้าน wave 2 + wave 3 (11 Dec 2026): แถวกลุ่มแท็บ ฟอร์มในหน้าต่าง แท็บสถิติ คูปอง ผู้ดูแล บันทึกการใช้งาน */
+.tabs.grps { font-weight:600; border-bottom:1px solid var(--line); }
+#tabs { background:#F8FAFC; font-size:14px; }
+.tabs.grps button.fold { margin-left:auto; font-style:italic; color:#5A6573; }
+.modal .grid small { display:block; color:var(--mute); font-size:13px; }
+.hint.inl { margin:0; align-self:center; }
+.hint.w3-note { margin:6px 0 10px; }
+.w3-err { color:var(--bad); font-weight:600; margin:8px 0 0; }
+.w3-err:empty { display:none; }
+[aria-invalid="true"] { border-color:var(--bad); outline:2px solid var(--bad); outline-offset:1px; }
+.w3-pager { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:10px; }
+.w3-pager .hint { flex:1; }
+.w3-row { margin:0; flex-wrap:nowrap; }
+fieldset.w3-tabs { border:1px solid var(--line); border-radius:10px; padding:8px 12px; margin:0; display:flex; flex-wrap:wrap; gap:4px 16px; }
+fieldset.w3-tabs legend { font-size:13.5px; color:var(--mute); padding:0 4px; }
+/* page/admin-stats.js */
+.ast .chips { margin-top:6px; }
+.ast-range { display:flex; flex-wrap:wrap; align-items:flex-end; gap:8px 12px; margin:8px 0 0; }
+.ast-range label { flex:0 1 180px; }
+.ast-err { color:var(--bad); font-weight:600; margin:8px 0 0; }
+.ast-fig { margin:12px 0 0; }
+.ast-fig figcaption { margin-top:4px; }
+.ast-delta { font-weight:600; }
+.ast-delta.up { color:var(--ok); }
+.ast-delta.down { color:var(--bad); }
+.ast-cols { display:grid; gap:12px; grid-template-columns:1fr; }
+@media (min-width:900px) { .ast-cols { grid-template-columns:1fr 1fr; } }
+.ast-cols > .card { margin:0; }
+.ast-tw { overflow-x:auto; margin:8px 0 0; }
+.ast-tw caption { text-align:left; font-weight:600; color:var(--navy); padding:0 0 6px; }
+.ast-tw .n, .ast-tw th.n { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.ast-bar { display:inline-block; width:80px; height:8px; vertical-align:middle; margin-left:6px; }
+.ast-stack { display:block; width:100%; height:14px; margin:6px 0 10px; border-radius:4px; }
+.ast-sw { display:inline-block; width:10px; height:10px; margin-right:6px; vertical-align:baseline; }
+@media (max-width:640px) { .ast-bar { width:48px; } .w3-row { flex-wrap:wrap; } }

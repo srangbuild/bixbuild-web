@@ -79,10 +79,72 @@
   function pLink(id) {
     return B.itemHref(id);
   } // หน้าสินค้ารายใบ (24 ต.ค. 2026) · 27 Nov 2026: the address comes from BUILD.itemHref (the page file of the item)
-  function card(x) {
-    return '<article class="card sh">' + (x.ok === true ? '<a class="im" style="display:block" href="'
-      + esc(pLink(x.id)) + '" tabindex="-1" aria-hidden="true"><img src="' + esc(x.img) + '" alt="" loading="lazy" width="794" height="1123"></a>' : '<div class="im wait"><span>ตัวอย่างจะแสดงเมื่อตรวจรายการเสร็จ</span></div>')
-      + '<div class="tx"><span class="code">' + "<span>" + esc(B.code(x)) + "</span> · <span>" + esc(x.group)
+  /* 7 Dec 2026 (SL-02 / D9 option C): every card shows a picture of its job (the one map page/jobpics.js, made by
+     tools_v10\gen_job_pics.ps1) and a link to the real first page (the small SAMPLE picture sheets/thumb/<id>.jpg).
+     The full first page stays on the product page only. The pictures come from the site root, also when this page is a copy in _dev. */
+  var ROOT = (document.currentScript && document.currentScript.src || "").replace(/[?#].*$/, "").replace(/page\/[^\/]*$/,
+    ""), JP = window.BUILD_JOBPIC || null;
+  function imgOf(p) {
+    return '<img src="' + esc(ROOT + p.src) + '" alt="' + esc(p.alt) + '" width="240" height="170" loading="lazy" decoding="async">';
+  }
+  function jobStrip(ids, n) { // up to n different job pictures of a list of sheets (11 Dec 2026: the one copy is JP.strip)
+    var out = JP && JP.strip ? JP.strip(ids, n) : [];
+    return out.length ? '<span class="pics">' + out.map(imgOf).join("") + "</span>" : "";
+  }
+  function packPics(x, n) { // an audience pack has its own picture, a job set shows the pictures of its sheets
+    var p = JP && JP.forItem(x.id);
+    if (p) return '<span class="pics">' + imgOf(p) + "</span>";
+    return JP ? jobStrip(x.items, n) : (B.pics ? B.pics(x, n) : "");
+  }
+  function firstPage(x) { // the small picture of the real first page (gen_sheet_thumbs.ps1), only for a checked sheet
+    return x.ok === true && /^sheets\/img\/[\w\-]+\.png$/.test(x.img || "") ? ROOT + x.img.replace("sheets/img/",
+      "sheets/thumb/").replace(/\.png$/, ".jpg") : "";
+  }
+  if (!JP) { // sheets.html does not load the map yet: load it here, then draw the cards again
+    var jps = document.createElement("script");
+    jps.src = ROOT + "page/jobpics.js";
+    jps.onload = function () {
+      JP = window.BUILD_JOBPIC || null;
+      if (JP) {
+        draw();
+        drawPacks();
+        reland(); // 11 Dec 2026 (SL2 review): the pack cards grew, so a search from another page jumps to the results again
+      }
+    };
+    document.head.appendChild(jps);
+  }
+  /* 11 Dec 2026 (owner order, previews): the card picture is a real page, the top of page 1 of the FREE edition (header and
+     the first items, faded, with SAMPLE): sheets/peek/<id>.jpg 480x340 and <id>@1x.jpg 240x170, made by
+     tools_v10\gen_sheet_peek.ps1. A page in another language shows the English free page (<id>_EN). The job picture is a
+     small badge on it (hidden on a phone). Only for a checked sheet, as the first-page link. */
+  function uiTh() {
+    var l = document.documentElement.getAttribute("data-lang");
+    try {
+      l = l || localStorage.getItem("build_lang");
+    } catch (e) {}
+      return !l || l === "th";
+  }
+  function peekOf(x) {
+    if (x.ok !== true || !/^sheets\/img\/[\w\-]+\.png$/.test(x.img || "")) return "";
+    var th = uiTh(), base = ROOT + "sheets/peek/" + x.id + (th ? "" : "_EN"), alt = th ? "ตัวอย่างบางส่วนของหน้าแรก ใบตรวจ "
+      + B.code(x) + " " + x.title + " ฉบับฟรี (มีลายน้ำ SAMPLE)" : "Part of page 1 of check sheet "
+      + B.code(x) + " "
+      + (x.titleEn || x.title) + ", free edition (SAMPLE watermark)";
+    return '<img class="sh-peek" src="' + esc(base + ".jpg") + '" srcset="' + esc(base + "@1x.jpg")
+      + " 240w, "
+      + esc(base
+        + ".jpg") + ' 480w" sizes="(max-width:640px) 96px, 340px" alt="' + esc(alt)
+      + '" width="240" height="170" loading="lazy" decoding="async">';
+  }
+  function card(x) { // 11 Dec 2026 (SL2 review): the picture link is hidden from screen readers, the title link goes to the same page
+    var pic = JP && JP.forItem(x.id), fp = firstPage(x), pk = peekOf(x);
+    return '<article class="card sh"><div class="tx">' + (pk ? '<a class="jp pkl" href="' + esc(pLink(x.id))
+      + '" tabindex="-1" aria-hidden="true">' + pk + (pic ? '<img class="jb" src="' + esc(ROOT + pic.src)
+        + '" alt="" width="56" height="40" decoding="async">' : "") + "</a>" : pic ? '<a class="jp" href="'
+      + esc(pLink(x.id)) + '" tabindex="-1" aria-hidden="true"><span class="pics">' + imgOf(pic) + "</span></a>" : "")
+      + (fp ? '<a class="note fp" href="'
+        + esc(fp) + '" data-first="' + esc(x.id) + '">ดูตัวอย่างหน้าแรก ›</a>' : '<small class="note">ตัวอย่างจะแสดงเมื่อตรวจรายการเสร็จ</small>')
+      + '<span class="code">' + "<span>" + esc(B.code(x)) + "</span> · <span>" + esc(x.group)
       + '</span></span><h3><a href="'
       + esc(pLink(x.id)) + '" style="color:inherit;text-decoration:none">' + esc(x.title) + "</a></h3>"
       + (x.titleEn ? '<p lang="en" style="color:var(--mute);font-size:14px;margin-top:-4px">' + esc(x.titleEn)
@@ -185,6 +247,9 @@
     if (document.readyState === "complete") setTimeout(go, 0);
     else window.addEventListener("load", go);
   }
+  function reland() { // 11 Dec 2026 (SL2 review): after a late redraw, once the page has loaded and the user has not scrolled
+    if (term && moved === false && document.readyState === "complete") toResults();
+  }
   // แพ็กเกจตามกลุ่มผู้ใช้ (สภา 30 ต.ค. 2026): พูดภาษาคนซื้อ ไม่ใช่ภาษางานช่าง · ส่วนต่างคำนวณจริงจากราคารายใบ
   var packs = B.bundles.filter(function (x) {
     return x.aud && x.aud !== "job";
@@ -196,37 +261,88 @@
     }, 0);
     return Math.max(0, sum - B.memberPrice(x.price));
   }
-  $("packcards").innerHTML = packs.map(function (x) {
-    return '<div class="card pad pack">' + (B.pics ? B.pics(x, 3) : "") + '<span class="code">'
-      + esc(AUD[x.aud] || "") + " · " + x.items.length + ' ใบ</span><h3 style="margin:0;font-size:19px;color:#0E1E3A;font-family:inherit"><a href="'
-      + esc(pLink(x.id)) + '" style="color:inherit;text-decoration:none">' + esc(x.title) + '</a></h3><p style="margin:0;font-weight:600;font-size:15px;color:#344054">'
-      + esc(x.who || "") + '</p><p style="margin:0;font-size:15px">' + esc(x.text) + '</p><p class="note" style="margin:0">ถูกกว่าซื้อแยก '
-      + B.baht(saveOf(x)) + ' · <a href="' + esc(pLink(x.id)) + '">ดูว่ามีใบอะไรบ้าง ›</a></p><div class="sum" style="margin:auto 0 0">'
-      + buy(x, true) + "</div></div>";
-  }).join("");
-  if (!packs.length) $("packs").hidden = true;
-  $("bundles").innerHTML = B.bundles.filter(function (x) {
-    return !x.aud || x.aud === "job";
-  }).map(function (x) {
-    // 26 พ.ย. 2026: บอกชื่องาน ไม่ใช่รหัสใบ · แสดง 4 ชื่อแรก ที่เหลือบอกเป็นจำนวน (แบบเดียวกับหน้าสินค้า)
-    // หน้าภาษาอื่นแสดงรหัสใบตามเดิม เพราะชื่องานที่ต่อกันเป็นข้อความเดียว ระบบแปลหาไม่เจอ
-    var thUi = true;
-    try {
-      thUi = (localStorage.getItem("build_lang") || "th") === "th";
-    } catch (e) {}
-      var nm = x.items.map(function (id) {
-        var s = B.find(id);
-        return s ? (thUi ? s.title : s.id) : id;
-      }), names = thUi ? nm.slice(0, 4).join(" · ") + (nm.length > 4 ? " และอีก " + (nm.length - 4)
-        + " ใบ" : "")
-      : nm.join(" · ");
-    return '<div class="card pad pack">' + (B.pics ? B.pics(x, 3) : "") + '<span class="code">'
-      + "<span>" + esc(B.code(x)) + "</span> · <span>" + x.items.length + ' ใบ</span></span><h3 style="margin:2px 0 4px;font-size:19px;color:#0E1E3A;font-family:inherit"><a href="'
-      + esc(pLink(x.id)) + '" style="color:inherit;text-decoration:none">' + esc(x.title) + '</a></h3><p style="margin:0 0 4px;font-size:15.5px">'
-      + esc(x.text) + '</p><p class="note" style="margin:0 0 12px">' + esc(names) + ' · <a href="' + esc(pLink(x.id))
-      + '">ดูรายละเอียดชุด ›</a></p><div class="sum" style="margin:0">' + buy(x) + "</div></div>";
-  }).join("");
+  function drawPacks() { // 7 Dec 2026 (SL-01): drawn again when the job pictures arrive
+    $("packcards").innerHTML = packs.map(function (x) {
+      return '<div class="card pad pack">' + packPics(x, 3) + '<span class="code">'
+        + esc(AUD[x.aud] || "") + " · " + x.items.length + ' ใบ</span><h3 style="margin:0;font-size:19px;color:#0E1E3A;font-family:inherit"><a href="'
+        + esc(pLink(x.id)) + '" style="color:inherit;text-decoration:none">' + esc(x.title) + '</a></h3><p style="margin:0;font-weight:600;font-size:15px;color:#344054">'
+        + esc(x.who || "") + '</p><p style="margin:0;font-size:15px">' + esc(x.text) + '</p><p class="note" style="margin:0">ถูกกว่าซื้อแยก '
+        + B.baht(saveOf(x)) + ' · <a href="' + esc(pLink(x.id)) + '">ดูว่ามีใบอะไรบ้าง ›</a></p><div class="sum" style="margin:auto 0 0">'
+        + buy(x, true) + "</div></div>";
+    }).join("");
+    if (!packs.length) $("packs").hidden = true;
+    $("bundles").innerHTML = B.bundles.filter(function (x) {
+      return !x.aud || x.aud === "job";
+    }).map(function (x) {
+      // 26 พ.ย. 2026: บอกชื่องาน ไม่ใช่รหัสใบ · แสดง 4 ชื่อแรก ที่เหลือบอกเป็นจำนวน (แบบเดียวกับหน้าสินค้า)
+      // หน้าภาษาอื่นแสดงรหัสใบตามเดิม เพราะชื่องานที่ต่อกันเป็นข้อความเดียว ระบบแปลหาไม่เจอ
+      var thUi = true;
+      try {
+        thUi = (localStorage.getItem("build_lang") || "th") === "th";
+      } catch (e) {}
+        var nm = x.items.map(function (id) {
+          var s = B.find(id);
+          return s ? (thUi ? s.title : s.id) : id;
+        }), names = thUi ? nm.slice(0, 4).join(" · ") + (nm.length > 4 ? " และอีก " + (nm.length - 4)
+          + " ใบ" : "")
+        : nm.join(" · ");
+      return '<div class="card pad pack">' + packPics(x, 3) + '<span class="code">'
+        + "<span>" + esc(B.code(x)) + "</span> · <span>" + x.items.length + ' ใบ</span></span><h3 style="margin:2px 0 4px;font-size:19px;color:#0E1E3A;font-family:inherit"><a href="'
+        + esc(pLink(x.id)) + '" style="color:inherit;text-decoration:none">' + esc(x.title) + '</a></h3><p style="margin:0 0 4px;font-size:15.5px">'
+        + esc(x.text) + '</p><p class="note" style="margin:0 0 12px">' + esc(names) + ' · <a href="'
+        + esc(pLink(x.id))
+        + '">ดูรายละเอียดชุด ›</a></p><div class="sum" style="margin:0">' + buy(x) + "</div></div>";
+    }).join("");
+    relabel();
+  }
+  drawPacks();
   if (!B.bundles.length) $("bundle").hidden = true;
+  /* 7 Dec 2026 (SL-02 / D9): the link "ดูตัวอย่างหน้าแรก" opens the small first-page picture in a dialog on this page.
+     Without dialog support, or with Ctrl, Shift or the middle button, the link opens the picture itself. Esc and ปิด close it,
+     and the focus goes back to the link. */
+  var dlg = null, dlgFrom = null;
+  function firstOpen(a) {
+    var x = B.find(a.getAttribute("data-first") || "");
+    if (!x || typeof document.createElement("dialog").showModal !== "function") return false;
+    if (!dlg) {
+      dlg = document.createElement("dialog");
+      dlg.id = "firstpage";
+      dlg.className = "fpdlg";
+      dlg.setAttribute("aria-labelledby", "firstpage-h");
+      document.body.appendChild(dlg);
+      dlg.addEventListener("click", function (ev) { // 11 Dec 2026 (SL2 review): the padding is on the inner .fpin, so only the backdrop is the dialog itself
+        if (ev.target === dlg || ev.target.closest("[data-close]")) dlg.close();
+      });
+      dlg.addEventListener("close", function () {
+        /* 11 Dec 2026 (W3 browser fix): the cards are drawn again when the job pictures arrive, so the link that opened
+           the box may be gone: the focus then goes to the link of the same sheet in the new cards */
+        var to = dlgFrom && (document.contains(dlgFrom) ? dlgFrom : document.querySelector('#cards a[data-first="'
+          + String(dlgFrom.getAttribute("data-first") || "").replace(/[^\w\-]/g, "") + '"]'));
+        if (to) {
+          var g = to.closest && to.closest("details"); // a link in a closed group cannot take the focus (phone layout)
+          if (g && !g.open) g.open = true;
+          to.focus();
+        }
+        dlgFrom = null;
+      });
+    }
+    dlgFrom = a;
+    dlg.innerHTML = '<div class="fpin"><h2 id="firstpage-h"><span>' + esc(B.code(x)) + "</span> <span>"
+      + esc(x.title)
+      + '</span></h2><img src="'
+      + esc(a.getAttribute("href")) + '" alt="ตัวอย่างหน้าแรกของ ' + esc(x.id) + " " + esc(x.title)
+      + ' ฉบับมืออาชีพ" width="300" height="424"><p class="note">ตัวอย่างหน้าแรกของฉบับมืออาชีพ (มีคำว่า SAMPLE และตัดท้ายหน้า) · ไฟล์ที่ได้ไม่มีคำว่า SAMPLE</p><p class="row"><a class="b pri sm" href="'
+      + esc(pLink(x.id)) + '">ดูรายละเอียด แบบสิทธิ์ และมาตรฐานอ้างอิง ›</a> <button class="b line sm" type="button" data-close="1">ปิด</button></p></div>';
+    dlg.showModal();
+    var cb = dlg.querySelector("[data-close]");
+    if (cb) cb.focus();
+    return true;
+  }
+  document.addEventListener("click", function (ev) {
+    var a = ev.target.closest && ev.target.closest("a[data-first]");
+    if (!a || ev.button > 0 || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey) return;
+    if (firstOpen(a)) ev.preventDefault();
+  });
   $("perks").innerHTML = (B.M.perks || []).map(function (p) {
     return "<li>" + esc(p) + "</li>";
   }).join("");
@@ -240,8 +356,8 @@
   }
   var f02 = B.find("F-02");
   if (f02 && f02.ok === true) $("how-guide").hidden = false;
-  if (B.P.transfer === false) { // 27 Nov 2026: the transfer channel is hidden, so the steps name only the ways a buyer can use now
-    $("how-pay").textContent = "เปิดตะกร้า ตรวจรายการ แล้วกด ชำระเงิน · เข้าสู่ระบบหรือสมัครสมาชิก (ฟรี) · ชำระด้วยบัตรหรือพร้อมเพย์ · ระบบส่งอีเมลทุกขั้น และมีลิงก์ติดตามสถานะ";
+  if (B.P.transfer === false) { // 27 Nov 2026: the transfer channel is hidden, so the steps name only the ways a buyer can use now · 11 Dec 2026: card only, no PromptPay or slip
+    $("how-pay").textContent = "เปิดตะกร้า ตรวจรายการ แล้วกด ชำระเงิน · เข้าสู่ระบบหรือสมัครสมาชิก (ฟรี) · ชำระด้วยบัตรเครดิตหรือเดบิต · ระบบส่งอีเมลทุกขั้น และมีลิงก์ติดตามสถานะ";
     $("how-wait").textContent = "ชำระแล้ว ระบบเปิดสิทธิ์ให้ดาวน์โหลดทันที";
   } else if (B.P.hours) $("how-wait").textContent = "ร้านตรวจยอดเข้าบัญชีภายใน " + B.P.hours + " ชั่วโมง แล้วเปิดสิทธิ์ให้ดาวน์โหลด (ชำระออนไลน์ เปิดได้ทันที)";
   // 2 พ.ย. 2026: ลูกค้าภาษาอื่นเห็นว่ามาตรฐานตามประเทศของตน มีข้อมูลแล้วกี่ใบ

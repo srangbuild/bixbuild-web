@@ -55,32 +55,45 @@
     "สิงห์บุรี", "สุโขทัย", "สุพรรณบุรี", "สุราษฎร์ธานี", "สุรินทร์", "หนองคาย", "หนองบัวลำภู",
     "อ่างทอง", "อำนาจเจริญ", "อุดรธานี", "อุตรดิตถ์", "อุทัยธานี", "อุบลราชธานี"];
   var PAYM = B.pay.LABEL;
-  var TABS = [["home", "ภาพรวม"], ["docs", "เอกสารของฉัน"], ["orders", "คำสั่งซื้อ"], ["shop",
-    "ซื้อฉบับมืออาชีพ"], ["ask", "ถามร้าน"], ["profile", "โปรไฟล์"], ["security", (function () {
-      try {
-        return (localStorage.getItem("build_lang") || "th") === "th";
-      } catch (e) {
-        return true;
-      }
-    })() ? "ความปลอดภัย" : "ความปลอดภัยของบัญชี"], ["sell", "ขายของฉัน"]];
-  var sellData = null, sellBusy = false; // 21 Nov 2026: seller tab data (loaded when the tab opens) · shown only to members with a consignment application
-  /* 30 Nov 2026 (owner): fewer menu items after the login. The shop is in the main menu of the site, so it is not a tab here;
-     profile, security and selling are one place: account settings. */
-  var NAV = ["home", "docs", "orders", "ask", "profile"], ACC = ["profile", "security", "sell"],
-    NAVI = {
-      home: '<path d="m4 11 8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/>',
-      docs: '<path d="M6 3h9l4 4v14H6z"/><path d="m9 13 2 2 4-4"/>',
-      orders: '<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
-      ask: '<path d="M4 5h16v11H10l-5 4v-4H4z"/>',
-      profile: '<circle cx="12" cy="8" r="3.5"/><path d="M5 21c0-4 3-6.5 7-6.5s7 2.5 7 6.5"/>'
-    };
+  /* 7 Dec 2026 (SL-10 / plan 2.4, D8, D12): the account page has 5 groups, shown as a side rail on a wide screen and as
+     top tabs on a phone. Each group has its own sub-tabs. Row = [address after #, sub-tab name, group].
+     Old addresses keep working: #profile #security #sell #shop #ask. #shop (from ?buy=) and #ask (button in the
+     greeting card) have no sub-tab. The seller group is "ตลาด" (D8) and every member sees it (SL-09, bug B1). */
+  var TABS = [["home", "ภาพรวม", "home"], ["docs", "ฉบับมืออาชีพ", "docs"], ["saved", "งานที่บันทึก",
+    "docs"],
+    ["free", "เอกสารฟรี", "docs"], ["shop", "ซื้อฉบับมืออาชีพ", "docs"], ["orders", "คำสั่งซื้อ",
+      "orders"],
+    ["receipts", "ใบเสร็จ", "orders"], ["sell", "ภาพรวมและใบสมัคร", "sell"], ["sales", "ยอดขาย",
+      "sell"],
+    ["payout", "การรับเงิน", "sell"], ["profile", "โปรไฟล์", "profile"], ["address",
+      "ที่อยู่และใบเสร็จ",
+      "profile"], ["notify", "การแจ้งเตือน", "profile"], ["security", "ความปลอดภัย", "profile"], ["ask",
+        "ถามร้าน", "ask"]];
+  var GROUPS = [["home", "ภาพรวม"], ["docs", "เอกสารของฉัน"], ["orders", "คำสั่งซื้อ"], ["sell",
+    "ตลาด"],
+    ["profile", "ตั้งค่าบัญชี"]], NOSUB = ["shop", "ask"];
+  // 21 Nov 2026: seller data (loaded when the group opens) · 7 Dec 2026 (SL-10): month filter and rows shown in the sales list
+  var sellData = null, sellBusy = false, sellMonth = "", sellShow = 50;
+  var NAVI = {
+    home: '<path d="m4 11 8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/>',
+    docs: '<path d="M6 3h9l4 4v14H6z"/><path d="m9 13 2 2 4-4"/>',
+    orders: '<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+    sell: '<path d="M4 9h16l-1.6-5H5.6z"/><path d="M5 9v11h14V9"/><path d="M10 20v-6h4v6"/>',
+    profile: '<circle cx="12" cy="8" r="3.5"/><path d="M5 21c0-4 3-6.5 7-6.5s7 2.5 7 6.5"/>'
+  };
   function navIcon(k) {
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
       + NAVI[k] + "</svg>";
   }
+  function groupOf(t) {
+    for (var i = 0; i < TABS.length; i++) if (TABS[i][0] === t) return TABS[i][2];
+    return "home";
+  }
+  // an account from an old back end has no full profile: no address and no notification page then (full())
   function tabsShown() {
+    var f = full();
     return TABS.filter(function (t) {
-      return t[0] !== "sell" || !!(me && me.seller);
+      return f || (t[0] !== "address" && t[0] !== "notify");
     });
   }
 
@@ -94,6 +107,21 @@
     m.className = "msg " + (bad ? "bad" : "ok");
     m.textContent = t;
     m.scrollIntoView({ block: "nearest" });
+  }
+  // 11 Dec 2026 (group M review): a text with a number. Each text is its own node, so the English page (which matches
+  // whole text nodes) translates it: "t · label n"
+  function sayN(t, label, n, bad) {
+    say(t, bad);
+    var m = $("msg"), s = document.createElement("span"), a = document.createElement("span"), b = document.createElement("b");
+    m.textContent = "";
+    s.textContent = t;
+    a.textContent = label;
+    b.textContent = String(n);
+    m.appendChild(s);
+    m.appendChild(document.createTextNode(" · "));
+    m.appendChild(a);
+    m.appendChild(document.createTextNode(" "));
+    m.appendChild(b);
   }
   function lock(on) {
     busy = on;
@@ -709,8 +737,11 @@
     });
   }
   function saveBytes(name, bytes) {
+    saveBlob(name, new Blob([bytes], { type: "application/pdf" }));
+  }
+  function saveBlob(name, blob) { // 7 Dec 2026 (SL-10): one way to save a file made in this page (PDF, CSV, JSON)
     var a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
+    a.href = URL.createObjectURL(blob);
     a.download = name;
     document.body.appendChild(a);
     a.click();
@@ -882,7 +913,9 @@
     return '<div class="card ord" id="o-' + esc(o.id) + '"><div class="top"><b>' + esc(o.id) + '</b><span class="pill '
       + cls + '">' + esc(o.status) + '</span><span class="note" style="margin:0">' + esc(B.when(o.created))
       + " · " + B.thb(o.amount) + "</span>" + how + "</div><ul>" + o.items.map(function (id) {
-        return "<li>" + esc(title(id)) + "</li>";
+        // 7 Dec 2026 (SL-09): a refunded order strikes its items, the right to use them has ended
+        return "<li>" + (o.status === ST.refund ? "<s>" + esc(title(id)) + "</s>" : esc(title(id)))
+          + "</li>";
       }).join("") + "</ul>" + (o.status === ST.paid ? body + '<details class="dmore"><summary>ดูขั้นตอนและลิงก์ติดตาม</summary>'
         + tracker(o) + trk2 + "</details>"
         : tracker(o) + trk2 + body) + "</div>";
@@ -937,7 +970,9 @@
       return owned.indexOf(x.id) < 0;
     }) ? "ฉบับมืออาชีพยังไม่เปิดขาย เมื่อเปิดจะแจ้งทางอีเมลที่สมัครไว้" : "คุณมีครบทุกใบแล้ว") + '</p><p class="note"><a href="sheets.html'
       + q + '">ดูใบตรวจงานทั้งหมด</a></p></div>';
-    var how = payOnline() && payMethods().length ? "ชำระด้วยบัตร พร้อมเพย์ แอปธนาคาร หรือกระเป๋าเงินออนไลน์ เปิดไฟล์ได้ทันที หรือโอนเงินแล้วแนบสลิป" : "ชำระด้วยการโอนเงินหรือพร้อมเพย์แล้วแนบสลิป · ไฟล์เปิดดาวน์โหลดหลังร้านตรวจยอดแล้ว";
+    // 7 Dec 2026 (SL-10): when the shop hides the transfer and slip (pay.transfer false), no line names them
+    var how = !B.pay.slip() ? "ชำระออนไลน์ เปิดเอกสารได้ทันทีหลังชำระ" : payOnline() && payMethods().length
+      ? "ชำระด้วยบัตร พร้อมเพย์ แอปธนาคาร หรือกระเป๋าเงินออนไลน์ เปิดไฟล์ได้ทันที หรือโอนเงินแล้วแนบสลิป" : "ชำระด้วยการโอนเงินหรือพร้อมเพย์แล้วแนบสลิป · ไฟล์เปิดดาวน์โหลดหลังร้านตรวจยอดแล้ว";
     var anyU = list.some(function (x) {
       return +x.priceU > 0;
     }), wantU = wantList.some(function (k) {
@@ -1103,7 +1138,7 @@
     B.call("chat").then(function (r) {
       chatBusy = false;
       chatSet(r);
-      var nav = document.querySelector('.acct-nav a[href="#ask"] em');
+      var nav = document.querySelector("a.mem-ask em"); // 7 Dec 2026 (SL-10): the unread count sits on the head button now
       if (nav) nav.remove();
       chatPoll();
     }).catch(function (e) {
@@ -1254,10 +1289,27 @@
       (todo.length ? '<section class="sec"><h2>สิ่งที่ควรทำต่อ</h2><div class="card todo">' + todo.map(function (x) {
         return '<a href="#' + x[0] + '" class="' + x[2] + '">' + esc(x[1]) + "<i>›</i></a>";
       }).join("") + "</div></section>" : '<section class="sec"><div class="card pad"><p style="margin:0">ทุกอย่างเรียบร้อย ไม่มีงานค้าง</p></div></section>')
-      +
-      lastDocs() + nextStage() + (perks ? '<section class="sec"><details class="card fold"><summary>สิทธิ์สมาชิก</summary><ul class="tick">'
+      + homeCards() + lastDocs() + nextStage() + (perks ? '<section class="sec"><details class="card fold"><summary>สิทธิ์สมาชิก</summary><ul class="tick">'
         + perks
         + "</ul></details></section>" : "");
+  }
+  /* 7 Dec 2026 (SL-10): the overview also shows the time plan, the last order, the work saved on this device and the
+     way into the seller area (ตลาด), each as one card that opens its page */
+  function homeCards() {
+    var o = (me.orders || []).slice().sort(function (a, b) {
+      return String(b.created || "").localeCompare(String(a.created || ""));
+    })[0], jl = jobList().slice(0, 3), out = planCard();
+    if (o) out += '<section class="sec"><h2>คำสั่งซื้อล่าสุด</h2><a class="card pad mem-line" href="#orders"><span><b data-noi18n="1">'
+      + esc(o.id) + '</b> <span class="pill gray">' + esc(o.status) + "</span></span><span>" + esc(B.when(o.created))
+      + " · " + B.thb(o.amount) + "</span><i>›</i></a></section>";
+    if (jl.length) out += '<section class="sec"><h2>งานที่บันทึกล่าสุด</h2><div class="card todo">'
+      + jl.map(function (j) {
+        return '<a href="#saved"><span>' + pv(j.k) + "</span><i>›</i></a>";
+      }).join("") + '</div><p class="note">เก็บในเครื่องนี้</p></section>';
+    return out + '<section class="sec"><h2>ตลาด</h2><a class="card pad mem-line" href="#sell"><span>'
+      + (me.seller
+        ? "ดูยอดขาย ยอดเงิน และใบสมัครฝากขายของคุณ" : "ขายโปรแกรม หนังสือ หรือไฟล์ที่คุณทำเอง ฝากร้านขายได้")
+      + "</span><i>›</i></a></section>";
   }
   function lastDocs() { // the documents that the member opened last
     var list = libOf().filter(function (d) {
@@ -1346,13 +1398,21 @@
       + '</p><p class="note">ไม่ต่ออายุเอง ไม่ตัดเงินซ้ำ · ต่ออายุก่อนหมด วันที่เหลือต่อท้ายให้ · ใบที่ซื้อขาดไว้ยังเป็นของคุณตลอด</p><p style="margin:10px 0 0"><a class="b '
       + (soon ? "pri" : "line") + ' sm" href="packages.html' + q + '#plan">ต่ออายุแผน</a></p></div></section>';
   }
+  // 7 Dec 2026 (SL-09): each owned document names the order it came from (lib[].order), so the buyer can match it with
+  // the orders menu and the receipt · a right from a time plan keeps its own words "จากแผน" and gets no order line
+  function ordLine(d) { // 7 Dec 2026 (review): a sheet also covered by an active plan carries the plan order: no line then
+    var pl = me && me.plan;
+    return d.order && !d.pass && !(pl && pl.order === d.order) ? '<br>จากคำสั่งซื้อ <span data-noi18n="1" style="font-family:Consolas,monospace">'
+      + esc(d.order) + "</span>" : "";
+  }
   function paneDocs() {
     var lib = libOf();
     var docRow = function (d) {
       if (d.doc || B.isCtry(B.varOf(d.id))) return '<div class="doc card"><div><b>' + esc(d.id) + "</b> "
         + esc(d.title) + "<small>ฉบับประเทศ สร้างจากหน้าเอกสารอัจฉริยะ เลือกภาษาและพิมพ์ได้ทุกครั้ง"
         + (d.lic ? '<br>เลขสิทธิ์ <span style="font-family:Consolas,monospace">' + esc(d.lic) + "</span>" : "")
-        + '</small></div><span class="row" style="display:flex;gap:6px;flex-wrap:wrap">' + docLink(d.id)
+        + ordLine(d) + '</small></div><span class="row" style="display:flex;gap:6px;flex-wrap:wrap">'
+        + docLink(d.id)
         + rpBtn(d.id) + "</span></div>";
       // สินค้าฝากขาย (26 ต.ค. 2026): ส่งมอบแบบไฟล์ = ปุ่มดาวน์โหลด · ส่งพัสดุหรือส่งทางอีเมล = ข้อความบอกวิธีรับ
       var mx = B.find(d.id);
@@ -1361,7 +1421,7 @@
         return '<div class="doc card"><div><b>' + esc(d.id) + "</b> " + esc(d.title) + "<small>สินค้าฝากขาย"
           + (mx.seller ? " โดย " + esc(mx.seller) : "") + " · " + (fl ? (d.lastAt ? "ดาวน์โหลดล่าสุด "
             + esc(B.when(d.lastAt)) : "ยังไม่เคยดาวน์โหลด") : mx.delivery === "ship" ? "ร้านส่งพัสดุ ดูเลขพัสดุที่เมนู คำสั่งซื้อ" : "ร้านส่งรายละเอียดทางอีเมลของคุณ")
-          + "</small></div>" + (fl ? '<span class="row" style="display:flex;gap:6px;flex-wrap:wrap"><button class="b '
+          + ordLine(d) + "</small></div>" + (fl ? '<span class="row" style="display:flex;gap:6px;flex-wrap:wrap"><button class="b '
             + (d.lastAt ? "line" : "pri") + ' sm" type="button" data-dl="' + esc(d.id) + '">ดาวน์โหลด</button></span>' : '<span class="pill gray">'
             + (mx.delivery === "ship" ? "ส่งพัสดุ" : "ส่งทางอีเมล") + "</span>") + "</div>";
       }
@@ -1381,7 +1441,7 @@
           + planTx + "</span>" : "") + (d.lastAt ? (planTx ? " · " : "") + "<span>" + (sys ? "เปิดล่าสุด" : "ดาวน์โหลดล่าสุด")
             + "</span> " + esc(B.when(d.lastAt))
             : "") + (d.lic ? '<br>เลขสิทธิ์ <span style="font-family:Consolas,monospace">'
-              + esc(d.lic) + "</span>" : "") + "</small></div>" + st + '<span class="row" style="display:flex;gap:6px;flex-wrap:wrap">'
+              + esc(d.lic) + "</span>" : "") + ordLine(d) + "</small></div>" + st + '<span class="row" style="display:flex;gap:6px;flex-wrap:wrap">'
         + (sys ? docLink(d.id, true) : '<button class="b ' + ((d.newer && !ed) || !d.lastAt ? "pri" : "line")
           + ' sm" type="button" data-dl="' + esc(d.id) + '">ดาวน์โหลด' + (d.newer && !ed ? "ฉบับใหม่" : "")
           + "</button>")
@@ -1401,17 +1461,44 @@
     }).join(""), rpTop = rpOpen && !rpOrd && !lib.some(function (d) {
       return d.id === rpOpen;
     }) ? rpForm(rpOpen) : ""; // from a product page for a sheet that the member did not buy
-    return planCard() + '<section class="sec"><h2>เอกสารฉบับมืออาชีพของฉัน</h2>' + rpTop + (lib.length
-      ? '<div class="docs">'
-      + rows + '</div><details class="card fold"><summary>สิทธิ์ของเอกสาร แบบฉบับนี้กับแบบรับฉบับใหม่</summary><p class="note">'
-      + (DOCMODE
-        ? "เปิดเอกสารได้ทุกเมื่อ กรอกข้อมูลงาน แล้วพิมพ์หรือบันทึกเป็น PDF · แบบฉบับนี้ = ได้ฉบับของวันที่ซื้อ ใช้ได้ตลอด อัปเกรดได้โดยจ่ายเฉพาะส่วนต่าง · แบบรับฉบับใหม่ = ได้ฉบับล่าสุดเสมอ · เมื่อร้านแก้ข้อมูลที่ผิด คุณได้ข้อมูลที่แก้แล้วทันที ไม่มีค่าใช้จ่าย · ทุกหน้ามีชื่อผู้ได้รับสิทธิ์และเลขสิทธิ์ท้ายกระดาษ · เมื่อร้านออกฉบับใหม่ ระบบแจ้งทางอีเมล (ปิดได้ในเมนู โปรไฟล์)"
-        : "ดาวน์โหลดซ้ำได้ทุกเมื่อ · แบบฉบับนี้ = ได้ฉบับวันที่ซื้อ เก็บได้ตลอด อัปเกรดได้โดยจ่ายเฉพาะส่วนต่าง · แบบรับฉบับใหม่ = ได้ฉบับล่าสุดเสมอ · ไฟล์ทุกหน้ามีชื่อผู้ซื้อ เลขสิทธิ์ และวันเวลาดาวน์โหลดพิมพ์ท้ายกระดาษ · เมื่อร้านออกฉบับใหม่ ระบบแจ้งทางอีเมล (ปิดได้ในเมนู โปรไฟล์)")
-      + "</p></details>" : '<div class="card pad"><p style="margin:0">ยังไม่มีเอกสารฉบับมืออาชีพ</p><p class="note"><a href="sheets.html'
-      + q
-      + '">ดูฉบับมืออาชีพที่เปิดขาย</a></p></div>')
-      + "</section>" + (lib.length ? useSteps() : "") + rpList() +
-      '<section class="sec"><h2>เอกสารฟรี</h2><div class="card pad"><p style="margin:0 0 10px">ใบตรวจงานฉบับฟรี (ข้อหลักที่ต้องดู) เปิดให้สมาชิกทุกคน</p><p style="margin:0;display:flex;gap:8px;flex-wrap:wrap"><button class="b dark sm" type="button" data-dl="FREE-ALL" data-lang="TH">ไฟล์รวมฉบับฟรี ภาษาไทย</button><button class="b dark sm" type="button" data-dl="FREE-ALL" data-lang="EN">ไฟล์รวมฉบับฟรี ภาษาอังกฤษ</button><a class="b line sm" href="doc.html'
+    return planCard() + '<section class="sec"><h2>เอกสารฉบับมืออาชีพของฉัน</h2>' + rpTop + (lib.length > 3
+      ? docFind() : "") + (lib.length
+        ? '<div class="docs">'
+        + rows + '</div><details class="card fold"><summary>สิทธิ์ของเอกสาร แบบฉบับนี้กับแบบรับฉบับใหม่</summary><p class="note">'
+        + (DOCMODE
+          ? "เปิดเอกสารได้ทุกเมื่อ กรอกข้อมูลงาน แล้วพิมพ์หรือบันทึกเป็น PDF · แบบฉบับนี้ = ได้ฉบับของวันที่ซื้อ ใช้ได้ตลอด อัปเกรดได้โดยจ่ายเฉพาะส่วนต่าง · แบบรับฉบับใหม่ = ได้ฉบับล่าสุดเสมอ · เมื่อร้านแก้ข้อมูลที่ผิด คุณได้ข้อมูลที่แก้แล้วทันที ไม่มีค่าใช้จ่าย · ทุกหน้ามีชื่อผู้ได้รับสิทธิ์และเลขสิทธิ์ท้ายกระดาษ · เมื่อร้านออกฉบับใหม่ ระบบแจ้งทางอีเมล (ปิดได้ที่เมนู ตั้งค่าบัญชี → การแจ้งเตือน)"
+          : "ดาวน์โหลดซ้ำได้ทุกเมื่อ · แบบฉบับนี้ = ได้ฉบับวันที่ซื้อ เก็บได้ตลอด อัปเกรดได้โดยจ่ายเฉพาะส่วนต่าง · แบบรับฉบับใหม่ = ได้ฉบับล่าสุดเสมอ · ไฟล์ทุกหน้ามีชื่อผู้ซื้อ เลขสิทธิ์ และวันเวลาดาวน์โหลดพิมพ์ท้ายกระดาษ · เมื่อร้านออกฉบับใหม่ ระบบแจ้งทางอีเมล (ปิดได้ที่เมนู ตั้งค่าบัญชี → การแจ้งเตือน)")
+        + "</p></details>" : '<div class="card pad"><p style="margin:0">ยังไม่มีเอกสารฉบับมืออาชีพ</p><p class="note"><a href="sheets.html'
+        + q
+        + '">ดูฉบับมืออาชีพที่เปิดขาย</a></p></div>')
+      + "</section>" + (lib.length ? useSteps() : "") + rpList();
+  }
+  /* 7 Dec 2026 (SL-10): find a document by its code or name. The rows hide in the page; the list is not loaded again. */
+  function docFind() {
+    return '<form class="f mem-find" id="f-docq" role="search"><label>ค้นหาเอกสาร<input type="search" name="q" maxlength="60" autocomplete="off" placeholder="รหัส หรือชื่อเอกสาร" data-docq="1"></label></form><p class="note" id="docq-none" role="status" hidden>ไม่พบเอกสารที่ตรงกับคำค้น</p>';
+  }
+  function docFilter() {
+    var i = document.querySelector("#pane [data-docq]");
+    if (!i) return;
+    var w = i.value.trim().toLowerCase(), shown = 0;
+    [].forEach.call(document.querySelectorAll("#pane .docs > .doc"), function (d) {
+      var hit = !w || d.textContent.toLowerCase().indexOf(w) >= 0;
+      d.hidden = !hit;
+      if (hit) shown++;
+    });
+    [].forEach.call(document.querySelectorAll("#pane .docs > .dgrp"), function (h) { // a work group with no row left hides its name
+      var n = h.nextElementSibling, any = false;
+      while (n && !n.classList.contains("dgrp")) {
+        if (n.classList.contains("doc") && !n.hidden) any = true;
+        n = n.nextElementSibling;
+      }
+      h.hidden = !any;
+    });
+    var e = $("docq-none");
+    if (e) e.hidden = shown > 0;
+  }
+  function paneFree() {
+    return '<section class="sec"><h2>เอกสารฟรี</h2><div class="card pad"><p style="margin:0 0 10px">ใบตรวจงานฉบับฟรี (ข้อหลักที่ต้องดู) เปิดให้สมาชิกทุกคน</p><p style="margin:0;display:flex;gap:8px;flex-wrap:wrap"><button class="b dark sm" type="button" data-dl="FREE-ALL" data-lang="TH">ไฟล์รวมฉบับฟรี ภาษาไทย</button><button class="b dark sm" type="button" data-dl="FREE-ALL" data-lang="EN">ไฟล์รวมฉบับฟรี ภาษาอังกฤษ</button><a class="b line sm" href="doc.html'
       + q + '" data-full="1">ฉบับฟรีภาษาอื่น</a><a class="b line sm" href="knowledge.html' + q + '">อ่านความรู้ก่อสร้าง</a></p></div></section>';
   }
   function paneOrders() {
@@ -1432,6 +1519,883 @@
     return part("รอคุณชำระ", [ST.wait, ST.reject]) + part("ร้านกำลังตรวจยอด", [ST.check]) + part("ชำระแล้ว",
       [ST.paid])
       + part("คืนเงินแล้ว", [ST.refund], true) + part("ยกเลิกแล้ว", [ST.cancel], true);
+  }
+  /* 7 Dec 2026 (SL-10): receipts in one list. A receipt exists once an order is paid. The button is the same one
+     the order card has (data-rcpt). 7 Dec 2026 (SL-10 review): the back end opens a receipt for a paid order only,
+     so a refunded order shows the refund mark and a note, with no open button. */
+  function paneReceipts() {
+    var list = (me.orders || []).filter(function (o) {
+      return o.status === ST.paid || o.status === ST.refund;
+    }).sort(function (a, b) {
+      return String(b.created || "").localeCompare(String(a.created || ""));
+    });
+    if (!list.length) return '<section class="sec"><h2>ใบเสร็จ</h2><div class="card pad"><p style="margin:0">ยังไม่มีใบเสร็จ ใบเสร็จออกเมื่อชำระเงินแล้ว</p></div></section>';
+    return '<section class="sec"><h2>ใบเสร็จ</h2><div class="card mem-rc">' + list.map(function (o) {
+      var no = o.receipt && o.receipt !== "pending" ? o.receipt : "", rf = o.status === ST.refund;
+      return '<div class="mem-rcrow" id="rc-' + esc(o.id) + '"><span><b data-noi18n="1">' + esc(o.id)
+        + "</b>"
+        + (no ? ' <span class="note" data-noi18n="1">' + esc(no) + "</span>" : "") + "<small>" + esc(B.when(o.created))
+        + " · " + B.thb(o.amount) + (rf ? ' · <span class="pill gray">คืนเงินแล้ว</span>' : "")
+        + "</small></span>" + (rf ? '<span class="note">ใบเสร็จนี้ยกเลิกแล้ว</span>'
+          : '<button class="b line sm" type="button" data-rcpt="' + esc(o.id) + '">เปิดใบเสร็จ</button>')
+        + "</div>";
+    }).join("") + '</div><p class="note">ใบเสร็จเป็นหลักฐานการชำระเงิน เปิดแล้วพิมพ์หรือบันทึกเป็น PDF ได้</p></section>';
+  }
+  /* 7 Dec 2026 (SL-10 / D12): the work saved by the document page (doc.js, key build_doc_jobs) lives in this browser.
+     11 Dec 2026 (07a wave 3, group M, FIX-S22): offline first, and kept in the account when the member asks for it.
+     A job in the store may carry sid (the account job id), ver (its version), syncAt (the "at" that was sent last),
+     acct (1 = keep in the account), own (a short tag of the account that sent it) and photos (photo ids). Labels:
+     เก็บในเครื่อง (this device only), เก็บในบัญชีแล้ว (the account has this copy), รอส่ง (changed since the last send,
+     or no signal yet). A job that changed on another device opens a dialog: keep this device's copy, take the account
+     copy, or keep both. Site photos belong to one job, with its document code and an optional check item. The page
+     makes a JPEG of at most 1600 px (this also drops EXIF data and GPS), keeps it in a queue on this device
+     (build_photo_q) and sends it when it can.
+     11 Dec 2026 (group M review 2): a job gets its account tag (own) at the moment it is marked for the account, and a
+     job marked for the account without a tag belongs to no one (it is never sent into the account that signs in next).
+     Each queued photo keeps the tag of its account (own) and, when known, the account job id (sid): only the photos of
+     the signed-in account are counted, listed and sent, and a photo whose job left this device still goes to its account
+     job (or waits with a reason) instead of being thrown away. The queue has a size budget (PHQ_CHARS, about 2.5 million
+     characters: a browser keeps about 5 million per site, shared with the saved jobs), not a fixed number of photos,
+     and a photo taken with no signal is made smaller (PH_KB_OFF). */
+  var JOBS_KEY = "build_doc_jobs", PHQ_KEY = "build_photo_q", PHQ_CHARS = 2500000, PH_SIDE = 1600,
+    PH_KB = 560,
+    PH_KB_OFF = 300;
+  var JOB_ITEM = /^[A-Z]-[0-9A-Z]{2,4}(\.[A-Z]{2})?$/, JOB_SID = /^J[0-9a-f]{16}$/, PH_PID = /^P[0-9a-f]{16}$/;
+  var JOB_LBL = {
+    local: ["เก็บในเครื่อง", "gray"],
+    acct: ["เก็บในบัญชีแล้ว", "ok"],
+    wait: ["รอส่ง", ""]
+  };
+  // list = the account's jobs (null = not read yet) · ph = photos per account job · img = picture per photo id (in memory
+  // only) · conf = jobs that changed on another device · open = the job whose photo panel is open · pend = the photo
+  // made ready in that panel · tag = the account these values belong to
+  var wk = {
+    list: null,
+    quota: null,
+    busy: false,
+    again: false,
+    loaded: false,
+    err: "",
+    jerr: {},
+    sent: 0,
+    conf: [],
+    open: "",
+    ph: {},
+    phGen: 0,
+    pherr: {},
+    img: {},
+    tried: {},
+    pend: null,
+    phBusy: false,
+    imgRun: false,
+    syncGen: 0,
+    tag: ""
+  };
+  // 11 Dec 2026 (07a wave 3, group M review): another account signed in. The check that still runs (its jobList answer
+  // can take 20-60 s on a cold start) belongs to the first account, so it must not touch this account: syncGen changes,
+  // and every step of jobSync stops when its number is old (wkLive).
+  function wkReset() {
+    wk.list = null;
+    wk.quota = null;
+    wk.loaded = false;
+    wk.busy = false;
+    wk.again = false;
+    wk.syncGen++;
+    wk.err = "";
+    wk.jerr = {};
+    wk.sent = 0;
+    wk.conf = [];
+    wk.open = "";
+    wk.ph = {};
+    wk.phGen++;
+    wk.pherr = {};
+    wk.img = {};
+    wk.tried = {};
+    wk.pend = null;
+  }
+  var SYNC_OLD = { old: 1 }; // thrown inside jobSync when its check is no longer the current one
+  function wkLive(g) { // the check number g is still the current one, for the account that started it
+    return g === wk.syncGen && !!me && wk.tag === ownTag();
+  }
+  function TR(x) { // a whole text for confirm() in the English page
+    return window.I18N_TR ? window.I18N_TR(x) : x;
+  }
+  function jobRead() {
+    try {
+      var o = JSON.parse(localStorage.getItem(JOBS_KEY) || "{}");
+      return o && typeof o === "object" && !Array.isArray(o) ? o : {};
+    } catch (e) {
+      return {};
+    }
+  }
+  function jobWrite(o) {
+    try {
+      localStorage.setItem(JOBS_KEY, JSON.stringify(o));
+      return true;
+    } catch (e) {
+      say("ที่เก็บในเครื่องนี้เต็ม ลบงานหรือรูปเก่าก่อน", true);
+      return false;
+    }
+  }
+  /* a short tag of the signed-in account (a hash, not the e-mail itself): jobs of another account stay apart.
+     11 Dec 2026 (group M review): the tag comes from the member's invite code (me.ref.code: random, one per member, made
+     once, and it does not change when the shop changes the e-mail). Two members with the same name and no e-mail no
+     longer share a tag. Without an invite code in the answer the page uses the last code tag it saw for this e-mail
+     (build_doc_own keeps only the two hashes), else the e-mail tag. A job with the e-mail tag of this account is still
+     this account's job. */
+  var OWN_KEY = "build_doc_own";
+  function tagOf(s) {
+    var h = 5381;
+    for (var i = 0; i < s.length; i++) h = (h * 33 + s.charCodeAt(i)) % 2147483647;
+    return h.toString(36);
+  }
+  function mailTag() {
+    var s = me && me.member ? String(me.member.email || "").trim().toLowerCase() : "";
+    return s ? "a" + tagOf(s) : "";
+  }
+  function ownTag() {
+    var rc = me && me.ref ? String(me.ref.code || "") : "", mt = mailTag(), kept = {};
+    try {
+      kept = JSON.parse(localStorage.getItem(OWN_KEY) || "{}") || {};
+    } catch (e) {
+      kept = {};
+    }
+    if (/^FR[A-Z0-9]{6,12}$/.test(rc)) {
+      var rt = "r" + tagOf(rc);
+      if (mt && (kept.a !== mt || kept.r !== rt)) try {
+        localStorage.setItem(OWN_KEY, JSON.stringify({ a: mt, r: rt }));
+      } catch (e) {}
+        return rt;
+    }
+    return mt && kept.a === mt && /^r[0-9a-z]{1,8}$/.test(String(kept.r)) ? kept.r : mt;
+  }
+  function tagMine(t) { // t is the tag of the signed-in account (invite code tag, or its e-mail tag)
+    var ot = ownTag(), mt = mailTag();
+    return !!t && ((!!ot && t === ot) || (!!mt && t === mt));
+  }
+  // (group M review 2) a job with no tag is this device's job only while it is not marked for the account
+  function jobMine(j) {
+    if (!j) return false;
+    if (!j.own) return !j.acct;
+    return tagMine(j.own);
+  }
+  function jobMark(j) { // mark a job of this account for the account: label รอส่ง, with the tag of this account
+    if (!jobMine(j)) jobUnlink(j);
+    j.acct = 1;
+    j.own = ownTag();
+  }
+  function jobState(j) { // "local", "acct" or "wait"
+    if (!j || !j.acct || !jobMine(j)) return "local";
+    return j.sid && (+j.syncAt || 0) >= (+j.at || 0) ? "acct" : "wait";
+  }
+  function jobItem(j) { // the document code of a job, when the back end accepts it
+    var s = String((j && j.form && j.form.sheet) || "").trim();
+    return JOB_ITEM.test(s) ? s : "";
+  }
+  function jobUnlink(j) { // this device's copy is no longer tied to an account job
+    delete j.sid;
+    delete j.ver;
+    delete j.syncAt;
+    delete j.own;
+    delete j.uns;
+    j.photos = [];
+  }
+  /* 11 Dec 2026 (group M review round 4): jobPut and photoPut are "write" calls (app.js): a slow answer (e.slow) or a
+     lost connection (e.net) does not tell whether the back end saved it. The back end has no request id yet, so the page
+     never sends such a job or photo again blindly: it marks it "uns" {t: the time of the first unsure send, ...} and,
+     before the next send, looks for the saved copy in the account list (jobList / photoList). A new job matches by name
+     (version 1, made after t - 10 min, not tied to another job here); a changed job by its id and the next version; a
+     photo by its account job, item and exact size in bytes (made after t - 10 min, not already known here). Found: this
+     device takes that copy and sends nothing. Not found: it is sent again. */
+  var UNS_MS = 600000;
+  function unsTime(s) {
+    var t = Date.parse(String(s || ""));
+    return isFinite(t) ? t : 0;
+  }
+  function jobUnsure(k, at0, sid, ver) { // the jobPut of job k got no clear answer
+    var o = jobRead(), j = o[k];
+    if (!j) return;
+    var u = j.uns && typeof j.uns === "object" ? j.uns : null;
+    j.uns = {
+      t: u && +u.t ? Math.min(+u.t, Date.now()) : Date.now(),
+      at: at0,
+      sid: sid,
+      ver: ver
+    };
+    jobWrite(o);
+  }
+  // after a jobList answer: the jobs of this account whose last send got no clear answer take their saved copy (on o
+  // and list only) · answer: [[k, account job id, tag]] of the jobs taken (their waiting photos learn the id: phqSid)
+  function jobSettle(o, list, tg) {
+    var have = {}, got = [];
+    Object.keys(o).forEach(function (k) {
+      var j = o[k];
+      if (j && j.sid && jobMine(j)) have[j.sid] = k;
+    });
+    Object.keys(o).forEach(function (k) {
+      var j = o[k], u = j && j.uns;
+      if (!u) return;
+      delete j.uns;
+      if (typeof u !== "object" || !jobMine(j) || !j.acct) return;
+      var t0 = (+u.t || 0) - UNS_MS, nm = String(k).slice(0, 80).trim(), hit = null;
+      (list || []).forEach(function (s) {
+        if (hit || !s || !JOB_SID.test(String(s.id))) return;
+        if (u.sid) { // a changed job: its own account job, one version on, changed after the send
+          if (s.id === u.sid && j.sid === u.sid && (+s.ver || 0) === (+u.ver || 0) + 1 && unsTime(s.updated) >= t0)
+            hit = s;
+        } else if (!j.sid && !have[s.id] && (+s.ver || 0) === 1 && String(s.name || "").trim() === nm
+          && unsTime(s.created) >= t0) hit = s;
+      });
+      if (!hit) return;
+      j.sid = hit.id;
+      j.ver = +hit.ver || 1;
+      j.syncAt = +u.at || 0;
+      j.own = j.own || tg;
+      have[hit.id] = k;
+      got.push([k, hit.id, j.own]);
+    });
+    return got;
+  }
+  function jobList() { // newest first: [{k, at, sheet, st, sid}]
+    var o = jobRead();
+    return Object.keys(o).map(function (k) {
+      var j = o[k] || {}, f = j.form || {}, sh = String(f.sheet || String(k).split(" · ").pop() || "").trim();
+      return {
+        k: k,
+        at: +j.at || 0,
+        sheet: /^[A-Z]{1,3}-[\w.]{1,12}$/.test(sh) ? sh : "",
+        st: jobState(j),
+        sid: jobMine(j) && JOB_SID.test(String(j.sid || "")) ? j.sid : ""
+      };
+    }).sort(function (a, b) {
+      return b.at - a.at;
+    });
+  }
+  function jobFreeKey(o, name) {
+    var base = String(name || "งานจากบัญชี").slice(0, 80), key = base, i = 2;
+    while (o[key]) key = base + " (" + i++ + ")";
+    return key;
+  }
+  function jobFromAcct(sj) { // a store entry made from an account job (jobGet or the conflict answer)
+    var d = (sj && sj.data) || {}, now = Date.now();
+    return {
+      at: now,
+      form: d.form && typeof d.form === "object" ? d.form : {},
+      doc: d.doc && typeof d.doc === "object" ? d.doc : {},
+      sid: sj.id,
+      ver: +sj.ver || 1,
+      syncAt: now,
+      acct: 1,
+      own: ownTag(),
+      photos: (Array.isArray(d.photos) ? d.photos : []).filter(function (p) {
+        return PH_PID.test(String(p));
+      })
+    };
+  }
+  function phqRead() {
+    try {
+      var a = JSON.parse(localStorage.getItem(PHQ_KEY) || "[]");
+      return Array.isArray(a) ? a.filter(function (x) {
+        return x && typeof x.q === "string" && typeof x.k === "string" && /^data:image\/jpeg;base64,/.test(String(x.data));
+      }) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+  function phqWrite(a) {
+    try {
+      if (a.length) localStorage.setItem(PHQ_KEY, JSON.stringify(a));
+      else localStorage.removeItem(PHQ_KEY);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+  function phqDrop(test) { // test = a queue id, or a function
+    phqWrite(phqRead().filter(function (x) {
+      return typeof test === "function" ? !test(x) : x.q !== test;
+    }));
+  }
+  // (group M review 2) a queued photo of the signed-in account: its own tag, or (a photo kept before tags) the tag of
+  // its job on this device. A photo of another account is never counted, listed or sent here.
+  function phqOwn(x, o) {
+    if (!x) return false;
+    if (x.own) return tagMine(x.own);
+    var j = (o || jobRead())[x.k];
+    return !!(j && j.own) && tagMine(j.own);
+  }
+  function phqMine() {
+    var o = jobRead();
+    return phqRead().filter(function (x) {
+      return phqOwn(x, o);
+    });
+  }
+  function phqChars(a) { // the size of the queue in characters (what localStorage counts)
+    return a.reduce(function (n, x) {
+      return n + String(x.data || "").length + String(x.note || "").length + 200;
+    }, 0);
+  }
+  function phqSid(k, sid, tg) { // the account job id of the photos of job k (known after a send of the job)
+    var ch = false, a = phqRead().map(function (x) {
+      if (x.k === k && x.own === tg && x.sid !== sid) {
+        x.sid = sid;
+        delete x.err;
+        ch = true;
+      }
+      return x;
+    });
+    if (ch) phqWrite(a);
+  }
+  function wkPending() {
+    return phqMine().length + jobList().filter(function (j) {
+      return j.st === "wait";
+    }).length;
+  }
+  function seq(list, fn) { // one call after another
+    return list.reduce(function (p, x) {
+      return p.then(function () {
+        return fn(x);
+      });
+    }, Promise.resolve());
+  }
+  // (review round 4) paint() keeps the focus of a form field (draftsTake/draftsPut), not of a button: a check that ends
+  // while the member is on a row button (รูปหน้างาน, ลบ, ...) puts the focus back on the same button of the new pane
+  function btnSel(a) {
+    if (!a || a.tagName !== "BUTTON" || !a.dataset || !(window.CSS && CSS.escape)) return "";
+    var d = a.dataset, s = d.job ? '[data-job="' + CSS.escape(d.job) + '"]' : d.ph ? '[data-ph="' + CSS.escape(d.ph)
+      + '"]' : "";
+    if (!s) return "";
+    ["k", "id", "q"].forEach(function (n) {
+      if (d[n]) s += "[data-" + n + '="' + CSS.escape(d[n]) + '"]';
+    });
+    return "#pane " + s;
+  }
+  function focusSel(sel) {
+    var b = sel ? document.querySelector(sel) : null;
+    if (b && !b.disabled && document.activeElement !== b) b.focus({ preventScroll: true });
+    return !!b;
+  }
+  function wkPaint() {
+    if (!me || tab !== "saved") return;
+    var a = document.activeElement, pn = $("pane"), sel = a && pn && pn.contains(a) ? btnSel(a) : "";
+    paint();
+    focusSel(sel);
+  }
+  function wkTake(r) {
+    wk.list = (r && r.jobs) || [];
+    wk.quota = (r && r.quota) || null;
+  }
+  // read the account list, take newer account copies of clean jobs, send the jobs that wait, then the photos that wait
+  function jobSync() {
+    if (!me) return Promise.resolve();
+    if (wk.busy) {
+      wk.again = true;
+      return Promise.resolve();
+    }
+    if (navigator.onLine === false) {
+      wk.err = "ยังไม่มีสัญญาณ งานและรูปที่รอส่งจะส่งเมื่อกลับมาออนไลน์";
+      wk.loaded = true;
+      wkPaint();
+      return Promise.resolve();
+    }
+    // g = the number of this check, tg = the account tag it works for. After every answer go() stops the chain when
+    // another account signed in meanwhile (wkReset), before the list, the unlink loop, pulls, pushes and photo sends.
+    var g = ++wk.syncGen, tg = ownTag(), go = function (x) {
+      if (!wkLive(g)) throw SYNC_OLD;
+      return x;
+    };
+    wk.busy = true;
+    wk.again = false;
+    wk.err = "";
+    wk.jerr = {};
+    wk.sent = 0;
+    wkPaint();
+    return B.call("jobList").then(go).then(function (r) {
+      wkTake(r);
+      // (review round 4) a job whose last send got no clear answer takes its saved copy first, so it is not sent twice
+      var o = jobRead(), by = {}, pulls = [], gone = {}, got = jobSettle(o, wk.list, tg);
+      wk.list.forEach(function (s) {
+        by[s.id] = s;
+      });
+      Object.keys(o).forEach(function (k) {
+        var j = o[k];
+        if (!j || !j.sid || !jobMine(j)) return;
+        if (!by[j.sid]) { // deleted from the account on another device: this copy stays here, on this device only
+          gone[j.sid] = 1;
+          jobUnlink(j);
+          j.acct = 0;
+        } else if (jobState(j) === "acct" && (+by[j.sid].ver || 0) > (+j.ver || 0)) pulls.push([j.sid,
+          k]);
+      });
+      if (jobWrite(o)) got.forEach(function (x) {
+        phqSid(x[0], x[1], x[2]);
+      });
+      // the waiting photos of an account job that is gone wait for their job again (no send to a job that is gone)
+      if (Object.keys(gone).length) phqWrite(phqRead().map(function (x) {
+        if (x.sid && gone[x.sid] && x.own === tg) delete x.sid;
+        return x;
+      }));
+      return seq(pulls, function (p) {
+        go();
+        return jobPull(p[0], p[1], g);
+      });
+    }).then(go).then(function () {
+      return seq(jobList().filter(function (j) {
+        return j.st === "wait";
+      }), function (j) { // a job the back end refuses (size, quota) keeps its reason; the other jobs still go
+        go();
+        return jobPush(j.k, tg, g).catch(function (e) {
+          if (e && (e.net || e.slow)) throw e;
+          if (wkLive(g)) wk.jerr[j.k] = String((e && e.message) || "ส่งไม่สำเร็จ").slice(0, 160);
+        });
+      });
+    }).then(go).then(function () {
+      return seq(phqMine(), function (x) { // only the photos of this account (group M review 2)
+        go();
+        return phSend(x, g);
+      });
+    }).then(go).then(function () {
+      if (!wk.sent) return;
+      wk.phGen++; // the photo lists load again from the account
+      wk.ph = {};
+      wk.pherr = {};
+      return B.call("jobList").then(go).then(wkTake);
+    }).catch(function (e) {
+      if (e === SYNC_OLD || !wkLive(g)) return; // an old check: its answer belongs to the account that left
+      wk.err = (e && e.message) || "ติดต่อบัญชีไม่สำเร็จ ลองใหม่ภายหลัง";
+    }).then(function () {
+      if (g !== wk.syncGen) return; // a newer check (or wkReset) owns busy, loaded and the dialog now
+      wk.busy = false;
+      wk.loaded = true;
+      wkPaint();
+      jcNext();
+      if (wk.again && !wk.conf.length) jobSync();
+    });
+  }
+  // tg = the account tag when the job was sent: the account answer is written with that tag, also when another account
+  // signed in meanwhile (the job is then the first account's job, with its account id, so it is never sent twice)
+  function jobPush(k, tg, g) {
+    var j = jobRead()[k];
+    if (!j) return Promise.resolve();
+    var at0 = +j.at || 0, mine = jobMine(j), it = jobItem(j), sid0 = mine && JOB_SID.test(String(j.sid
+      || ""))
+      ? j.sid : "", ver0 = mine ? +j.ver || 0 : 0;
+    return B.call("jobPut", {
+      id: sid0,
+      ver: ver0,
+      name: String(k).slice(0, 80),
+      item: it,
+      data: {
+        v: 1,
+        sheet: it,
+        form: j.form || {},
+        doc: j.doc || {},
+        photos: mine && Array.isArray(j.photos) ? j.photos : []
+      }
+    }).then(function (r) {
+      var o = jobRead(), j2 = o[k];
+      if (!j2 || !r || String(j2.own || "") !== String(j.own || "")) return; // changed meanwhile: the next check decides
+      if (r.conflict && r.job) {
+        if (!wkLive(g)) return;
+        if (!wk.conf.some(function (c) {
+          return c.k === k;
+        })) wk.conf.push({ k: k, job: r.job });
+        return;
+      }
+      if (!r.saved || !r.job) return;
+      if (!mine) j2.photos = [];
+      j2.sid = r.job.id;
+      j2.ver = +r.job.ver || 1;
+      j2.syncAt = at0;
+      j2.acct = 1;
+      j2.own = tg || ownTag();
+      delete j2.uns;
+      if (!jobWrite(o)) return;
+      phqSid(k, r.job.id, j2.own); // the waiting photos of this job know their account job now
+      if (wkLive(g)) wk.sent++;
+    }, function (e) {
+      // (review round 4) no clear answer: the next check looks for the saved copy before it sends again (jobSettle)
+      if (e && (e.slow || e.net) && mine) jobUnsure(k, at0, sid0, ver0);
+      throw e;
+    });
+  }
+  // k = the job on this device that takes the account copy ("" = a new job here) · g = the check number (jobSync only)
+  // resolves true (kept on this device), false (this device's storage is full: jobWrite said so) or null (no job, or an
+  // old check whose account left)
+  function jobPull(id, k, g) {
+    var tg0 = ownTag();
+    return B.call("jobGet", { id: id }).then(function (r) {
+      var sj = r && r.job;
+      if (!sj || !JOB_SID.test(String(sj.id))) return null;
+      if (g !== undefined ? !wkLive(g) : !me || ownTag() !== tg0) return null;
+      var o = jobRead(), key = k && o[k] ? k : jobFreeKey(o, sj.name);
+      o[key] = jobFromAcct(sj);
+      if (!jobWrite(o)) return false;
+      wk.ph[sj.id] = (r && r.photos) || [];
+      return true;
+    });
+  }
+  // the conflict dialog: one job at a time; Esc closes it and the job stays รอส่ง (the next check asks again)
+  function jcNext() {
+    if (!wk.conf.length || !me) return;
+    var c = wk.conf[0], j = jobRead()[c.k], dl = $("jobdlg");
+    if (!j) {
+      wk.conf.shift();
+      return jcNext();
+    }
+    if (!dl) {
+      dl = document.createElement("dialog");
+      dl.id = "jobdlg";
+      dl.className = "mem-dlg";
+      dl.setAttribute("aria-labelledby", "jobdlg-h");
+      document.body.appendChild(dl);
+      dl.addEventListener("click", jcPick);
+      dl.addEventListener("cancel", function () {
+        wk.conf = [];
+      });
+    }
+    var dt = new Date(+j.at || 0);
+    dl.innerHTML = '<h2 id="jobdlg-h">งานนี้ถูกแก้จากอีกเครื่อง</h2><p><b>' + pv(c.k) + '</b></p><dl class="mem-jc"><dt>ฉบับในเครื่องนี้ บันทึกเมื่อ</dt><dd>'
+      + (j.at && isFinite(dt.getTime()) ? esc(B.when(dt.toISOString())) : "-") + "</dd><dt>ฉบับในบัญชี แก้ล่าสุด</dt><dd>"
+      + esc(B.when(c.job.updated)) + '</dd></dl><p class="note">เลือกฉบับที่จะเก็บ ถ้าไม่แน่ใจ ให้เก็บไว้ทั้งสองฉบับ</p><div class="rp-row"><button class="b pri" type="button" data-jc="both">เก็บไว้ทั้งสองฉบับ</button><button class="b line" type="button" data-jc="acct">ใช้ฉบับในบัญชี</button><button class="b line" type="button" data-jc="mine">ใช้ฉบับในเครื่องนี้</button></div>';
+    if (!dl.open) {
+      if (dl.showModal) dl.showModal();
+      else dl.setAttribute("open", "");
+    }
+    // 11 Dec 2026 (group M review): the safe choice has the focus and the main style, so one Enter loses nothing
+    // (ใช้ฉบับในเครื่องนี้ writes over the account copy, and the other device then takes it)
+    var b0 = dl.querySelector('[data-jc="both"]');
+    if (b0) b0.focus();
+  }
+  function jcPick(ev) {
+    var b = ev.target && ev.target.closest ? ev.target.closest("[data-jc]") : null;
+    if (!b) return;
+    if (wk.busy) { // (group M review 2) a click that does nothing says why
+      say("กำลังตรวจงานกับบัญชี รอสักครู่");
+      return;
+    }
+    var c = wk.conf.shift(), dl = $("jobdlg"), how = b.dataset.jc, o = jobRead(), j = c ? o[c.k] : null;
+    if (dl.close) dl.close();
+    else dl.removeAttribute("open");
+    if (!c || !j) return jcNext();
+    if (how === "mine") { // this device's copy goes over the account copy
+      j.ver = +c.job.ver || 1;
+      j.sid = c.job.id;
+      j.own = ownTag();
+    } else if (how === "acct") o[c.k] = jobFromAcct(c.job);
+    else { // both: the account copy keeps the account job, this device's copy becomes a new job
+      o[jobFreeKey(o, c.k + " (ฉบับในบัญชี)")] = jobFromAcct(c.job);
+      jobUnlink(j);
+      jobMark(j); // (group M review 2) marked for the account with this account's tag at once
+      j.at = Date.now();
+    }
+    jobWrite(o);
+    say(how === "acct" ? "ใช้ฉบับในบัญชีแล้ว" : "กำลังส่งฉบับในเครื่องนี้…");
+    if (wk.conf.length) jcNext();
+    else jobSync();
+  }
+  // ---------- site photos ----------
+  function phKB(d) {
+    return Math.round((String(d).length - String(d).indexOf(",") - 1) * 0.75 / 1024);
+  }
+  // a JPEG of at most PH_SIDE px on the long side and about kb KB (PH_KB, or PH_KB_OFF with no signal), made in this page
+  function phShrink(file, kb) {
+    var lim = +kb || PH_KB;
+    return new Promise(function (res, rej) {
+      if (!file || !(/^image\//.test(file.type || "") || /\.(jpe?g|png|webp|gif|heic|heif)$/i.test(file.name
+        || ""))) return rej(new Error("เลือกไฟล์รูปภาพ"));
+      if (file.size > 40 * 1048576) return rej(new Error("รูปใหญ่เกิน 40 MB"));
+      var url = URL.createObjectURL(file), im = new Image();
+      im.onerror = function () {
+        URL.revokeObjectURL(url);
+        rej(new Error("เปิดรูปนี้ไม่ได้ ลองถ่ายหรือเลือกรูปอื่น"));
+      };
+      im.onload = function () {
+        URL.revokeObjectURL(url);
+        var w0 = im.naturalWidth || im.width, h0 = im.naturalHeight || im.height, s = Math.min(1,
+          PH_SIDE / Math.max(w0,
+            h0, 1)), c = document.createElement("canvas");
+        c.width = Math.max(1, Math.round(w0 * s));
+        c.height = Math.max(1, Math.round(h0 * s));
+        var g = c.getContext("2d"), qv = 0.85;
+        g.fillStyle = "#fff";
+        g.fillRect(0, 0, c.width, c.height);
+        g.drawImage(im, 0, 0, c.width, c.height);
+        var out = c.toDataURL("image/jpeg", qv);
+        while (phKB(out) > lim && qv > (lim < PH_KB ? 0.25 : 0.45)) {
+          qv -= 0.1;
+          out = c.toDataURL("image/jpeg", qv);
+        }
+        if (!/^data:image\/jpeg;base64,/.test(out) || phKB(out) > 590) return rej(new Error("ย่อรูปนี้ให้เล็กพอไม่ได้ ลองรูปอื่น"));
+        res({
+          data: out,
+          kb: phKB(out),
+          w: c.width,
+          h: c.height,
+          takenAt: file.lastModified ? new Date(file.lastModified).toISOString() : ""
+        });
+      };
+      im.src = url;
+    });
+  }
+  // one queued photo; a refusal stays in the queue with its reason · g = the check number: the queue and the job keep
+  // the stored photo also when another account signed in meanwhile (no second copy later), the panel lists do not
+  // (group M review 2) the photo goes to its job on this device when that job is this account's job kept in the account;
+  // else to the account job it was taken for (x.sid). With neither, it stays in the queue with a reason, never dropped:
+  // the member sees it under "รูปที่รอส่งของงานที่ไม่อยู่ในเครื่องนี้" and decides.
+  function phErr(x, t) {
+    phqWrite(phqRead().map(function (y) {
+      if (y.q === x.q) y.err = String(t || "ส่งไม่สำเร็จ").slice(0, 160);
+      return y;
+    }));
+  }
+  function phSend(x, g) {
+    var o = jobRead(), j = o[x.k], mine = !!j && jobMine(j), xs = JOB_SID.test(String(x.sid || ""))
+      ? x.sid
+      : "", sid = "", viaX = false;
+    if (mine && j.acct) { // its job here: wait until the job has its account id
+      sid = jobState(j) !== "local" && JOB_SID.test(String(j.sid || "")) ? j.sid : "";
+      if (!sid) return Promise.resolve();
+    } else if (xs) { // its job left this device: the account job it was taken for
+      sid = xs;
+      viaX = true;
+    }
+    else if (mine) return Promise.resolve(); // this device's job only: it waits until the job is kept in the account
+    else {
+      if (x.err !== "งานนี้ถูกลบจากเครื่องนี้") phErr(x, "งานนี้ถูกลบจากเครื่องนี้");
+      return Promise.resolve();
+    }
+    if (viaX && wk.list && !wk.list.some(function (s) {
+      return s.id === sid;
+    })) { // the account job is gone too: say so, keep the photo until the member deletes it
+      if (x.err !== "งานนี้ถูกลบจากบัญชีแล้ว") phErr(x, "งานนี้ถูกลบจากบัญชีแล้ว");
+      return Promise.resolve();
+    }
+      // (review round 4) the last send of this photo got no clear answer: look for it in the account before a new send
+      var u = x.uns && typeof x.uns === "object" && x.uns.sid === sid ? x.uns : null;
+    return (u ? phFind(x, sid, u) : Promise.resolve(null)).then(function (p0) {
+      return p0 ? { photo: p0 } : B.call("photoPut", {
+        job: sid,
+        item: x.item || "",
+        note: x.note || "",
+        takenAt: x.takenAt || "",
+        data: x.data
+      });
+    }).then(function (r) {
+      phqDrop(x.q);
+      var p = r && r.photo;
+      if (!p || !PH_PID.test(String(p.id))) return;
+      phClaim[p.id] = 1;
+      var o2 = jobRead(), j2 = o2[x.k];
+      if (j2 && j2.sid === sid && (!Array.isArray(j2.photos) || j2.photos.indexOf(p.id) < 0)) {
+        // the job on this device that is tied to that account job
+        j2.photos = (Array.isArray(j2.photos) ? j2.photos : []).concat([p.id]).slice(-500);
+        jobWrite(o2);
+      }
+      if (!wkLive(g)) return;
+      if (wk.ph[sid] && !wk.ph[sid].some(function (y) {
+        return y && y.id === p.id;
+      })) wk.ph[sid].push(p);
+      wk.img[p.id] = x.data;
+      wk.sent++;
+    }, function (e) {
+      if (e && (e.slow || e.net)) phUnsure(x, sid, e.message);
+      else phErr(x, e && e.message);
+    });
+  }
+  var phClaim = {}; // photo ids this page already took as the saved copy of a queued photo (one queued photo each)
+  // the size in bytes of the JPEG in a data URL (what the back end stores as bytes)
+  function phRaw(d) {
+    var b = String(d || "").slice(String(d || "").indexOf(",") + 1).replace(/\s+/g, "");
+    return Math.floor(b.length * 3 / 4) - (/==$/.test(b) ? 2 : /=$/.test(b) ? 1 : 0);
+  }
+  function phUnsure(x, sid, msg) { // keeps the time of the first unsure send (the search window starts there)
+    phqWrite(phqRead().map(function (y) {
+      if (y.q !== x.q) return y;
+      var u = y.uns && typeof y.uns === "object" && y.uns.sid === sid ? y.uns : null;
+      y.uns = { t: u && +u.t ? +u.t : Date.now(), sid: sid };
+      y.err = String(msg || "ส่งไม่สำเร็จ").slice(0, 160);
+      return y;
+    }));
+  }
+  // the photo of account job sid that this queued photo made, or null · a failed list read fails the send (it stays)
+  function phFind(x, sid, u) {
+    var o = jobRead(), known = {}, n = phRaw(x.data), t0 = (+u.t || 0) - UNS_MS;
+    Object.keys(o).forEach(function (k) {
+      var j = o[k];
+      if (j && j.sid === sid && Array.isArray(j.photos)) j.photos.forEach(function (id) {
+        known[id] = 1;
+      });
+    });
+    return B.call("photoList", { job: sid }).then(function (r) {
+      return ((r && r.photos) || []).filter(function (p) {
+        return p && PH_PID.test(String(p.id)) && !known[p.id] && !phClaim[p.id] && +p.bytes === n
+          && String(p.item || "") === String(x.item || "") && unsTime(p.created) >= t0;
+      })[0] || null;
+    });
+  }
+  // an answer that started before a send or a reset is dropped (gen), so the list is never old. A failed load leaves the
+  // list unknown (not empty): the panel shows the reason and a retry button (group M review)
+  function phLoad(sid) {
+    if (wk.phBusy) return;
+    wk.phBusy = true;
+    var g = wk.phGen;
+    B.call("photoList", { job: sid }).then(function (r) {
+      if (g !== wk.phGen) return;
+      wk.ph[sid] = (r && r.photos) || [];
+      delete wk.pherr[sid];
+    }).catch(function (e) {
+      if (g !== wk.phGen) return;
+      delete wk.ph[sid];
+      wk.pherr[sid] = String((e && e.message) || "โหลดรูปไม่สำเร็จ").slice(0, 160);
+    }).then(function () {
+      wk.phBusy = false;
+      wkPaint();
+    });
+  }
+  function phImgs() { // the pictures of the open panel, one call after another, each photo asked once per visit
+    if (wk.imgRun) return;
+    var ids = [].map.call(document.querySelectorAll("#phpanel img[data-phid]"), function (im) {
+      return im.getAttribute("data-phid");
+    }).filter(function (id) {
+      return PH_PID.test(id) && !wk.tried[id];
+    });
+    if (!ids.length) return;
+    wk.imgRun = true;
+    seq(ids, function (id) {
+      wk.tried[id] = 1;
+      return B.call("photoGet", { id: id }).then(function (r) {
+        var d = r && r.photo && r.photo.data, im = document.querySelector('#phpanel img[data-phid="'
+          + id + '"]');
+        if (typeof d !== "string" || !/^data:image\/jpeg;base64,/.test(d)) return;
+        wk.img[id] = d;
+        if (im) {
+          im.src = d;
+          im.removeAttribute("data-phid");
+        }
+      }).catch(function () {});
+    }).then(function () {
+      wk.imgRun = false;
+      phImgs();
+    });
+  }
+  function phqPic(x) { // one waiting photo with its delete button
+    return '<span class="rp-pic mem-phq"><img src="' + esc(x.data) + '" alt="รูปที่รอส่ง"><small><span class="pill">รอส่ง</span>'
+      + (x.note ? " " + pv(x.note) : "") + (x.err ? ' <span class="mem-pherr">' + esc(x.err) + "</span>" : "")
+      + '</small><button type="button" class="b line sm" data-ph="qdel" data-q="' + esc(x.q) + '">ลบ</button></span>';
+  }
+  function phPanel(k, j) {
+    var sid = jobState(j) !== "local" && JOB_SID.test(String(j.sid || "")) ? j.sid : "", list = sid
+      ? wk.ph[sid] : [],
+      pend = wk.pend && wk.pend.k === k ? wk.pend : null, perr = sid ? wk.pherr[sid] || "" : "";
+    if (sid && !list && !wk.phBusy && !perr) setTimeout(function () {
+      phLoad(sid);
+    }, 0);
+    var pics = phqMine().filter(function (x) { // only the photos of this account (group M review 2)
+      return x.k === k;
+    }).map(phqPic).concat((list || []).map(function (p) {
+      var src = wk.img[p.id];
+      return '<span class="rp-pic"><img ' + (src ? 'src="' + esc(src) + '"' : 'data-phid="' + esc(p.id)
+        + '"')
+        + ' alt="' + esc(p.note || "รูปหน้างาน") + '"><small>' + (p.note ? pv(p.note) + " · " : "")
+        + esc(B.when(p.takenAt
+          || p.created)) + '</small><button type="button" class="b line sm" data-ph="del" data-id="'
+        + esc(p.id) + '">ลบ</button></span>';
+    })).join("");
+    return '<div class="mem-ph card pad" id="phpanel" role="region" aria-labelledby="phpanel-h"><h3 id="phpanel-h"><span>รูปหน้างาน</span> '
+      + pv(k) + '</h3><form class="f" id="f-photo" data-k="' + esc(k) + '" novalidate><div class="rp-row"><label class="b line sm rp-add">ถ่ายรูป<input type="file" name="cam" accept="image/*" capture="environment"></label><label class="b line sm rp-add">เลือกรูปจากเครื่อง<input type="file" name="pic" accept="image/*"></label></div>'
+      + (pend ? '<div class="rp-pics"><span class="rp-pic"><img src="' + esc(pend.data) + '" alt="รูปที่เลือก"><small>'
+        + pend.w + " × " + pend.h + " · " + pend.kb
+        + " KB</small></span></div>" : "")
+      + '<div class="rp-two"><label>ข้อที่ตรวจ (ไม่บังคับ)<input type="text" name="pt" maxlength="20" autocomplete="off"></label><label>หมายเหตุ (ไม่บังคับ)<input type="text" name="note" maxlength="170" autocomplete="off"></label></div>'
+      + '<p class="rp-row"><button class="b pri" type="submit">บันทึกรูป</button><button class="b line" type="button" data-ph="close">ปิด</button></p>'
+      + '<p class="note">ระบบย่อรูปในเครื่องนี้ก่อนส่ง (ด้านยาวไม่เกิน 1,600 จุด) และตัดข้อมูลตำแหน่งในรูปออก · ไม่มีสัญญาณก็ถ่ายได้ รูปจะรอส่งเมื่อกลับมาออนไลน์ · รูปเก็บในบัญชี งานนี้จึงถูกเก็บในบัญชีด้วย</p></form>'
+      + '<div class="rp-pics" id="phlist">' + (pics || (sid && !list ? "" : '<span class="note">ยังไม่มีรูปของงานนี้</span>'))
+      + "</div>"
+      + (perr ? '<p class="note" id="pherr" role="alert"><span class="mem-pherr">' + esc(perr)
+        + '</span> <button class="b line sm" type="button" data-ph="reload" data-id="' + esc(sid)
+        + '">โหลดรูปอีกครั้ง</button></p>' : sid && !list ? '<p class="note">กำลังโหลดรูป…</p>' : "")
+      + "</div>";
+  }
+  function paneSaved() {
+    if (me && !wk.loaded && !wk.busy) setTimeout(jobSync, 0);
+    if (wk.open) setTimeout(phImgs, 0);
+    var jl = jobList(), o = jobRead(), srv = wk.list || [], by = {}, have = {}, qn = {}, qa = phqMine(),
+      nWait = qa.length, qt = wk.quota;
+    // (group M review 2) waiting photos of this account whose job is no longer on this device (or is now another
+    // account's job here): listed apart, never thrown away without the member's delete
+    var lost = qa.filter(function (x) {
+      return !o[x.k] || !jobMine(o[x.k]);
+    }), lostBox = lost.length ? '<div class="card pad mem-phlost" id="phlost"><h3><span>รูปที่รอส่งของงานที่ไม่อยู่ในเครื่องนี้</span></h3><p class="note">รูปที่รู้ว่าเป็นของงานไหนในบัญชี จะส่งเข้างานนั้นเอง รูปที่ส่งไม่ได้ ลบได้ที่ปุ่ม ลบ</p><div class="rp-pics">'
+      + lost.map(phqPic).join("") + "</div></div>" : "";
+    srv.forEach(function (s) {
+      by[s.id] = s;
+    });
+    qa.forEach(function (x) {
+      qn[x.k] = (qn[x.k] || 0) + 1;
+    });
+    jl.forEach(function (j) {
+      if (j.sid) have[j.sid] = 1;
+      if (j.st === "wait") nWait++;
+    });
+    var only = srv.filter(function (s) {
+      return !have[s.id];
+    }), mb = function (n) {
+      return (Math.round((+n || 0) / 104857.6) / 10).toLocaleString("th-TH");
+    };
+    var bar = '<div class="card pad mem-wkbar" id="wkbar"><p style="margin:0" role="status">' + (wk.busy
+      ? "<span>กำลังตรวจงานกับบัญชี…</span>" : wk.err ? '<span class="mem-pherr">' + esc(wk.err) + "</span>" : nWait
+      ? "<span>งานหรือรูปที่รอส่ง</span> <b>" + nWait + "</b>" : wk.loaded
+      ? "<span>งานที่เลือกเก็บในบัญชีตรงกับในเครื่องนี้แล้ว</span>" : "") + "</p>"
+      + (qt ? '<p class="note" style="margin:6px 0 0"><span>พื้นที่ในบัญชี</span> · <span>งาน</span> '
+        + (+qt.jobs || 0)
+        + "/" + (+qt.jobsMax || 0) + " · <span>รูป</span> " + (+qt.photos || 0) + "/" + (+qt.photosMax
+          || 0) + " ("
+        + mb(qt.photoBytes) + "/" + mb(qt.photoBytesMax) + " MB)</p>" : "")
+      + '<p class="rp-row" style="margin:8px 0 0"><button class="b line sm" type="button" data-job="sync"'
+      + (wk.busy
+        ? " disabled" : "") + ">" + (nWait ? "ส่งตอนนี้" : "ตรวจกับบัญชีอีกครั้ง") + "</button></p></div>";
+    var note = '<p class="note">งานในเครื่องเปิดได้แม้ไม่มีสัญญาณ ถ้าล้างข้อมูลเบราว์เซอร์ งานที่ยังไม่ได้เก็บในบัญชีจะหายไป · งานที่กด เก็บในบัญชี และรูปหน้างาน เก็บในพื้นที่ส่วนตัวของร้านบน Google Drive (ไม่แชร์สาธารณะ) สมาชิกคนอื่นเปิดไม่ได้ · ลบงานแล้วรูปของงานนั้นถูกลบด้วย · ลบบัญชีแล้วงานและรูปทั้งหมดถูกลบ</p>';
+    if (!jl.length && !only.length) return '<section class="sec"><h2>งานที่บันทึก</h2>' + bar + lostBox
+      + '<div class="card pad"><p style="margin:0">ยังไม่มีงานที่บันทึก</p><p class="note">กรอกข้อมูลงานในหน้าเอกสาร แล้วกดบันทึก งานจะแสดงที่นี่ · <a href="#docs">ไปที่เอกสารของฉัน</a></p></div>'
+      + note + "</section>";
+    var own = libOf();
+    var rows = jl.map(function (j) {
+      var x = j.sheet ? B.find(j.sheet) : null, dt = new Date(j.at), r = j.sheet ? B.rootOf(j.sheet) : "",
+        mine = null, lb = JOB_LBL[j.st], s = j.sid ? by[j.sid] : null, n = (s ? +s.photos || 0 : 0)
+        + (qn[j.k]
+          || 0);
+      // 7 Dec 2026 (SL-10 review): a bad saved date must not stop the page; an owned sheet opens in its own edition
+      own.forEach(function (d) {
+        if (r && B.rootOf(d.id) === r && (!mine || d.id === j.sheet)) mine = d;
+      });
+      return '<div class="mem-rcrow mem-job" data-st="' + j.st + '"><span><b>' + pv(j.k) + '</b> <span class="pill '
+        + lb[1] + ' mem-jst">' + lb[0] + "</span><small>" + (x ? esc(B.code(x) + " " + x.title) + " · " : "")
+        + (j.at && isFinite(dt.getTime()) ? "บันทึกเมื่อ " + esc(B.when(dt.toISOString())) : "")
+        + (wk.jerr[j.k] && j.st === "wait" ? ' · <span class="mem-pherr">' + esc(wk.jerr[j.k]) + "</span>" : "")
+        + '</small></span><span class="mem-act">'
+        + (j.sheet ? '<a class="b line sm" href="' + esc(mine ? docHref(mine.id) : "doc.html?item="
+          + encodeURIComponent(r))
+          + '">เปิดหน้าเอกสาร</a>' : "")
+        + (j.st === "local" ? '<button class="b line sm" type="button" data-job="acct" data-k="' + esc(j.k)
+          + '">เก็บในบัญชี</button>' : "")
+        + '<button class="b line sm" type="button" data-job="ph" data-k="' + esc(j.k) + '" aria-expanded="'
+        + (wk.open
+          === j.k) + '"><span>รูปหน้างาน</span>' + (n ? " <em>" + n + "</em>" : "") + "</button>"
+        + '<button class="b line sm" type="button" data-job="del" data-k="' + esc(j.k) + '">ลบ</button></span></div>'
+        + (wk.open === j.k ? phPanel(j.k, o[j.k] || {}) : "");
+    }).join("") + only.map(function (s) {
+      return '<div class="mem-rcrow mem-acct"><span><b>' + pv(s.name) + '</b> <span class="pill ok mem-jst">เก็บในบัญชีแล้ว</span><small>'
+        + (s.item ? esc(s.item) + " · " : "") + "<span>แก้ล่าสุด</span> " + esc(B.when(s.updated))
+        + ' · <span>ยังไม่อยู่ในเครื่องนี้</span></small></span><span class="mem-act"><button class="b line sm" type="button" data-job="pull" data-id="'
+        + esc(s.id) + '">ดึงมาเครื่องนี้</button><button class="b line sm" type="button" data-job="adel" data-id="'
+        + esc(s.id) + '">ลบ</button></span></div>';
+    }).join("");
+    return '<section class="sec"><h2>งานที่บันทึก</h2>' + bar + lostBox + '<div class="card mem-rc">'
+      + rows
+      + '</div><p class="note">เปิดหน้าเอกสาร แล้วเลือกงานจากช่อง "งานที่บันทึกไว้ในเครื่องนี้" แล้วกด เปิดงานนี้</p>'
+      + '<p style="margin:10px 0 0"><button class="b line sm" type="button" data-job="export">บันทึกงานทั้งหมดเป็นไฟล์</button></p>'
+      + note + "</section>";
   }
   function paneShop() {
     var n = B.cart ? B.cart.get().length : 0;
@@ -1592,26 +2556,30 @@
       return "<option" + (p === sel ? " selected" : "") + ">" + esc(p) + "</option>";
     }).join("");
   }
-  function paneProfile() {
+  /* 7 Dec 2026 (SL-10): the account settings are 3 pages now (profile, address and receipt details, notifications),
+     so the form parts are built here once and each page takes its own parts */
+  function profileParts() {
     var m = me.member, a = m.addr || {}, t = m.tax || {}, pr = m.prefs || { newEdition: true, news: false },
       cur = String(m.avatar || "");
     var thai = (a.country || "ไทย") === "ไทย";
-    if (!full()) return '<section class="sec"><h2>ข้อมูลพื้นฐาน</h2><form class="f card pad" id="f-basic" novalidate><label>ชื่อที่ใช้เรียก<input type="text" name="name" maxlength="60" autocomplete="nickname" value="'
-      + esc(m.name) + '" required></label>' + (m.email ? '<label>อีเมล<input type="email" value="'
-        + esc(m.email) + '" readonly aria-readonly="true"></label>' : '<label>อีเมลสำหรับรับไฟล์และการแจ้งเตือน (ต้องใส่ก่อนสั่งซื้อ)<input type="email" name="email" maxlength="120" inputmode="email" autocomplete="email" required></label>')
-      + '<label>LINE ID (ไม่บังคับ)<input type="text" name="line" maxlength="40" autocomplete="off" value="'
-      + esc(m.line) + '"></label><button class="b pri" type="submit">บันทึกข้อมูล</button></form></section>'; // 21 Nov 2026: no "coming soon" note for customers
+    if (!full()) return {
+      basic: '<section class="sec"><h2>ข้อมูลพื้นฐาน</h2><form class="f card pad" id="f-basic" novalidate><label>ชื่อที่ใช้เรียก<input type="text" name="name" maxlength="60" autocomplete="nickname" value="'
+        + esc(m.name) + '" required></label>' + (m.email ? '<label>อีเมล<input type="email" value="'
+          + esc(m.email) + '" readonly aria-readonly="true"></label>' : '<label>อีเมลสำหรับรับไฟล์และการแจ้งเตือน (ต้องใส่ก่อนสั่งซื้อ)<input type="email" name="email" maxlength="120" inputmode="email" autocomplete="email" required></label>')
+        + '<label>LINE ID (ไม่บังคับ)<input type="text" name="line" maxlength="40" autocomplete="off" value="'
+        + esc(m.line) + '"></label><button class="b pri" type="submit">บันทึกข้อมูล</button></form></section>'
+    }; // 21 Nov 2026: no "coming soon" note for customers
     var avGrid = AV.map(function (x) {
       return '<label class="avpick"><input type="radio" name="av" value="a:' + x[0] + '"' + (cur === "a:"
         + x[0] ? " checked" : "") + '><img src="img/avatar/' + x[0] + '.jpg" alt="" loading="lazy"><span>'
         + esc(x[1]) + "</span></label>";
     }).join("");
-    return '<section class="sec"><h2>รูปโปรไฟล์</h2><form class="f card pad" id="f-avatar" novalidate><div class="avnow">'
+    var parts = {};
+    parts.avatar = '<section class="sec"><h2>รูปโปรไฟล์</h2><form class="f card pad" id="f-avatar" novalidate><div class="avnow">'
       + avatarHtml(avDraft ? { avatar: "photo", avatarSrc: avDraft, name: m.name } : m, "xl") + '<div><p style="margin:0">เลือกตัวละครจากแก๊งสัตว์ หรืออัปโหลดรูปของคุณ (ระบบตัดเป็นสี่เหลี่ยมจัตุรัสให้เอง)</p><label class="b line sm upl">อัปโหลดรูป<input type="file" name="photo" accept="image/jpeg,image/png" hidden></label>'
       + (cur ? ' <button type="button" class="linkbtn" data-avdel="1">ลบรูปโปรไฟล์</button>' : "")
-      + '</div></div><div class="avgrid">' + avGrid + '</div><button class="b pri" type="submit">บันทึกรูปโปรไฟล์</button></form></section>'
-      +
-      '<section class="sec"><h2>ข้อมูลพื้นฐาน</h2><form class="f card pad" id="f-basic" novalidate><div class="g2"><label>ชื่อที่ใช้เรียก<input type="text" name="name" maxlength="60" autocomplete="nickname" value="'
+      + '</div></div><div class="avgrid">' + avGrid + '</div><button class="b pri" type="submit">บันทึกรูปโปรไฟล์</button></form></section>';
+    parts.basic = '<section class="sec"><h2>ข้อมูลพื้นฐาน</h2><form class="f card pad" id="f-basic" novalidate><div class="g2"><label>ชื่อที่ใช้เรียก<input type="text" name="name" maxlength="60" autocomplete="nickname" value="'
       + esc(m.name) + '" required></label>' +
       (m.email ? '<label>อีเมล<input type="email" value="' + esc(m.email) + '" readonly aria-readonly="true"></label>' : '<label>อีเมลสำหรับรับไฟล์และการแจ้งเตือน (ต้องใส่ก่อนสั่งซื้อ)<input type="email" name="email" maxlength="120" inputmode="email" autocomplete="email" required></label>')
       +
@@ -1621,9 +2589,9 @@
       + esc(m.occ || "") + '"><datalist id="occs"><option value="เจ้าของบ้าน"><option value="ผู้รับเหมา"><option value="ช่างและหัวหน้าช่าง"><option value="ผู้ควบคุมงาน"><option value="วิศวกร"><option value="สถาปนิก"><option value="ผู้จัดการโครงการ"><option value="เจ้าของโรงงานหรือฝ่ายอาคาร"><option value="นิสิตนักศึกษา"></datalist></label><label>ตำแหน่งงาน (ไม่บังคับ)<input type="text" name="pos" maxlength="60" autocomplete="organization-title" value="'
       + esc(m.pos || "") + '"></label><label>บริษัทหรือหน่วยงาน (ไม่บังคับ)<input type="text" name="org" maxlength="100" autocomplete="organization" value="'
       + esc(m.org || "") + '"></label></div><p class="note" style="margin:0">อาชีพ ตำแหน่ง และหน่วยงานช่วยให้ร้านทำเอกสารที่ตรงกับงานของคุณมากขึ้น ไม่กรอกก็ใช้งานได้ครบ</p>'
-      + (m.email ? '<p class="note" style="margin:0">เปลี่ยนอีเมลของบัญชี: ถามร้านในเมนู ถามร้าน (เพื่อความปลอดภัย ร้านยืนยันตัวตนก่อนเปลี่ยน)</p>' : "")
-      + '<button class="b pri" type="submit">บันทึกข้อมูลพื้นฐาน</button></form></section>' +
-      '<section class="sec"><h2>ที่อยู่จัดส่ง <small class="opt">ไม่บังคับ · ใช้กับสินค้าที่ต้องส่งของในอนาคต</small></h2><form class="f card pad" id="f-addr" novalidate><div class="g2"><label>ประเทศ<select name="country" data-country="1"><option'
+      + (m.email ? '<p class="note" style="margin:0">เปลี่ยนอีเมลของบัญชี: กดปุ่ม ถามร้าน ด้านบน (เพื่อความปลอดภัย ร้านยืนยันตัวตนก่อนเปลี่ยน)</p>' : "")
+      + '<button class="b pri" type="submit">บันทึกข้อมูลพื้นฐาน</button></form></section>';
+    parts.addr = '<section class="sec"><h2>ที่อยู่จัดส่ง <small class="opt">ไม่บังคับ · ใช้กับสินค้าที่ต้องส่งของในอนาคต</small></h2><form class="f card pad" id="f-addr" novalidate><div class="g2"><label>ประเทศ<select name="country" data-country="1"><option'
       + (thai ? " selected" : "") + '>ไทย</option><option value="ต่างประเทศ"' + (!thai ? " selected" : "")
       + '>ต่างประเทศ</option></select></label>' + (thai ? "<span></span>" : '<label>ชื่อประเทศ (Country)<select name="ctry" data-country-name="1" autocomplete="shipping country-name">'
         + (function (now) {
@@ -1664,8 +2632,8 @@
       '<label>หมายเหตุถึงผู้ส่ง (ไม่บังคับ)<input type="text" name="note" maxlength="150" value="'
       + esc(a.note || "") + '"></label><p class="note" style="margin:0"><button type="button" class="linkbtn" data-fill="addr">ใช้ชื่อและเบอร์จากข้อมูลพื้นฐาน</button></p><div class="sum" style="margin:0"><button class="b pri" type="submit">บันทึกที่อยู่</button>'
       + (m.addr ? '<button class="b line sm" type="button" data-clear="addr">ลบที่อยู่</button>' : "")
-      + "</div></form></section>" +
-      '<section class="sec"><h2>ข้อมูลออกใบเสร็จ <small class="opt">ไม่บังคับ · แสดงในใบเสร็จรับเงินของคำสั่งซื้อที่ชำระหลังจากบันทึก</small></h2><form class="f card pad" id="f-tax" novalidate><div class="chips" role="radiogroup"><label class="ck"><input type="radio" name="type" value="person"'
+      + "</div></form></section>";
+    parts.tax = '<section class="sec"><h2>ข้อมูลออกใบเสร็จ <small class="opt">ไม่บังคับ · แสดงในใบเสร็จรับเงินของคำสั่งซื้อที่ชำระหลังจากบันทึก</small></h2><form class="f card pad" id="f-tax" novalidate><div class="chips" role="radiogroup"><label class="ck"><input type="radio" name="type" value="person"'
       + (t.type !== "company" ? " checked" : "") + '><span>บุคคลธรรมดา</span></label><label class="ck"><input type="radio" name="type" value="company"'
       + (t.type === "company" ? " checked" : "") + '><span>นิติบุคคล (บริษัท ห้าง หน่วยงาน)</span></label></div><div class="g2">'
       +
@@ -1677,10 +2645,41 @@
         + esc(t.branch || "") + '"></label><span></span>' : "") + '</div><label>ที่อยู่สำหรับออกเอกสาร<textarea name="addr" rows="3" maxlength="300">'
       + esc(t.addr || "") + '</textarea></label><p class="note" style="margin:0"><button type="button" class="linkbtn" data-fill="tax">ใช้ที่อยู่จัดส่ง</button> · ร้านยังไม่ได้จดภาษีมูลค่าเพิ่ม เอกสารที่ออกจึงเป็นใบเสร็จรับเงิน ไม่ใช่ใบกำกับภาษี</p><div class="sum" style="margin:0"><button class="b pri" type="submit">บันทึกข้อมูลออกใบเสร็จ</button>'
       + (m.tax ? '<button class="b line sm" type="button" data-clear="tax">ลบข้อมูลนี้</button>' : "")
-      + "</div></form></section>" +
-      '<section class="sec"><h2>การแจ้งเตือนทางอีเมล</h2><form class="f card pad" id="f-prefs" novalidate><label class="ck"><input type="checkbox" name="newEdition"'
+      + "</div></form></section>";
+    parts.prefs = '<section class="sec"><h2>การแจ้งเตือนทางอีเมล</h2><form class="f card pad" id="f-prefs" novalidate><label class="ck"><input type="checkbox" name="newEdition"'
       + (pr.newEdition !== false ? " checked" : "") + '><span>แจ้งเมื่อเอกสารที่ฉันซื้อมีฉบับใหม่ (แนะนำ)</span></label><label class="ck"><input type="checkbox" name="news"'
-      + (pr.news ? " checked" : "") + '><span>ข่าวคลิปใหม่ เอกสารใหม่ และโปรโมชัน (ไม่เกินเดือนละ 2 ฉบับ)</span></label><p class="note" style="margin:0">อีเมลเรื่องคำสั่งซื้อและความปลอดภัยของบัญชีส่งเสมอ</p><button class="b line" type="submit">บันทึกการแจ้งเตือน</button></form></section>';
+      + (pr.news ? " checked" : "") + '><span>ข่าวคลิปใหม่ เอกสารใหม่ และโปรโมชัน (ไม่เกินเดือนละ 2 ฉบับ)</span></label>'
+      // 11 Dec 2026 (07a wave 3, group M, owner D18): pay reminders (remind) and the cart reminder (cart, only the answer is kept)
+      + '<label class="ck"><input type="checkbox" name="remind"' + (pr.remind !== false ? " checked" : "")
+      + '><span>เตือนเมื่อคำสั่งซื้อยังไม่ได้ชำระ (1 ครั้งหลัง 1 วัน ถ้ารับข่าวด้วย เตือนอีก 1 ครั้งหลัง 3 วัน)</span></label><label class="ck"><input type="checkbox" name="cart"'
+      + (pr.cart === true ? " checked" : "") + '><span>เตือนเมื่อมีรายการค้างในตะกร้า</span></label><p class="note" style="margin:0">การเตือนรายการค้างในตะกร้ายังไม่เปิดใช้ ตอนนี้ร้านเก็บเฉพาะคำตอบของคุณ · ทุกอีเมลเตือนมีลิงก์เลิกรับในคลิกเดียว · อีเมลเรื่องคำสั่งซื้อและความปลอดภัยของบัญชีส่งเสมอ ยกเว้นการเตือนชำระที่ปิดได้ด้านบน</p><button class="b line" type="submit">บันทึกการแจ้งเตือน</button></form></section>';
+    return parts;
+  }
+  function paneProfile() {
+    var p = profileParts();
+    return (p.avatar || "") + p.basic + refBox();
+  }
+  /* 11 Dec 2026 (07a wave 3, group M, FIX-S17): the member's invite code from the back end (me.ref, made on the first
+     view). The link opens the sheet shop with ?ref= (cart.js keeps it in that tab until checkout puts it in the code
+     box). The back end checks every rule (first order only, minimum, no own code) and makes the reward code. */
+  function refBox() {
+    var r = me && me.ref;
+    if (!r || !/^[A-Z0-9_-]{3,24}$/.test(String(r.code || ""))) return "";
+    var link = location.origin + location.pathname.replace(/[^\/]*$/, "") + "sheets.html?ref=" + encodeURIComponent(r.code);
+    return '<section class="sec" id="invite"><h2>ชวนเพื่อน</h2><div class="card pad"><p style="margin:0"><span>เพื่อนที่ใช้โค้ดของคุณกับคำสั่งซื้อแรกได้ส่วนลด</span> '
+      + (+r.off || 0) + "% <span>เมื่อยอดสั่งซื้อตั้งแต่</span> " + B.thb(+r.min || 0) + " · <span>เมื่อเพื่อนชำระแล้วและผ่านไป</span> "
+      + (+r.days || 0) + " <span>วันโดยไม่ขอคืนเงิน คุณได้โค้ดส่วนลด</span> " + (+r.reward || 0)
+      + '% <span>ใช้ได้ 1 ครั้ง ส่งให้ทางอีเมล</span></p><dl class="mem-ref"><dt>โค้ดของคุณ</dt><dd><b data-noi18n="1" id="refcode">'
+      + esc(r.code) + "</b>" + copyBtn(r.code, "คัดลอกโค้ด") + '</dd><dt>ลิงก์ชวนเพื่อน</dt><dd><span data-noi18n="1" class="mem-reflink">'
+      + esc(link) + "</span>" + copyBtn(link, "คัดลอกลิงก์")
+      + '</dd></dl><p class="note" style="margin:0">ใช้โค้ดของตัวเองไม่ได้ · ใช้ได้กับคำสั่งซื้อแรกของบัญชีเพื่อนเท่านั้น · ถ้าเพื่อนขอคืนเงินก่อนครบกำหนด คุณจะไม่ได้โค้ด</p></div></section>';
+  }
+  function paneAddress() {
+    var p = profileParts();
+    return (p.addr || "") + (p.tax || "");
+  }
+  function paneNotify() {
+    return profileParts().prefs || "";
   }
   function paneSecurity() {
     var m = me.member, L = m.linked || {}, has = PLIST.filter(function (p) {
@@ -1749,7 +2748,7 @@
      ไม่เก็บรหัสผ่าน ไฟล์ ช่องอ่านอย่างเดียว เลขบัญชีรับเงิน และห้องแชต (มีร่างของตัวเอง)
      เก็บในหน่วยความจำของหน้าเท่านั้น ไม่เขียนลงเครื่อง */
   // draftMap จำร่างไว้แม้ช่องนั้นหายไปชั่วคราวในรอบวาดหนึ่ง (เช่น ช่องชื่อประเทศเมื่อฟอร์มวาดซ้อนกัน)
-  var paintedTab = "", touched = {}, draftMap = {}, skipForm = "", NOKEEP = /^(f-sellpay|f-chat)$/;
+  var paintedTab = "", touched = {}, draftMap = {}, skipForm = "", NOKEEP = /^(f-sellpay|f-chat|f-sellmonth|f-docq)$/; // 7 Dec 2026 (SL-10): the month filter and the search keep no draft
   function fKey(e) {
     var f = e.form;
     if (!f || !f.id || !e.name || NOKEEP.test(f.id)) return "";
@@ -1825,8 +2824,52 @@
     paintedTab = me ? tab : "";
     if (me) draftsPut($("pane"), kept);
   }
+  /* 7 Dec 2026 (SL-10 / plan 2.4): the menu of the account page. The 5 groups are a side rail on a wide screen and a
+     row of tabs on a phone (page/member.css). A group with more than one page has its own sub-tabs (.acct-sub). */
+  function subTabs(g) {
+    return tabsShown().filter(function (t) {
+      return t[2] === g && NOSUB.indexOf(t[0]) < 0;
+    });
+  }
+  function memNav(badge) {
+    var g = groupOf(tab);
+    return '<nav class="acct-nav" aria-label="เมนูบัญชี">' + GROUPS.map(function (x) {
+      var first = subTabs(x[0])[0], on = x[0] === g && tab !== "ask";
+      return '<a href="#' + (first ? first[0] : x[0]) + '"' + (on ? ' aria-current="page"' : "") + ">"
+        + navIcon(x[0])
+        + "<span>" + x[1] + "</span>" + (badge[x[0]] ? "<em>" + badge[x[0]] + "</em>" : "") + "</a>";
+    }).join("") + "</nav>";
+  }
+  function memSub() {
+    var g = groupOf(tab), subs = subTabs(g), name = "";
+    GROUPS.forEach(function (x) {
+      if (x[0] === g) name = x[1];
+    });
+    if (tab === "ask" || subs.length < 2) return "";
+    return '<nav class="acct-sub" aria-label="' + esc(name) + '">' + subs.map(function (t) {
+      return '<a href="#' + t[0] + '"' + (t[0] === tab ? ' aria-current="page"' : "") + ">" + t[1] + "</a>";
+    }).join("") + "</nav>";
+  }
+  var PANES = {
+    home: paneHome,
+    docs: paneDocs,
+    saved: paneSaved,
+    free: paneFree,
+    shop: paneShop,
+    orders: paneOrders,
+    receipts: paneReceipts,
+    sell: paneSell,
+    sales: paneSales,
+    payout: panePayout,
+    profile: paneProfile,
+    address: paneAddress,
+    notify: paneNotify,
+    security: paneSecurity,
+    ask: paneAsk
+  };
   function paint0() {
     document.body.classList.toggle("on-chat", !!me && tab === "ask"); // ห้องแชต: ซ่อนปุ่มลอย (ผู้ช่วย ตะกร้า) ไม่ให้บังปุ่มส่ง
+    document.body.classList.toggle("mem-in", !!me); // 7 Dec 2026 (SL-10): the wide layout with the side rail is for a signed-in member only
     if (!me) return authView();
     var m = me.member, c = counts();
     if (!tabsShown().some(function (t) {
@@ -1834,39 +2877,16 @@
     })) tab = "home";
     var badge = {
       orders: c.todo,
-      docs: c.newer,
-      ask: tab === "ask" ? 0 : +me.chatUnread || 0
-    };
+      docs: c.newer
+      }, unread = tab === "ask" ? 0 : +me.chatUnread || 0;
     $("view").innerHTML = '<div class="acct-head card pad">' + avatarHtml(m, "lg") + '<div class="who"><h1>สวัสดี '
       + pv(m.name) + '</h1><p class="note" style="margin:0">' + (m.email ? pv(m.email) : "ยังไม่มีอีเมล")
       + " · สมาชิกตั้งแต่ " + esc(B.when(m.created).replace(/,? \d\d:\d\d[^\u2069]*(\u2069?)$/, "$1"))
-      + '</p></div><button class="b line sm" type="button" data-out="1">ออกจากระบบ</button></div>'
-      +
-      '<nav class="acct-nav" aria-label="เมนูบัญชี">' + tabsShown().filter(function (t) {
-        return NAV.indexOf(t[0]) >= 0;
-      }).map(function (t) {
-        var on = t[0] === tab || (t[0] === "profile" && ACC.indexOf(tab) >= 0);
-        return '<a href="#' + t[0] + '"' + (on ? ' aria-current="page"' : "") + ">" + navIcon(t[0])
-          + "<span>" + (t[0] === "profile"
-            ? "ตั้งค่าบัญชี" : t[1]) + "</span>" + (badge[t[0]] ? "<em>" + badge[t[0]] + "</em>" : "")
-          + "</a>";
-      }).join("") + "</nav>" + (ACC.indexOf(tab) >= 0 ? '<nav class="acct-sub" aria-label="ตั้งค่าบัญชี">'
-        + tabsShown().filter(function (t) {
-          return ACC.indexOf(t[0]) >= 0;
-        }).map(function (t) {
-          return '<a href="#' + t[0] + '"' + (t[0] === tab ? ' aria-current="page"' : "") + ">" + t[1]
-            + "</a>";
-        }).join("") + "</nav>" : "") +
-      '<div id="pane">' + ({
-        home: paneHome,
-        docs: paneDocs,
-        orders: paneOrders,
-        shop: paneShop,
-        ask: paneAsk,
-        profile: paneProfile,
-        security: paneSecurity,
-        sell: paneSell
-      }[tab])() + "</div>";
+      + '</p></div><span class="mem-hbtn"><a class="b line sm mem-ask" href="#ask"' + (tab === "ask"
+        ? ' aria-current="page"' : "") + ">ถามร้าน" + (unread ? "<em>" + unread + "</em>" : "")
+      + '</a><button class="b line sm" type="button" data-out="1">ออกจากระบบ</button></span></div>'
+      + '<div class="mem-grid">' + memNav(badge) + '<div class="mem-main">' + memSub() + '<div id="pane">'
+      + PANES[tab]() + "</div></div></div>";
     [].forEach.call(document.querySelectorAll("img.qr"), function (im) {
       im.addEventListener("error", function () {
         im.parentNode.remove();
@@ -1903,22 +2923,36 @@
     B.call("seller").then(function (r) {
       sellBusy = false;
       sellData = r;
-      if (tab === "sell") paint();
+      if (groupOf(tab) === "sell") paint(); // 7 Dec 2026 (SL-10): any of the 3 seller pages
     }).catch(function (e) {
       sellBusy = false;
       sellData = { error: (e && e.message) || "โหลดข้อมูลผู้ขายไม่สำเร็จ" };
-      if (tab === "sell") paint();
+      if (groupOf(tab) === "sell") paint();
     });
   }
-  var SELL_CSS = ".sl-mini{list-style:none;margin:0;padding:0}.sl-mini li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed #DDE2E8}.sl-mini li span{min-width:0;overflow-wrap:anywhere}.sl-mini small{display:block;color:#5A6573}.sl-mini b{white-space:nowrap}"
-    + ".sl-kv{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0}.sl-kv dt{color:#5A6573}.sl-kv dd{margin:0;text-align:right}.sl-tw{overflow-x:auto}.sl-tbl{width:100%;border-collapse:collapse;font-size:14px}.sl-tbl th,.sl-tbl td{padding:6px 8px;border-bottom:1px solid #E7EBF0;text-align:left;white-space:nowrap}";
-  function paneSell() {
-    if (!document.getElementById("sl-css")) {
-      var st0 = document.createElement("style");
-      st0.id = "sl-css";
-      st0.textContent = SELL_CSS;
-      document.head.appendChild(st0);
-    }
+  // 7 Dec 2026 (SL-10): the style of the seller pages moved to page/member.css (this page makes no style element now)
+  /* 7 Dec 2026 (SL-09, bug B1): what a member with no consignment application sees. It says what selling here means,
+     the 3 steps, and where to apply. The back end ties an application to the account by the member id or by the same
+     e-mail (csOfMember), so the last line tells the member which e-mail to use; once an application exists, this tab
+     shows its state in the list "ใบสมัครและส่วนแบ่ง". The steps follow market.html#sell. */
+  function sellEmpty() {
+    var em = me && me.member && me.member.email;
+    return '<section class="sec"><h2>ขายของฉัน</h2><div class="card pad"><p style="margin:0"><b>บัญชีนี้ยังไม่มีใบสมัครฝากขาย</b></p>'
+      + '<p class="note">ฝากขาย คือ การนำโปรแกรม หนังสือ เทมเพลต หรือคอร์สที่คุณทำเองมาวางขายในร้าน ร้านรับชำระเงินและส่งมอบให้ผู้ซื้อ แล้วแบ่งรายได้ตามส่วนแบ่งที่ตกลงกัน</p>'
+      + '<ol style="margin:10px 0;padding-left:22px;display:grid;gap:6px">' + [["ส่งใบสมัคร",
+        "บอกสินค้า ราคาที่ต้องการ และลิงก์ตัวอย่าง"], ["ตกลงส่วนแบ่ง",
+          "ร้านเสนอส่วนแบ่งทางอีเมลภายใน 3 วันทำการ คุณตอบรับหรือขอต่อรองได้ที่หน้านี้"], ["วางขายและรับเงิน",
+            "ร้านตรวจสินค้าแล้ววางขายให้ คุณดูยอดขายและขอถอนเงินได้ที่หน้านี้"]].map(function (s) {
+              return "<li><b>" + s[0] + "</b><br><span>" + s[1] + "</span></li>";
+            }).join("") + '</ol><p style="margin:12px 0 0;display:flex;gap:8px;flex-wrap:wrap"><a class="b pri" href="market.html'
+      + q + '#apply">ส่งใบสมัครฝากขาย</a><a class="b line" href="market.html' + q
+      + '#terms">อ่านเงื่อนไขฝากขาย</a></p><p class="note">ส่งใบสมัครแล้วแต่ยังไม่เห็นที่หน้านี้: ใบสมัครต้องใช้อีเมลเดียวกับบัญชีนี้ เมื่อร้านได้รับใบสมัคร สถานะของใบสมัครแสดงที่หน้านี้'
+      + (em ? "<br>อีเมลของบัญชีนี้: " + pv(em) : "") + "</p></div></section>"; // whole sentences, so the English page can match them
+  }
+  /* 7 Dec 2026 (SL-10 / plan 2.4, D8): the seller area "ตลาด" has 3 pages: overview and applications (#sell), sales
+     (#sales, month filter, totals, CSV of the member's own sales) and payouts (#payout). They share one load and the
+     same loading, error and "no application" states. All figures come from the back end (action seller). */
+  function sellGate() {
     var d = sellData;
     if (!d) {
       sellLoad();
@@ -1927,16 +2961,78 @@
     if (d.error) return '<section class="sec"><h2>ขายของฉัน</h2><div class="card pad"><p class="msg bad" style="margin:0">'
       + esc(d.error)
       + '</p><p><button class="b line sm" type="button" data-sell="reload">ลองใหม่</button></p></div></section>';
-    if (!d.seller) return '<section class="sec"><h2>ขายของฉัน</h2><div class="card pad"><p style="margin:0">ยังไม่มีใบสมัครฝากขายในบัญชีนี้</p><p class="note"><a href="market.html'
-      + q + '#apply">ส่งใบสมัครฝากขาย</a></p></div></section>';
-    var R = d.rules || {}, b = d.balance || {}, P = d.pay;
-    var apps = d.apps.map(function (c) {
+    return d.seller ? "" : sellEmpty();
+  }
+  function monthOf(at) { // the month of a sale in Thai time (UTC+7), e.g. "2026-12"
+    var t = Date.parse(String(at || ""));
+    return isNaN(t) ? "" : new Date(t + 7 * 3600e3).toISOString().slice(0, 7);
+  }
+  function dayTh(at) { // date and time in Thai time for the CSV file, e.g. "2026-12-07 14:05"
+    var t = Date.parse(String(at || ""));
+    return isNaN(t) ? String(at || "") : new Date(t + 7 * 3600e3).toISOString().slice(0, 16).replace("T",
+      " ");
+  }
+  function uiLang() {
+    try {
+      return localStorage.getItem("build_lang") || "th";
+    } catch (e) {
+      return "th";
+    }
+  }
+  function monthName(k) {
+    var p = String(k).split("-");
+    try {
+      return new Date(Date.UTC(+p[0], +p[1] - 1, 15)).toLocaleDateString(uiLang() === "th" ? "th-TH" : "en-GB",
+        {
+          month: "long",
+          year: "numeric",
+          timeZone: "UTC"
+          });
+    } catch (e) {
+      return String(k);
+    }
+  }
+  function sellRows() { // the sales of the chosen month (all months when none is chosen)
+    return ((sellData && sellData.sales) || []).filter(function (s) {
+      return !sellMonth || monthOf(s.at) === sellMonth;
+    });
+  }
+  function sellBal(d, act) { // act = the payout page: withdraw button and rules · the overview links there
+    var R = d.rules || {}, b = d.balance || {}, P = d.pay, waits = (d.payouts || []).some(function (p) {
+      return p.status === "รอโอน";
+    });
+    var canW = (+b.free || 0) >= (+R.min || 0) && P && !waits;
+    return '<div class="card pad"><h3 style="margin:0 0 8px">ยอดเงิน</h3><dl class="sl-kv"><dt>ถอนได้ตอนนี้</dt><dd><b class="price">'
+      + money2(b.free)
+      + "</b></dd><dt>รอพ้นช่วงขอคืนเงิน (" + esc(R.hold) + " วัน)</dt><dd>" + money2(b.hold) + "</dd><dt>รอร้านโอน</dt><dd>"
+      + money2(b.wait)
+      + "</dd><dt>โอนแล้วทั้งหมด</dt><dd>" + money2(b.paid) + "</dd></dl>" + ((+b.free || 0) < 0 ? '<p class="msg bad">ยอดติดลบเพราะมีคำสั่งซื้อที่คืนเงินหลังร้านโอนแล้ว ยอดขายครั้งถัดไปหักส่วนนี้ก่อน</p>' : "")
+      + (!act ? '<p class="note" style="margin:8px 0 0"><a href="#payout">ขอถอนเงินและตั้งบัญชีรับเงิน</a></p>' : '<p class="note">ถอนได้ครั้งละอย่างน้อย '
+        + esc(B.baht(R.min)) + (+R.wht > 0 ? " · หักภาษี ณ ที่จ่าย " + esc(R.wht) + "%" : " · ร้านยังไม่หักภาษี ณ ที่จ่าย ผู้ขายยื่นภาษีของรายได้นี้เอง")
+        + " · ร้านโอนภายใน 3 วันทำการ แล้วส่งอีเมลพร้อมเลขอ้างอิง</p>"
+        + (canW ? '<button class="b pri" type="button" data-sell="withdraw">ขอถอน ' + money2(b.free)
+          + "</button>"
+          : '<p class="note" style="margin:0">' + (!P ? "ตั้งบัญชีรับเงินด้านล่างก่อนขอถอน" : waits
+            ? "มีรายการถอนที่รอร้านโอนอยู่ 1 รายการ" : "ยอดถอนได้ยังไม่ถึงขั้นต่ำ")
+          + "</p>")) + "</div>";
+  }
+  function paneSell() {
+    var gate = sellGate();
+    if (gate) return gate;
+    var d = sellData, now = monthOf(new Date().toISOString()), mo = (d.sales || []).filter(function (s) {
+      return monthOf(s.at) === now;
+    }), mg = 0, ma = 0;
+    mo.forEach(function (s) {
+      mg += +s.gross || 0;
+      ma += +s.amount || 0;
+    });
+    var apps = (d.apps || []).map(function (c) {
       var st = c.share != null ? '<span class="pill ok">ตกลงแล้ว ร้าน ' + c.share + "% · คุณ " + (100 - c.share)
         + "%</span>"
         : c.offer != null ? '<span class="pill">ร้านเสนอ ร้าน ' + c.offer + "% · คุณ " + (100 - c.offer)
         + "%</span>" : '<span class="pill gray">รอร้านเสนอส่วนแบ่ง</span>';
       var act = c.share == null && c.offer != null && c.status !== "ไม่รับ" ? '<div class="row" style="margin-top:8px"><button class="b pri sm" type="button" data-sell="accept" data-id="'
-        + esc(c.id) + '" data-offer="' + c.offer + '">ตอบรับส่วนแบ่งนี้</button></div><form class="f" data-sellmsg="'
+        + esc(c.id) + '" data-offer="' + esc(c.offer) + '">ตอบรับส่วนแบ่งนี้</button></div><form class="f" data-sellmsg="'
         + esc(c.id)
         + '" style="margin-top:8px"><label>ขอต่อรอง หรือถามร้าน<textarea name="msg" rows="2" maxlength="1000" placeholder="เช่น ขอส่วนแบ่งผู้ขาย 75% เพราะ…"></textarea></label><button class="b line sm" type="submit">ส่งข้อความถึงร้าน</button></form>'
         + '<p class="note">ตอบรับแล้ว ส่วนแบ่งล็อกตลอดอายุสินค้า ร้านและคุณเปลี่ยนไม่ได้</p>' : "";
@@ -1948,32 +3044,79 @@
         + (c.sellerMsg ? '<p class="note" style="white-space:pre-wrap">ข้อความของคุณ: ' + pv(c.sellerMsg)
           + "</p>" : "") + act + "</div>";
     }).join("");
-    var items = d.items.length ? '<ul class="sl-mini">' + d.items.map(function (x) {
+    var items = (d.items || []).length ? '<ul class="sl-mini">' + d.items.map(function (x) {
       return "<li><span>" + esc(x.id) + " " + pv(x.title) + "<small>" + (x.sale ? "วางขายอยู่" : "ยังไม่วางขาย")
         + "</small></span><b>" + esc(B.baht(x.price)) + "</b></li>";
     }).join("") + "</ul>" : '<p class="note" style="margin:0">ยังไม่มีสินค้าที่วางขาย · ร้านวางขายหลังตกลงส่วนแบ่งและตรวจสินค้าแล้ว</p>';
-    var sales = d.sales.length ? '<div class="sl-tw"><table class="sl-tbl"><thead><tr><th>วันที่</th><th>คำสั่งซื้อ</th><th>สินค้า</th><th>ยอดขาย</th><th>ส่วนของคุณ</th><th>ถอนได้</th></tr></thead><tbody>'
-      + d.sales.slice(0, 50).map(function (s) {
+    var month = '<div class="card pad"><h3 style="margin:0 0 8px">เดือนนี้</h3><dl class="sl-kv"><dt>ยอดขาย</dt><dd>'
+      + money2(mg) + "</dd><dt>ส่วนของคุณ</dt><dd>" + money2(ma) + '</dd></dl><p class="note" style="margin:8px 0 0"><a href="#sales">ดูยอดขายทุกเดือน</a></p></div>';
+    return '<section class="sec"><h2>ขายของฉัน</h2><div class="sl-grid">' + month + sellBal(d, false)
+      + '<h3 class="sl-h">ใบสมัครและส่วนแบ่ง</h3>' + apps + '<div class="card pad"><h3 style="margin:0 0 8px">สินค้าของฉัน</h3>'
+      + items + "</div></div></section>";
+  }
+  function paneSales() {
+    var gate = sellGate();
+    if (gate) return gate;
+    var all = sellData.sales || [], months = all.map(function (s) {
+      return monthOf(s.at);
+    }).filter(function (k, i, a) {
+      return k && a.indexOf(k) === i;
+    });
+    if (sellMonth && months.indexOf(sellMonth) < 0) sellMonth = "";
+    var list = sellRows(), shown = list.slice(0, sellShow), g = 0, a = 0;
+    list.forEach(function (s) {
+      g += +s.gross || 0;
+      a += +s.amount || 0;
+    });
+    var bar = '<form class="f sl-bar" id="f-sellmonth" novalidate><label>เดือน<select name="month" data-sellmonth="1"><option value="">ทุกเดือน</option>'
+      + months.map(function (k) {
+        return '<option value="' + esc(k) + '" data-noi18n="1"' + (k === sellMonth ? " selected" : "")
+          + ">"
+          + esc(monthName(k)) + "</option>";
+      }).join("") + '</select></label><button class="b line sm" type="button" data-sell="csv"' + (list.length
+        ? ""
+        : " disabled") + ">ดาวน์โหลด CSV</button></form>";
+    var table = list.length ? '<div class="sl-tw"><table class="sl-tbl"><thead><tr><th>วันที่</th><th>คำสั่งซื้อ</th><th>สินค้า</th><th>ยอดขาย</th><th>ส่วนของคุณ</th><th>ถอนได้</th></tr></thead><tbody>'
+      + shown.map(function (s) {
         return "<tr><td>" + esc(B.when(s.at)) + "</td><td>" + esc(s.order) + "</td><td>" + esc(s.item)
           + "</td><td>" + money2(s.gross)
           + "</td><td>" + money2(s.amount) + "</td><td>" + (s.ready ? "พร้อม" : esc(B.when(s.availAt)))
           + "</td></tr>";
-      }).join("") + "</tbody></table></div>" : '<p class="note" style="margin:0">ยังไม่มียอดขาย</p>';
-    var canW = (+b.free || 0) >= (+R.min || 0) && P && !d.payouts.some(function (p) {
-      return p.status === "รอโอน";
-    });
-    var bal = '<div class="card pad"><h3 style="margin:0 0 8px">ยอดเงิน</h3><dl class="sl-kv"><dt>ถอนได้ตอนนี้</dt><dd><b class="price">'
-      + money2(b.free)
-      + "</b></dd><dt>รอพ้นช่วงขอคืนเงิน (" + esc(R.hold) + " วัน)</dt><dd>" + money2(b.hold) + "</dd><dt>รอร้านโอน</dt><dd>"
-      + money2(b.wait)
-      + "</dd><dt>โอนแล้วทั้งหมด</dt><dd>" + money2(b.paid) + "</dd></dl>" + ((+b.free || 0) < 0 ? '<p class="msg bad">ยอดติดลบเพราะมีคำสั่งซื้อที่คืนเงินหลังร้านโอนแล้ว ยอดขายครั้งถัดไปหักส่วนนี้ก่อน</p>' : "")
-      + '<p class="note">ถอนได้ครั้งละอย่างน้อย ' + esc(B.baht(R.min)) + (+R.wht > 0 ? " · หักภาษี ณ ที่จ่าย "
-        + esc(R.wht) + "%" : " · ร้านยังไม่หักภาษี ณ ที่จ่าย ผู้ขายยื่นภาษีของรายได้นี้เอง")
-      + " · ร้านโอนภายใน 3 วันทำการ แล้วส่งอีเมลพร้อมเลขอ้างอิง</p>"
-      + (canW ? '<button class="b pri" type="button" data-sell="withdraw">ขอถอน ' + money2(b.free) + "</button>"
-        : '<p class="note" style="margin:0">' + (!P ? "ตั้งบัญชีรับเงินด้านล่างก่อนขอถอน" : d.payouts.some(function (p) {
-          return p.status === "รอโอน";
-        }) ? "มีรายการถอนที่รอร้านโอนอยู่ 1 รายการ" : "ยอดถอนได้ยังไม่ถึงขั้นต่ำ") + "</p>") + "</div>";
+      }).join("") + '</tbody><tfoot><tr><th scope="row" colspan="3">รวมทั้งหมด</th><td>' + money2(g)
+      + "</td><td>"
+      + money2(a) + "</td><td></td></tr></tfoot></table></div>" + (list.length > shown.length
+        ? '<p style="margin:10px 0 0"><button class="b line sm" type="button" data-sell="more">แสดงเพิ่ม</button></p>' : "")
+      : '<p class="note" style="margin:0">' + (all.length ? "ไม่มียอดขายในเดือนนี้" : "ยังไม่มียอดขาย")
+      + "</p>";
+    return '<section class="sec"><h2>ยอดขาย</h2><div class="card pad">' + bar + table
+      + '<p class="note">ส่วนของคุณ = ยอดขายหลังเฉลี่ยส่วนลด × (100 − ส่วนแบ่งร้าน)% · คำสั่งซื้อที่ยกเลิกหรือคืนเงินไม่นับ</p>'
+      + '<p class="note" style="margin:0">ไฟล์ CSV มีเฉพาะยอดขายของคุณในเดือนที่เลือก</p>' + (all.length >= 200
+        ? '<p class="note" style="margin:0">หน้านี้แสดงยอดขายล่าสุดไม่เกิน 200 รายการ</p>' : "") + "</div></section>";
+  }
+  // 7 Dec 2026 (SL-10): CSV of the member's own sales. A cell that starts like a formula gets a ' in front, so a
+  // spreadsheet shows it as text. The file starts with a BOM, so Excel reads the Thai text.
+  function csvCell(v) {
+    var s = typeof v === "number" ? v.toFixed(2) : String(v == null ? "" : v);
+    if (typeof v !== "number" && /^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  function salesCsv(list) {
+    var head = uiLang() === "th" ? ["วันที่", "คำสั่งซื้อ", "รหัสสินค้า", "ชื่อสินค้า",
+      "ยอดขาย (บาท)",
+      "ส่วนแบ่งร้าน (%)", "ส่วนของคุณ (บาท)", "ถอนได้ตั้งแต่"] : ["Date", "Order", "Item code",
+        "Item name",
+        "Sale (THB)", "Shop share (%)", "Your part (THB)", "Available from"];
+    return "\ufeff" + [head].concat(list.map(function (s) {
+      return [dayTh(s.at), s.order, s.item, s.title, +s.gross || 0, String(s.share == null ? "" : s.share),
+        +s.amount || 0, dayTh(s.availAt)];
+    })).map(function (r) {
+      return r.map(csvCell).join(",");
+    }).join("\r\n") + "\r\n";
+  }
+  function panePayout() {
+    var gate = sellGate();
+    if (gate) return gate;
+    var d = sellData, R = d.rules || {}, P = d.pay;
     var banks = (R.banks || []).map(function (k) {
       return '<option value="' + esc(k) + '"' + (P && P.bank === k ? " selected" : "") + ">" + esc(k)
         + "</option>"; // value stays Thai: the back end checks the bank name
@@ -1992,18 +3135,13 @@
       + '>ธนาคาร<select name="bank">' + banks + '</select></label><label>เลขพร้อมเพย์หรือเลขบัญชี<input type="text" name="acc" inputmode="numeric" maxlength="20" autocomplete="off" placeholder="'
       + (P ? "ใส่ใหม่ทั้งหมดเมื่อต้องการเปลี่ยน" : "") + '"></label><label>ชื่อบัญชี (ตรงกับบัญชีธนาคาร)<input type="text" name="name" maxlength="80" autocomplete="name" value="'
       + esc(P ? P.name : "") + '"></label><button class="b pri" type="submit">บันทึกบัญชีรับเงิน</button><p class="note" style="margin:0">เปลี่ยนบัญชีแล้วระบบส่งอีเมลแจ้งทุกครั้ง · หน้าเว็บแสดงเลขบัญชีเพียง 4 ตัวท้าย</p></form>';
-    var pos = d.payouts.length ? '<ul class="sl-mini">' + d.payouts.map(function (p) {
+    var pos = (d.payouts || []).length ? '<ul class="sl-mini">' + d.payouts.map(function (p) {
       return "<li><span>" + esc(p.id) + " · " + esc(p.status) + "<small>" + esc(B.when(p.created)) + " · "
         + esc(p.method) + " " + esc(p.acc)
         + (p.ref ? " · อ้างอิง " + esc(p.ref) : "") + (p.wht ? " · หักภาษี " + money2(p.wht) : "") + (p.note
           ? " · " + pv(p.note) : "") + "</small></span><b>" + money2(p.net) + "</b></li>";
     }).join("") + "</ul>" : '<p class="note" style="margin:0">ยังไม่มีรายการถอน</p>';
-    return '<section class="sec"><h2>ขายของฉัน</h2><div style="display:grid;gap:12px">' + bal + '<h3 style="margin:8px 0 0">ใบสมัครและส่วนแบ่ง</h3>'
-      + apps
-      + '<div class="card pad"><h3 style="margin:0 0 8px">สินค้าของฉัน</h3>' + items + '</div><div class="card pad"><h3 style="margin:0 0 8px">ยอดขาย</h3>'
-      + sales
-      + '<p class="note">ส่วนของคุณ = ยอดขายหลังเฉลี่ยส่วนลด × (100 − ส่วนแบ่งร้าน)% · คำสั่งซื้อที่ยกเลิกหรือคืนเงินไม่นับ</p></div>'
-      + payForm
+    return '<section class="sec"><h2>การรับเงิน</h2><div class="sl-grid">' + sellBal(d, true) + payForm
       + '<div class="card pad"><h3 style="margin:0 0 8px">รายการถอน</h3>' + pos + "</div></div></section>";
   }
   function sellAct(action, data, okText) {
@@ -2062,7 +3200,12 @@
     }
     return B.call("me").then(function (r) {
       me = r;
+      if (wk.tag !== ownTag()) { // 11 Dec 2026 (07a wave 3, group M): another account: forget the saved-work state
+        wkReset();
+        wk.tag = ownTag();
+      }
       paint();
+      if (tab !== "saved" && wkPending()) jobSync(); // work or photos that wait go out when the page opens
     }).catch(function (e) {
       if (/กรุณาเข้าสู่ระบบ/.test(String(e && e.message))) { // หลังบ้านไม่รับการเข้าสู่ระบบนี้แล้ว
         B.token.clear();
@@ -2091,14 +3234,28 @@
   }
   window.addEventListener("hashchange", function () {
     if (!me) return;
+    var was0 = tab;
     tab = readHash();
-    if (tab === "sell") sellData = null; // ตัวเลขยอดเงินโหลดใหม่ทุกครั้งที่เปิดเมนู
+    // 7 Dec 2026 (SL-10): the seller figures load again each time the member enters the seller area (ตลาด), not
+    // when the member moves between its 3 pages; the month filter starts again with all months
+    if (groupOf(tab) === "sell" && groupOf(was0) !== "sell") {
+      sellData = null;
+      sellMonth = "";
+      sellShow = 50;
+    }
     rpOpen = ""; // another menu: the report form closes (28 Nov 2026)
     rpOrd = "";
     rpPics = [];
+    if (tab !== "saved") { // 11 Dec 2026 (07a wave 3): and so does the photo panel of saved work
+      wk.open = "";
+      wk.pend = null;
+    } else if (was0 !== "saved" && !wk.busy) wk.loaded = false; // entering saved work checks the account again
     say("");
     paint();
     window.scrollTo({ top: 0 });
+  });
+  window.addEventListener("online", function () { // 11 Dec 2026 (07a wave 3, group M): send what waits
+    if (me && (tab === "saved" || wkPending())) jobSync();
   });
   tab = readHash();
   if (want && !location.hash) tab = "shop"; // ลิงก์ซื้อ member.html?buy=รหัส เปิดหน้าซื้อทันทีหลังเข้าระบบหรือสมัคร
@@ -2213,7 +3370,7 @@
   // ---------- เหตุการณ์ ----------
   $("view").addEventListener("click", function (ev) {
     // 28 Nov 2026: [data-upg] was missing here, so the upgrade button of a document did nothing · [data-report] [data-rpx] are new
-    var t = ev.target.closest("[data-geo],[data-mode],[data-out],[data-dl],[data-cancel],[data-approve],[data-erase],[data-soc],[data-copy],[data-rcpt],[data-fg],[data-eye],[data-vr],[data-pend],[data-pay],[data-outall],[data-export],[data-avdel],[data-fill],[data-clear],[data-sell],[data-chatf],[data-chatv],[data-chatx],[data-upg],[data-report],[data-rpx],[data-rpord]");
+    var t = ev.target.closest("[data-geo],[data-mode],[data-out],[data-dl],[data-cancel],[data-approve],[data-erase],[data-soc],[data-copy],[data-rcpt],[data-fg],[data-eye],[data-vr],[data-pend],[data-pay],[data-outall],[data-export],[data-avdel],[data-fill],[data-clear],[data-sell],[data-chatf],[data-chatv],[data-chatx],[data-upg],[data-report],[data-rpx],[data-rpord],[data-job],[data-ph]");
     if (!t) return;
     if (t.dataset.rpord) { // orders tab: open or close the report form under this order, with a list of its documents
       var oid = t.dataset.rpord, oids = rpIdsOf(oid);
@@ -2284,6 +3441,165 @@
       } else if (sa === "withdraw") {
         if (!confirm("ขอถอนยอดที่ถอนได้ทั้งหมดเข้าบัญชีที่ตั้งไว้?")) return;
         sellAct("sellerWithdraw", {}, "ส่งคำขอถอนแล้ว · ร้านโอนภายใน 3 วันทำการ แล้วส่งอีเมลแจ้ง");
+      } else if (sa === "more") { // 7 Dec 2026 (SL-10): 50 more rows of sales
+        sellShow += 50;
+        paint();
+      } else if (sa === "csv") { // 7 Dec 2026 (SL-10): only the rows this page got for this member, of the chosen month
+        var rows = sellRows();
+        if (!rows.length) return;
+        saveBlob("BIXBUILD_sales_" + (sellMonth || "all") + ".csv", new Blob([salesCsv(rows)], { type: "text/csv;charset=utf-8" }));
+        say("ดาวน์โหลดไฟล์ CSV แล้ว " + rows.length + " รายการ");
+      }
+      return;
+    }
+    if (t.dataset.job) { // 7 Dec 2026 (SL-10): saved work · 11 Dec 2026 (07a wave 3, group M): kept in the account too
+      var ja = t.dataset.job, jk = t.dataset.k || "", jo = jobRead(), jj = jo[jk];
+      if (ja === "export") {
+        saveBlob("BIXBUILD_saved_work.json", new Blob([JSON.stringify(jo, null, 1)], { type: "application/json" }));
+        say("บันทึกไฟล์งานแล้ว");
+      } else if (ja === "sync") {
+        say("");
+        jobSync();
+      } else if (ja === "acct") { // keep this job in the account: it gets the label รอส่ง and goes now
+        if (!jj) return;
+        jobMark(jj); // (group M review 2) with the tag of this account at once, so no other account ever sends it
+        if (!jobWrite(jo)) return;
+        say("");
+        paint();
+        // (review round 4) the button is gone (the row now says รอส่ง): the focus goes to the photo button of that row
+        focusSel(window.CSS && CSS.escape ? '#pane [data-job="ph"][data-k="' + CSS.escape(jk) + '"]' : "");
+        jobSync();
+      } else if (ja === "ph") { // open or close the photo panel of this job
+        if (!jj) return;
+        wk.open = wk.open === jk ? "" : jk;
+        wk.pend = null;
+        paint();
+        var pp = wk.open ? $("phpanel") : null, pb = document.querySelector('#pane [data-job="ph"][data-k="'
+          + (window.CSS && CSS.escape ? CSS.escape(jk) : jk) + '"]');
+        if (pp) {
+          pp.scrollIntoView({ block: "nearest" });
+          var pl = pp.querySelector(".rp-add input");
+          if (pl) pl.focus();
+        } else if (pb) pb.focus();
+      } else if (ja === "pull") { // an account job that is not on this device yet
+        var pid0 = t.dataset.id || "";
+        if (!JOB_SID.test(pid0)) return;
+        if (wk.busy) { // (group M review 2) a click that does nothing says why
+          say("กำลังตรวจงานกับบัญชี รอสักครู่");
+          return;
+        }
+        t.disabled = true;
+        jobPull(pid0, "").then(function (ok) { // false: jobWrite already said that this device's storage is full
+          paint();
+          if (ok) say("ดึงงานมาไว้ในเครื่องนี้แล้ว เปิดได้ในหน้าเอกสาร");
+          else if (ok === null) say("ดึงงานไม่สำเร็จ", true);
+          else say("ที่เก็บในเครื่องนี้เต็ม ลบงานหรือรูปเก่าก่อน", true);
+        }).catch(function (e) {
+          t.disabled = false;
+          say((e && e.message) || "ดึงงานไม่สำเร็จ", true);
+        });
+      } else if (ja === "del" || ja === "adel") {
+        var sid0 = ja === "adel" ? t.dataset.id || "" : jj && jobMine(jj) && JOB_SID.test(String(jj.sid
+          || "")) ? jj.sid
+          : "";
+        if (ja === "del" ? !jj : !JOB_SID.test(sid0)) return;
+        if (!sid0) { // this device only
+          // (group M review 2) the waiting photos of this account that know no account job go with the job (the text
+          // says so); a photo with its account job id, or a photo of another account, stays and still goes out
+          var dropQ = function (x) {
+            return x.k === jk && !x.sid && phqOwn(x, jo);
+          }, nQ = phqRead().filter(dropQ).length;
+          if (!confirm(TR(nQ ? "ลบงานนี้ออกจากเครื่องนี้ รวมรูปที่รอส่งของงานนี้? ลบแล้วเรียกคืนไม่ได้"
+            : "ลบงานนี้ออกจากเครื่องนี้? ลบแล้วเรียกคืนไม่ได้"))) return;
+          phqDrop(dropQ);
+          delete jo[jk];
+          jobWrite(jo);
+          if (wk.open === jk) wk.open = "";
+          paint();
+          say("ลบงานแล้ว");
+          return;
+        }
+        if (!JOB_SID.test(sid0) || !confirm(TR(ja === "adel" ? "ลบงานนี้ออกจากบัญชี รวมรูปหน้างานของงานนี้? ลบแล้วเรียกคืนไม่ได้"
+          : "ลบงานนี้ทั้งในเครื่องนี้และในบัญชี รวมรูปหน้างานของงานนี้? ลบแล้วเรียกคืนไม่ได้"))) return;
+        t.disabled = true;
+        B.call("jobDel", { id: sid0 }).then(function (r) {
+          var jo2 = jobRead(), ks = {};
+          Object.keys(jo2).forEach(function (k2) {
+            if (jo2[k2] && jo2[k2].sid === sid0 && jobMine(jo2[k2])) ks[k2] = 1;
+          });
+          // the waiting photos of this account for that job go with it (the text says so), also the ones whose job had
+          // already left this device (they carry the account job id)
+          phqDrop(function (x) {
+            return (ks[x.k] || x.sid === sid0) && phqOwn(x, jo2);
+          });
+          Object.keys(ks).forEach(function (k2) {
+            delete jo2[k2];
+            if (wk.open === k2) wk.open = "";
+          });
+          jobWrite(jo2);
+          wk.list = (wk.list || []).filter(function (s) {
+            return s.id !== sid0;
+          });
+          delete wk.ph[sid0];
+          paint();
+          if (r && +r.photos) sayN("ลบงานแล้ว", "รูปหน้างานที่ลบด้วย", +r.photos);
+          else say("ลบงานแล้ว");
+        }).catch(function (e) {
+          t.disabled = false;
+          say((e && e.message) || "ลบงานไม่สำเร็จ", true);
+        });
+      }
+      return;
+    }
+    if (t.dataset.ph) { // 11 Dec 2026 (07a wave 3, group M): the photo panel of a saved job
+      var pa = t.dataset.ph;
+      if (pa === "close") {
+        var wasK = wk.open;
+        wk.open = "";
+        wk.pend = null;
+        paint();
+        var pb2 = document.querySelector('#pane [data-job="ph"][data-k="' + (window.CSS && CSS.escape
+          ? CSS.escape(wasK)
+          : wasK) + '"]');
+        if (pb2) pb2.focus();
+      } else if (pa === "reload") { // the photo list did not load: ask again
+        var rsid = t.dataset.id || "";
+        if (!JOB_SID.test(rsid) || wk.phBusy) return;
+        delete wk.pherr[rsid];
+        paint();
+      } else if (pa === "qdel") {
+        if (!confirm(TR("ลบรูปที่ยังไม่ได้ส่งนี้? ลบแล้วเรียกคืนไม่ได้"))) return;
+        phqDrop(t.dataset.q || "");
+        paint();
+        say("ลบรูปแล้ว");
+      } else if (pa === "del") {
+        var phid = t.dataset.id || "";
+        if (!PH_PID.test(phid) || !confirm(TR("ลบรูปนี้ออกจากบัญชี? ลบแล้วเรียกคืนไม่ได้"))) return;
+        t.disabled = true;
+        B.call("photoDel", { id: phid }).then(function () {
+          var jo3 = jobRead();
+          Object.keys(wk.ph).forEach(function (s) {
+            var before = wk.ph[s].length;
+            wk.ph[s] = wk.ph[s].filter(function (p) {
+              return p.id !== phid;
+            });
+            (wk.list || []).forEach(function (l) {
+              if (l.id === s && wk.ph[s].length < before) l.photos = Math.max(0, (+l.photos || 0) - 1);
+            });
+          });
+          Object.keys(jo3).forEach(function (k3) {
+            if (jo3[k3] && Array.isArray(jo3[k3].photos)) jo3[k3].photos = jo3[k3].photos.filter(function (p) {
+              return p !== phid;
+            });
+          });
+          jobWrite(jo3);
+          delete wk.img[phid];
+          paint();
+          say("ลบรูปแล้ว");
+        }).catch(function (e) {
+          t.disabled = false;
+          say((e && e.message) || "ลบรูปไม่สำเร็จ", true);
+        });
       }
       return;
     }
@@ -2519,6 +3835,31 @@
     var e = ev.target;
     if (e.name === "it" || e.name === "plan") total();
     if (e.form && e.form.id === "f-sellpay" && e.name === "method") $("sp-bank").hidden = e.value !== "bank";
+    if (e.dataset && e.dataset.sellmonth) { // 7 Dec 2026 (SL-10): the month filter of the sales page
+      sellMonth = e.value;
+      sellShow = 50;
+      paint();
+      var sm0 = document.querySelector("#pane [data-sellmonth]");
+      if (sm0) sm0.focus();
+      return;
+    }
+    if (e.form && e.form.id === "f-photo" && (e.name === "cam" || e.name === "pic") && e.files && e.files[0]) {
+      // 11 Dec 2026 (07a wave 3, group M): a site photo is made smaller in this page before anything else
+      var phf = e.files[0], phk = e.form.dataset.k || "";
+      e.value = "";
+      say("กำลังย่อรูป…");
+      phShrink(phf, navigator.onLine === false ? PH_KB_OFF : PH_KB).then(function (d) {
+        d.k = phk;
+        wk.pend = d;
+        say("");
+        paint();
+        var sb = document.querySelector("#f-photo button[type=submit]");
+        if (sb) sb.focus();
+      }).catch(function (er) {
+        say((er && er.message) || "เปิดรูปนี้ไม่ได้", true);
+      });
+      return;
+    }
     if (e.form && e.form.id === "f-report" && e.name === "pic" && e.files && e.files.length) {
       rpAdd(e.files);
       e.value = "";
@@ -2587,6 +3928,7 @@
   });
   $("view").addEventListener("input", function (ev) {
     var e = ev.target, f = e.form;
+    if (e.dataset && e.dataset.docq) return docFilter(); // 7 Dec 2026 (SL-10): find a document
     if (f && f.id === "f-chat" && e.name === "text") { // ช่องพิมพ์ขยายตามข้อความ · จำร่างไว้เมื่อหน้าวาดใหม่
       chatDraft = e.value;
       e.style.height = "";
@@ -2619,7 +3961,51 @@
     var f = ev.target, v = function (n) {
       return f.elements[n] ? f.elements[n].value : "";
     };
+    if (f.id === "f-docq" || f.id === "f-sellmonth") return; // 7 Dec 2026 (SL-10): Enter in the search or the filter sends nothing
     if (f.id === "f-report") return rpSend(f);
+    if (f.id === "f-photo") { // 11 Dec 2026 (07a wave 3, group M): the photo goes into the queue on this device, then out
+      var pk = f.dataset.k || "", pd = wk.pend, po = jobRead(), pj = po[pk], qa = phqRead();
+      if (!pd || pd.k !== pk) {
+        say("ถ่ายรูปหรือเลือกรูปก่อน", true);
+        return;
+      }
+      if (!pj) return;
+      // (group M review 2) a size budget for the whole queue (every account on this device), not a fixed count: the
+      // saved jobs share the same storage
+      var pt = v("pt").trim(), pn = v("note").trim(), px = {
+        q: "q" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+        k: pk,
+        item: jobItem(pj),
+        note: ((pt ? "ข้อ " + pt : "") + (pt && pn ? " · " : "") + pn).slice(0, 200),
+        takenAt: pd.takenAt || "",
+        data: pd.data,
+        at: Date.now()
+      };
+      if (phqChars(qa.concat([px])) > PHQ_CHARS) {
+        say("ที่เก็บรูปที่รอส่งในเครื่องนี้เต็มแล้ว ส่งรูปที่รอก่อน แล้วค่อยถ่ายรูปใหม่", true);
+        return;
+      }
+      if (jobState(pj) === "local") { // a photo lives in the account, so its job goes there too (with this account's tag)
+        jobMark(pj);
+        if (!jobWrite(po)) return;
+      }
+      px.own = pj.own; // the account of this photo, and its account job when the job has one
+      if (jobMine(pj) && JOB_SID.test(String(pj.sid || ""))) px.sid = pj.sid;
+      qa.push(px);
+      if (!phqWrite(qa)) {
+        say("ที่เก็บในเครื่องนี้เต็ม ส่งรูปที่รอก่อน แล้วค่อยถ่ายรูปใหม่", true);
+        return;
+      }
+      wk.pend = null;
+      draftsDrop("f-photo");
+      paint();
+      // (review round 4) the panel is drawn again: the focus goes back to its first photo button (ถ่ายรูป)
+      var pa = document.querySelector("#f-photo .rp-add input");
+      if (pa) pa.focus({ preventScroll: true });
+      say(navigator.onLine === false ? "เก็บรูปไว้ในเครื่องนี้แล้ว จะส่งเมื่อกลับมาออนไลน์" : "เก็บรูปแล้ว");
+      jobSync();
+      return;
+    }
     if (f.id === "f-sellpay") { // บัญชีรับเงินของผู้ขาย · หลังบ้านตรวจรูปแบบเลขอีกครั้ง
       var meth = (f.querySelector("input[name=method]:checked") || {}).value || "promptpay", acc0 = v("acc").replace(/[\s-]/g,
         "");
@@ -2851,7 +4237,9 @@
       run(B.call("profile", {
         prefs: {
           newEdition: f.elements.newEdition.checked,
-          news: f.elements.news.checked
+          news: f.elements.news.checked,
+          remind: f.elements.remind ? f.elements.remind.checked : true,
+          cart: f.elements.cart ? f.elements.cart.checked : false
         }
       }).then(saved("บันทึกการแจ้งเตือนแล้ว")));
       return;

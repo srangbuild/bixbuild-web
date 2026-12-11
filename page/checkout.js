@@ -22,6 +22,167 @@
     }
   });
 
+  /* 11 Dec 2026 (wave 3, FIX-S17): one discount code per order. The cut and the new total on this page come only from the
+     answer of couponCheck (the server prices the cart). order checks the code again and Stripe charges the server total.
+     An invite link (?ref=FRxxxxxxxx) waits in this tab only (sessionStorage) and goes into the code box here. */
+  var REF_KEY = "build_ref", CODE_RE = /^[A-Z0-9][A-Z0-9_-]{2,23}$/, REF_RE = /^FR[A-HJ-NP-Z2-9]{8}$/;
+  var cpn = null, cpnTyped = "", cpnBusy = false, refTried = false, coUpd = null;
+  /* the last hint of the code box (parts + class): a new form draws it again, so the text does not vanish while the cut
+     stays in the summary. parts = [[text, isNumber], ...]: each part is its own text node, because the English page
+     translates whole text nodes (a sentence with a number in it would stay in Thai). */
+  var hintNow = { parts: [], cls: "" };
+  /* an invite code that this account can never use is taken out of sessionStorage (it would be checked on every visit and use
+     up the tries of the hour). The server answer may carry a reason key (why); without it the page knows the three
+     reasons of refErr in Code.gs word for word. Other refusals (under the minimum, a plan in the cart) can change, so the code
+     stays. _dev/coupon_tests.js part f and g press these with the real server text. */
+  var REF_DEAD_WHY = /^(unknown|self|first)$/, REF_DEAD = ["โค้ดชวนเพื่อนนี้ใช้ไม่ได้",
+    "ใช้โค้ดชวนเพื่อนของบัญชีตัวเองไม่ได้",
+    "โค้ดชวนเพื่อนใช้ได้กับคำสั่งซื้อแรกของบัญชีเท่านั้น"];
+  function refDead(r) {
+    if (!r) return false;
+    if (typeof r.why === "string" && r.why) return REF_DEAD_WHY.test(r.why);
+    return REF_DEAD.indexOf(String(r.reason || "").trim()) >= 0;
+  }
+  /* "ยอดซื้อตั้งแต่ 300 บาท" -> [["ยอดซื้อตั้งแต่", false], ["300", true], ["บาท", false]] · the text is cut at spaces only:
+     a word with a digit and no Thai letter (300, 1,000,000, an item code such as F-01A.TH) stays whole in its own
+     <bdi>; a number glued to Thai letters (฿300, 3ครั้ง) is cut at the number; words next to each other stay one part */
+  var THAI_RX = /[฀-๿]/;
+  function numParts(t) {
+    var out = [];
+    var push = function (p, isNum) {
+      var last = out[out.length - 1];
+      if (!p) return;
+      if (!isNum && last && !last[1]) last[0] += " " + p;
+      else out.push([p, isNum]);
+    };
+    String(t == null ? "" : t).split(/\s+/).forEach(function (w) {
+      if (!/\d/.test(w)) return push(w, false);
+      if (!THAI_RX.test(w)) return push(w, true);
+      w.split(/(฿?\d(?:[\d,.]*\d)?)/).forEach(function (p, i) {
+        push(p, i % 2 === 1);
+      });
+    });
+    return out;
+  }
+  function putParts(el, parts) { // text nodes only (no HTML): words in <span>, numbers and amounts in <bdi>
+    el.textContent = "";
+    parts.forEach(function (p, i) {
+      if (i) el.appendChild(document.createTextNode(" "));
+      var s = document.createElement(p[1] ? "bdi" : "span");
+      s.textContent = p[0];
+      el.appendChild(s);
+    });
+  }
+  function partsHtml(parts) {
+    return parts.map(function (p) {
+      return (p[1] ? "<bdi>" : "<span>") + esc(p[0]) + (p[1] ? "</bdi>" : "</span>");
+    }).join(" ");
+  }
+  function refGet() {
+    try {
+      var c = sessionStorage.getItem(REF_KEY) || "";
+      return REF_RE.test(c) ? c : "";
+    } catch (e) {
+      return "";
+    }
+  }
+  function refDrop() {
+    try {
+      sessionStorage.removeItem(REF_KEY);
+    } catch (e) {}
+  }
+  (function refKeep() { // the same as cart.js: this page loads before cart.js
+    try {
+      var m = /[?&]ref=([^&#]*)/.exec(location.search), c = m ? decodeURIComponent(m[1]).trim().toUpperCase() : "";
+      if (REF_RE.test(c)) sessionStorage.setItem(REF_KEY, c);
+    } catch (e) {}
+  })();
+  function cartKey(ids) {
+    return ids.slice().sort().join(",");
+  }
+  function cpnOn(ids) { // the checked code still belongs to this cart
+    return !!(cpn && cpn.key === cartKey(ids));
+  }
+  // t = a fixed text of this page (one text node) or a parts list (numParts of a server reason) · cls "ok" | "bad" | ""
+  function cpnHint(t, cls) {
+    hintNow = {
+      parts: Array.isArray(t) ? t : t ? [[String(t), false]] : [],
+      cls: cls || ""
+    };
+    var h = $("cpnHint"), i = $("cpn");
+    if (i) {
+      if (hintNow.cls === "bad" && !i.readOnly) i.setAttribute("aria-invalid", "true");
+      else i.removeAttribute("aria-invalid");
+    }
+    if (!h) return;
+    putParts(h, hintNow.parts);
+    h.className = "hint" + (hintNow.cls ? " " + hintNow.cls : "");
+  }
+  function cpnRow(ids) { // the code box: typed or checked code and one button (.b is inline-flex, so no hidden buttons)
+    var on = cpnOn(ids);
+    return '<input type="text" id="cpn" name="cpn" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" aria-describedby="cpnHint" value="'
+      + esc(on ? cpn.code : cpnTyped) + '"' + (on ? " readonly" : "") + (!on && hintNow.cls === "bad"
+        ? ' aria-invalid="true"' : "") + ">" + (on
+          ? '<button class="b line" type="button" data-cpn="off">เอาโค้ดออก</button>'
+          : '<button class="b line" type="button" data-cpn="go"' + (cpnBusy ? " disabled" : "") + ">"
+          + (cpnBusy ? "กำลังตรวจ…" : "ใช้โค้ด") + "</button>");
+  }
+  function cpnBox(ids) { // the last hint is drawn again (a new form after a price or capability load keeps the text)
+    return '<div class="cpn"><label for="cpn">โค้ดส่วนลด <small>ไม่บังคับ</small></label><div class="cpn-row" id="cpnrow">'
+      + cpnRow(ids) + '</div><p class="hint' + (hintNow.cls ? " " + hintNow.cls : "")
+      + '" id="cpnHint" aria-live="polite">' + partsHtml(hintNow.parts) + "</p></div>";
+  }
+  /* keyboard and screen reader: the row is drawn again after each answer, so the focus that was in it goes to the new
+     control (the "เอาโค้ดออก" button after a good code, else the box; a disabled button cannot take focus) */
+  function cpnFocus(had) {
+    if (!had) return;
+    var off = document.querySelector('#cpnrow [data-cpn="off"]'), i = $("cpn"), el = off || i;
+    if (el) el.focus({ preventScroll: true });
+  }
+  function cpnCheck(raw, auto) {
+    var ids = B.cart.get(), code = String(raw || "").replace(/\s+/g, "").toUpperCase(), key = cartKey(ids);
+    if (cpnBusy || !$("cpnrow")) return;
+    cpnTyped = code;
+    if (!code) return cpnHint("พิมพ์โค้ดส่วนลดก่อน แล้วกด ใช้โค้ด", "bad");
+    if (!CODE_RE.test(code)) return cpnHint("โค้ดส่วนลดเป็นตัวอักษรอังกฤษ ตัวเลข - หรือ _ ยาว 3 ถึง 24 ตัว ตรวจแล้วพิมพ์ใหม่",
+      "bad");
+    cpnBusy = true;
+    cpn = null;
+    if (coUpd) coUpd();
+    cpnHint(auto ? "พบโค้ดชวนเพื่อนจากลิงก์ที่คุณเปิด · กำลังตรวจโค้ด…" : "กำลังตรวจโค้ด…");
+    B.call("couponCheck", { code: code, cart: ids }).then(function (r) {
+      cpnBusy = false;
+      var before = +(r && r.before), total = +(r && r.total), cut = +(r && r.discount) || 0;
+      if (key !== cartKey(B.cart.get())) {
+        if (coUpd) coUpd();
+        return cpnHint("ตะกร้าเปลี่ยนระหว่างตรวจโค้ด กด ใช้โค้ด อีกครั้ง", "bad");
+      }
+      if (r && r.valid === true && isFinite(total) && isFinite(before) && total >= 0 && total <= before) {
+        cpn = {
+          code: String(r.code || code),
+          cut: cut,
+          before: before,
+          total: total,
+          invite: r.invite === true,
+          key: key
+        };
+        if (coUpd) coUpd();
+        var okT = cpn.invite ? "ใช้โค้ดชวนเพื่อนแล้ว" : "ใช้โค้ดแล้ว";
+        return cpnHint([[okT, false], ["·", false], ["ลด", false], [B.thb(cut), true], ["·", false],
+          ["ยอดชำระใหม่", false], [B.thb(total), true]], "ok");
+      }
+      // an invite code that this account can never use (unknown, own code, not the first order) is not put in again;
+      // a cart under the minimum or with a plan can still change, so the code stays
+      if (code === refGet() && refDead(r)) refDrop();
+      if (coUpd) coUpd();
+      cpnHint(numParts((r && r.reason) || "ใช้โค้ดนี้ไม่ได้"), "bad"); // a server reason may hold a number
+    }).catch(function (e) {
+      cpnBusy = false;
+      if (coUpd) coUpd();
+      cpnHint(numParts((e && e.message) || "ตรวจโค้ดไม่ได้ ลองใหม่อีกครั้ง"), "bad");
+    });
+  }
+
   function say(t, bad, retry) {
     var m = $("msg");
     stepOn = false;
@@ -31,7 +192,8 @@
     }
     m.hidden = false;
     m.className = "msg " + (bad ? "bad" : "ok");
-    m.textContent = t;
+    if (Array.isArray(t)) putParts(m, t); // 11 Dec 2026 (wave 3): a sentence with an amount, as parts (English page)
+    else m.textContent = t;
     // 6 Dec 2026 (S3, S1 leftover): a payment that failed to start gets a retry button next to the reason
     if (retry) {
       var rb = document.createElement("button");
@@ -74,11 +236,14 @@
         } else b.disabled = b.dataset.was === "1";
       });
     var s = document.querySelector("#view [data-go]");
-    if (s) {
+    if (s) { // 11 Dec 2026 (wave 3): drawn back from its own markup, so the words and the amount stay separate nodes
       if (on) {
-        s.dataset.txt = s.textContent;
+        if (!s.dataset.html) s.dataset.html = s.innerHTML;
         s.textContent = txt || "กำลังดำเนินการ…";
-      } else if (s.dataset.txt) s.textContent = s.dataset.txt;
+      } else if (s.dataset.html) {
+        s.innerHTML = s.dataset.html;
+        delete s.dataset.html;
+      }
     }
   }
   function steps(n) {
@@ -175,7 +340,10 @@
     }, 0);
     $("view").innerHTML = '<div class="cog"><div class="card cosec"><h2>เข้าสู่ระบบเพื่อสั่งซื้อ</h2><p style="margin:0">เอกสารที่ซื้อเก็บไว้ในบัญชีของคุณ เปิดใช้ได้ทุกเมื่อ และระบบพิมพ์ชื่อผู้ซื้อกับเลขสิทธิ์ท้ายทุกหน้า จึงต้องมีบัญชีก่อนสั่งซื้อ · สมัครฟรี ใช้เวลาราว 1 นาที</p>'
       +
-      '<div class="buy" style="margin:0"><a class="b pri" href="' + L("member.html") + '" data-next="1">เข้าสู่ระบบ หรือสมัครสมาชิก</a></div><p class="note">เข้าด้วย Google LINE Facebook หรืออีเมลก็ได้ · เข้าระบบแล้วระบบพากลับมาหน้านี้ ตะกร้ายังอยู่ครบ</p></div>'
+      '<div class="buy" style="margin:0"><a class="b pri" href="' + L("member.html") + '" data-next="1">เข้าสู่ระบบ หรือสมัครสมาชิก</a></div><p class="note">เข้าด้วย Google LINE Facebook หรืออีเมลก็ได้ · เข้าระบบแล้วระบบพากลับมาหน้านี้ ตะกร้ายังอยู่ครบ</p>'
+      + (refGet() ? '<p class="note" id="refnote"><span>โค้ดชวนเพื่อนจากลิงก์ที่คุณเปิด</span> <b data-noi18n="1">'
+        + esc(refGet()) + "</b> · <span>ระบบใส่ให้หลังเข้าสู่ระบบ และตรวจสิทธิ์ตอนนั้น</span></p>" : "")
+      + "</div>"
       + summary(ids, total, false) + "</div>";
   }
   function summary(ids, total, withOwn) {
@@ -186,8 +354,28 @@
         + (a.block ? " · คุณมีแล้ว" : "") + "</small></span><b>" + (a.block ? "–" : B.thb(a.amt))
         + "</b></li>";
     }).join("") + "</ul>" +
-      '<dl><dt>ค่าส่ง</dt><dd>ไม่มี (ไฟล์ดิจิทัล)</dd></dl><div class="tot"><span>ยอดชำระ</span><b id="sumtot">'
-      + B.thbFx(total) + '</b></div><p class="note"><a href="' + L("cart.html") + '">แก้ไขตะกร้า</a></p></div></aside>';
+      '<dl id="sumdl">' + sumRows(ids, withOwn) + '</dl><div class="tot"><span>ยอดชำระ</span><b id="sumtot">'
+      + B.thbFx(withOwn && cpnOn(ids) ? cpn.total : total) + '</b></div><p class="note"><a href="' + L("cart.html")
+      + '">แก้ไขตะกร้า</a></p></div></aside>';
+  }
+  // 11 Dec 2026 (wave 3): the discount lines are the numbers of the server answer (couponCheck), never worked out here
+  function sumRows(ids, withOwn) {
+    var on = withOwn && cpnOn(ids);
+    return "<dt>ค่าส่ง</dt><dd>ไม่มี (ไฟล์ดิจิทัล)</dd>" + (on ? "<dt>ยอดก่อนส่วนลด</dt><dd>" + B.thb(cpn.before)
+      + '</dd><dt><span>ส่วนลด</span> <span data-noi18n="1">' + esc(cpn.code) + '</span></dt><dd class="sv">−'
+      + B.thb(cpn.cut) + "</dd>" : "");
+  }
+  // 11 Dec 2026 (wave 3): the confirm button as parts (English page): words in <span>, the amount alone in <bdi>
+  function goParts(t) {
+    return partsHtml([["ยืนยันคำสั่งซื้อ", false], ["·", false], ["ชำระ", false], [B.thb(t), true]]);
+  }
+  function cutRow(o, li) { // the code of an order made (o.coupon from the server), on the pay and done views
+    var c = o && o.coupon;
+    if (!c || !(+c.cut > 0)) return "";
+    var a = '<span>ส่วนลด</span> <span data-noi18n="1">' + esc(c.code) + "</span>", b = "−" + B.thb(
+      +c.cut);
+    return li ? '<li><span>' + a + '</span><b class="sv">' + b + "</b></li>" : '<dl><dt>' + a + '</dt><dd class="sv">'
+      + b + "</dd></dl>";
   }
 
   // ---------- หน้าชำระเงินหลัก ----------
@@ -210,13 +398,27 @@
         }).join("") : "") + '<a class="b line" href="' + L("sheets.html") + '">เลือกใบตรวจงาน</a></div>';
       return;
     }
-    var online = PAY.online(me), minOn = PAY.minOnline(me), ms = PAY.methods(me, capNames, total),
-      canOnline = online && ms.length && total >= minOn;
+    // 11 Dec 2026 (wave 3): a checked code of another cart is dropped · the amount to pay is the server total of the code
+    var stale = !!cpn && !cpnOn(ids), auto = false;
+    if (stale) {
+      cpnTyped = cpn.code;
+      cpn = null;
+    }
+    if (!cpn && !refTried && !cpnTyped && refGet()) {
+      cpnTyped = refGet();
+      auto = true;
+    }
+    var pay = function () {
+      return cpnOn(ids) ? cpn.total : total;
+    };
+    var online = PAY.online(me), minOn = PAY.minOnline(me), ms = PAY.methods(me, capNames, pay()),
+      canOnline = online && ms.length && pay() >= minOn;
     var drawPm = function () {
-      ms = PAY.methods(me, capNames, total);
-      var thb = PAY.cur(me) === "THB", can2 = online && ms.length && total >= minOn;
-      if (!PAY.slip()) return can2 ? methodGroups(ms) + PAY.instTable(ms, total) : PAY.NOPAY; // ร้านซ่อนช่องทางโอนแนบสลิป
-      return (can2 ? methodGroups(ms) + PAY.instTable(ms, total) : "") + (thb || !can2 ? transferRow(can2) : '<p class="note" style="margin:8px 0 0">ช่องทางอื่นและการโอนเงินจ่ายเป็นบาท เลือกสกุลเงิน THB เพื่อดูทั้งหมด</p>');
+      var t = pay();
+      ms = PAY.methods(me, capNames, t);
+      var thb = PAY.cur(me) === "THB", can2 = online && ms.length && t >= minOn;
+      if (!PAY.slip()) return can2 ? methodGroups(ms) + PAY.instTable(ms, t) : PAY.NOPAY; // ร้านซ่อนช่องทางโอนแนบสลิป
+      return (can2 ? methodGroups(ms) + PAY.instTable(ms, t) : "") + (thb || !can2 ? transferRow(can2) : '<p class="note" style="margin:8px 0 0">ช่องทางอื่นและการโอนเงินจ่ายเป็นบาท เลือกสกุลเงิน THB เพื่อดูทั้งหมด</p>');
     };
     var transferRow = function (can2) {
       return '<p class="kn pmh">โอนเงินเข้าบัญชีร้าน</p><label><input type="radio" name="pm" value="transfer"'
@@ -229,7 +431,7 @@
       if (b) b.innerHTML = drawPm();
     };
     var why = !PAY.slip() ? (online && PAY.testNote(me) ? '<p class="note">ตอนนี้ชำระออนไลน์เป็นโหมดทดสอบของร้าน ยังไม่ตัดเงินจริง</p>' : "")
-      : online && total < minOn ? '<p class="note">ยอดต่ำกว่า ' + minOn + " บาท ชำระออนไลน์ไม่ได้ (ขั้นต่ำของผู้ให้บริการรับชำระ) · ชำระด้วยการโอนแล้วแนบสลิป</p>" : (online
+      : online && pay() < minOn ? '<p class="note">ยอดต่ำกว่า ' + minOn + " บาท ชำระออนไลน์ไม่ได้ (ขั้นต่ำของผู้ให้บริการรับชำระ) · ชำระด้วยการโอนแล้วแนบสลิป</p>" : (online
         && PAY.testNote(me) ? '<p class="note">ตอนนี้ชำระออนไลน์เป็นโหมดทดสอบของร้าน ยังไม่ตัดเงินจริง</p>' : "");
     var hasTax = !!(t.name || t.id);
     taxOpen = taxOpen || hasTax;
@@ -254,7 +456,10 @@
       + esc(t.addr || "") + '</textarea></label><p class="note">บันทึกในโปรไฟล์ของคุณ ใช้ครั้งต่อไปได้ · ร้านยังไม่ได้จดภาษีมูลค่าเพิ่ม เอกสารเป็นใบเสร็จรับเงิน ไม่ใช่ใบกำกับภาษี</p></div></div>'
       +
       '<div class="card cosec"><h2>3. วิธีชำระเงิน</h2><fieldset class="paym"><legend class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">เลือกวิธีชำระเงิน</legend>'
-      + (canOnline ? PAY.curBar(me, total) : "") + '<div id="pmbox">' + drawPm() + "</div></fieldset>"
+      + (canOnline ? PAY.curBar(me, pay()) : "") + '<div id="pmbox">' + drawPm() + "</div></fieldset>"
+      /* 11 Dec 2026 (wave 3): pay.transfer false = no bank transfer. The note names no method: the methods are the radio
+         labels above (pay.js LABEL), and which methods the Stripe page offers is set in the shop's Stripe account. */
+      + (PAY.slip() ? "" : '<p class="note" id="pmnote">ข้อมูลการชำระเงินกรอกในหน้าของผู้ให้บริการรับชำระ ไม่ผ่านเว็บร้าน</p>')
       + why + "</div>" +
       '<div class="card cosec"><p class="note refund" style="margin:10px 0 0"><b>การคืนเงิน:</b> ยังไม่ได้เปิดเอกสาร แจ้งขอคืนเงินได้ภายใน 7 วันนับจากวันที่ร้านยืนยันยอด · เปิดเอกสารแล้วไม่คืนเงิน เว้นแต่เอกสารเปิดไม่ได้ หรือไม่ตรงกับรายการที่สั่ง (ร้านแก้ไขให้ถูกต้องหรือคืนเงิน)</p><label class="ck" style="margin-top:10px"><input type="checkbox" name="agree" required><span>ฉันอ่านและยอมรับ <a href="'
       + L("terms.html") + '" target="_blank" rel="noopener">ข้อตกลงการใช้งาน</a> และเข้าใจว่าสินค้าเป็นไฟล์ดิจิทัล ใช้ในงานของตนเองและหน่วยงานของตน ห้ามขายหรือแจกจ่ายต่อ · ไฟล์ทุกหน้ามีชื่อและอีเมลของฉันพิมพ์ท้ายกระดาษ</span></label>'
@@ -263,32 +468,45 @@
         + L("request.html") + '">อยู่ต่างประเทศ ขอใบเสนอราคา</a></span></label>' : "") +
       (blocked ? '<p class="msg bad">มีรายการที่คุณมีอยู่แล้ว ' + blocked + ' รายการ <a href="' + L("cart.html")
         + '">แก้ไขในตะกร้า</a> ก่อนสั่งซื้อ</p>' : "") +
-      (me.pay && me.pay.promoOn ? '<div class="promo"><label for="promo">โค้ดส่วนลด (ถ้ามี)</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="promo" name="promo" autocomplete="off" maxlength="24" style="flex:1;min-width:150px;text-transform:uppercase"><button class="b line" type="button" id="promoGo">ใช้โค้ด</button></div><p class="hint" id="promoHint" aria-live="polite"></p></div>' : "")
-      +
-      '<button class="b pri" type="submit" data-go="1"' + (blocked ? " disabled" : "") + ">ยืนยันคำสั่งซื้อ · ชำระ "
-      + B.thb(total) + '</button><p class="note">กดแล้วระบบสร้างคำสั่งซื้อ ส่งอีเมลยืนยัน และพาไปขั้นชำระเงิน · ยกเลิกคำสั่งซื้อที่ยังไม่ชำระได้เองในหน้าสมาชิก</p></div>'
+      // 11 Dec 2026 (wave 3, FIX-S17): the code box is always on (coupons of the admin page, invite codes, PROMO_CODES)
+      cpnBox(ids) +
+      '<button class="b pri" type="submit" data-go="1"' + (blocked ? " disabled" : "") + ">" + goParts(pay())
+      + '</button><p class="note">กดแล้วระบบสร้างคำสั่งซื้อ ส่งอีเมลยืนยัน และพาไปขั้นชำระเงิน · ยกเลิกคำสั่งซื้อที่ยังไม่ชำระได้เองในหน้าสมาชิก</p></div>'
       +
       "</form>" + summary(ids, total, true) + "</div>";
     taxHint();
-    if ($("promoGo")) $("promoGo").addEventListener("click", function () { // 13 พ.ย. 2026: โค้ดส่วนลด · หลังบ้านตรวจและคิดยอดจริงตอนสร้างคำสั่งซื้อ
-      var code = $("promo").value.trim().toUpperCase(), h = $("promoHint");
-      if (!code) {
-        h.textContent = "พิมพ์โค้ดก่อน";
-        h.className = "hint bad";
-        return;
+    // after a code answer: the code box, the summary lines, the methods (minimum online amount), the currency preview and
+    // the confirm button show the new amount · the method that was picked stays picked
+    coUpd = function () {
+      var t = pay(), f = $("f-co"), row = $("cpnrow"), dl = $("sumdl"), st = $("sumtot"), pb = $("pmbox");
+      if (!f) return;
+      var had = !!row && row.contains(document.activeElement);
+      if (row) row.innerHTML = cpnRow(ids);
+      cpnFocus(had);
+      if (dl) dl.innerHTML = sumRows(ids, true);
+      if (st) st.textContent = B.thbFx(t);
+      if (pb) {
+        var was = (f.querySelector("input[name=pm]:checked") || {}).value;
+        pb.innerHTML = drawPm();
+        [].forEach.call(pb.querySelectorAll("input[name=pm]"), function (r) {
+          if (was && r.value === was) r.checked = true;
+        });
       }
-      h.textContent = "กำลังตรวจโค้ด…";
-      h.className = "hint";
-      B.call("promoCheck", { code: code }).then(function (r) {
-        var pr = r.promo, cut = total >= pr.min ? Math.min(total - 1, Math.round(total * pr.off / 100)) : 0;
-        h.textContent = cut > 0 ? "ใช้โค้ด " + pr.code + " ได้ ลด " + pr.off + "% · ยอดชำระใหม่ " + B.thb(total - cut) : "โค้ดนี้ใช้ได้เมื่อยอดซื้อตั้งแต่ "
-          + B.thb(pr.min);
-        h.className = "hint " + (cut > 0 ? "ok" : "bad");
-      }).catch(function (e) {
-        h.textContent = (e && e.message) || "ตรวจโค้ดไม่ได้ ลองใหม่";
-        h.className = "hint bad";
-      });
-    });
+      var sel = document.querySelector("#view [data-paycur]");
+      if (sel) {
+        sel.setAttribute("data-thb", String(t));
+        if (PAY.curPreview) PAY.curPreview();
+      }
+      var go = document.querySelector("#view [data-go] bdi"); // only the amount changes; the words stay their own nodes
+      if (go && !busy) go.textContent = B.thb(t);
+    };
+    if (stale) cpnHint("ตะกร้าเปลี่ยน ส่วนลดเดิมใช้กับตะกร้านี้ไม่ได้ กด ใช้โค้ด อีกครั้ง", "bad");
+    if (auto) { // a little later: many screen readers do not read a live region that is filled when it is made
+      refTried = true;
+      setTimeout(function () {
+        if ($("cpnrow") && !cpn && cpnTyped) cpnCheck(cpnTyped, true);
+      }, 50);
+    }
   }
   // ช่องทางชำระออนไลน์ จัดเป็นกลุ่ม: แนะนำ · สากล · แอปธนาคาร · กระเป๋าเงิน (รุ่น 26 ต.ค. 2026)
   function methodGroups(ms) {
@@ -368,7 +586,8 @@
       +
       '<aside><div class="card sumc"><h2>รายการ</h2><ul class="mini">' + o.items.map(function (id) {
         return "<li><span>" + esc(title(id)) + "<small>" + planTx(id) + "</small></span></li>";
-      }).join("") + '</ul><div class="tot"><span>ยอดชำระ</span><b>' + B.thb(o.amount) + "</b></div></div></aside></div>";
+      }).join("") + "</ul>" + cutRow(o) + '<div class="tot"><span>ยอดชำระ</span><b>' + B.thb(o.amount)
+      + "</b></div></div></aside></div>";
   }
   function startOnline(o, method) {
     return PAY.start(o, method, {
@@ -386,8 +605,18 @@
     });
   }
 
+  /* 11 Dec 2026 (wave 3): the shop's own count (stat.js): pay_ok once for each paid order that this page learned of.
+     stat.js may not run yet (extras.js loads it after this file): then the queue, with the same key as BXSTAT.paid. */
+  function statPaid(o) {
+    var id = (o.items || [])[0] || "", S = window.BXSTAT;
+    if (S && typeof S.paid === "function") S.paid(o.id, id);
+    else (window.BXSTATQ = window.BXSTATQ || []).push({ e: "pay_ok", id: id, once: "pay:" + o.id });
+  }
+
   // ---------- เสร็จสิ้น ----------
-  function doneView(oid, note) {
+  // quiet = an order opened again from a link (?done=), or a return link (?pay=) that this tab did not start: the page did not
+  // learn of a payment, so pay_ok is not sent
+  function doneView(oid, note, quiet) {
     var o = findOrder(oid);
     if (!o) {
       say("ไม่พบคำสั่งซื้อ " + oid + " ในบัญชีนี้", true);
@@ -399,6 +628,7 @@
     }
     steps(o.status === ST.paid ? 3 : 2);
     var paid = o.status === ST.paid, tl = trackUrl(o);
+    if (paid && !quiet) statPaid(o);
     var head = paid ? '<div class="ic" aria-hidden="true">✓</div><h1>ชำระเงินสำเร็จ</h1><p>ระบบเปิดสิทธิ์ใช้เอกสารแล้ว และส่งอีเมลพร้อมเลขสิทธิ์ของเอกสารทุกฉบับไปที่ '
       + (me.member.email ? pv(me.member.email) : "อีเมลของคุณ") + "</p>"
       : o.status === ST.check ? '<div class="ic wait" aria-hidden="true">⏳</div><h1>ได้รับสลิปแล้ว</h1><p>'
@@ -411,7 +641,8 @@
       + esc(o.id) + "</span>" + tracker(o) +
       '<ul class="mini" style="width:100%;max-width:560px;text-align:left">' + o.items.map(function (id) {
         return "<li><span>" + esc(title(id)) + "<small>" + planTx(id) + "</small></span></li>";
-      }).join("") + '<li><span><b>ยอดชำระ</b></span><b>' + B.thb(o.amount) + "</b></li></ul>" +
+      }).join("") + cutRow(o, true) + '<li><span><b>ยอดชำระ</b></span><b>' + B.thb(o.amount) + "</b></li></ul>"
+      +
       '<div class="row">' + (paid ? '<a class="b pri" href="' + L("member.html") + '#docs">เปิดเอกสารของฉัน</a><a class="b line" href="'
         + L("member.html") + '#orders">ใบเสร็จรับเงิน</a>' : '<a class="b pri" href="' + L("member.html")
         + '#orders">ดูคำสั่งซื้อของฉัน</a>') + (tl ? '<a class="b line" href="' + esc(tl) + '" target="_blank" rel="noopener">หน้าติดตามสถานะ</a>' : "")
@@ -469,6 +700,18 @@
       f.elements.inTh.focus();
       return;
     }
+    // 11 Dec 2026 (wave 3): only a code that the server checked for this cart goes with the order
+    var cIn = f.elements.cpn, typed = cIn ? String(cIn.value || "").replace(/\s+/g, "").toUpperCase() : "",
+      code = cpnOn(ids) ? cpn.code : "", want = code ? cpn.total : -1;
+    if (cpnBusy) {
+      say("รอตรวจโค้ดส่วนลดสักครู่ แล้วกดอีกครั้ง", true);
+      return;
+    }
+    if (typed && typed !== code) {
+      say("กด ใช้โค้ด เพื่อตรวจโค้ดส่วนลดก่อน หรือลบโค้ดออกจากช่อง", true);
+      cIn.focus();
+      return;
+    }
     var steps0 = [], m = me.member;
     if (!m.email) {
       var em = String(f.elements.email.value || "").trim().toLowerCase();
@@ -519,7 +762,7 @@
       var reuse = (me.orders || []).filter(function (o) {
         return (o.status === ST.wait || o.status === ST.reject) && sameItems(o.items, ids);
       })[0];
-      var code = $("promo") ? $("promo").value.trim().toUpperCase() : ""; // มีโค้ดส่วนลด = สร้างคำสั่งซื้อใหม่เสมอ เพื่อให้หลังบ้านคิดยอดด้วยโค้ด
+      // มีโค้ดส่วนลด = สร้างคำสั่งซื้อใหม่เสมอ เพื่อให้หลังบ้านคิดยอดด้วยโค้ด
       // 30 พ.ย. 2026: คำยืนยันซื้อในไทยส่งไปเก็บกับคำสั่งซื้อ · คำสั่งซื้อเดิมที่ยังไม่มีคำยืนยัน (inTh === false) บันทึกเพิ่มก่อนชำระ
       var th = !!(f.elements.inTh && f.elements.inTh.checked), body = { items: ids };
       if (code) body.code = code;
@@ -530,19 +773,34 @@
       });
     }).then(function (r) {
       var o = r.order;
+      if (code && !r.reused) { // the code is on the order now: the box starts empty next time, an invite code is used up
+        if (code === refGet()) refDrop();
+        cpn = null;
+        cpnTyped = "";
+        hintNow = { parts: [], cls: "" };
+      }
       B.cart.clear();
       try {
         sessionStorage.setItem("build_co_order", o.id);
-      } catch (e) {}
-        return refresh().then(function () {
-          lock(false);
-          step("");
-          var o2 = findOrder(o.id) || o;
-          if (r.reused) say("ใช้คำสั่งซื้อ " + o.id + " ที่ยังไม่ได้ชำระ (รายการเดียวกัน) ไม่สร้างซ้ำ");
-          payView(o2, pm);
-          if (pm !== "transfer" && PAY.online(me) && o2.amount >= PAY.minOnline(me)) startOnline(o2,
-            pm);
-        });
+      } catch (e) {
+        e = null; // no storage (private mode): the order is still on the account
+      }
+      return refresh().then(function () {
+        lock(false);
+        step("");
+        var o2 = findOrder(o.id) || o;
+        /* 11 Dec 2026 (wave 3 review): the code changed between the check and the order. The buyer reads the new amount
+           first: the page does not go to the payment page by itself, the buyer presses a method button of the pay view */
+        var moved = !r.reused && !!code && +o2.amount !== want;
+        var amtMsg = [["ยอดชำระเป็นยอดที่ระบบคิดตอนสร้างคำสั่งซื้อ", false], [B.thb(o2.amount), true]];
+        amtMsg.push(["·", false], ["ตรวจยอดแล้วเลือกวิธีชำระด้านล่าง", false]);
+        payView(o2, pm);
+        if (r.reused) say([["ใช้คำสั่งซื้อ", false], [o.id, true], ["ที่ยังไม่ได้ชำระ (รายการเดียวกัน) ไม่สร้างซ้ำ",
+          false]]);
+        else if (moved) say(amtMsg);
+        if (!moved && pm !== "transfer" && PAY.online(me) && o2.amount >= PAY.minOnline(me)) startOnline(o2,
+          pm);
+      });
     }).catch(function (e) {
       lock(false);
       say(e && e.message ? e.message : "สร้างคำสั่งซื้อไม่สำเร็จ", true);
@@ -551,7 +809,7 @@
 
   // ---------- เหตุการณ์ ----------
   $("view").addEventListener("click", function (ev) {
-    var t = ev.target.closest("[data-next],[data-out],[data-pay],[data-copy],[data-cancel],[data-payorder]");
+    var t = ev.target.closest("[data-next],[data-out],[data-pay],[data-copy],[data-cancel],[data-payorder],[data-cpn]");
     if (!t) return;
     if (t.dataset.next) {
       try {
@@ -569,6 +827,19 @@
       return;
     }
     if (busy) return;
+    if (t.dataset.cpn === "go") {
+      cpnCheck(($("cpn") || {}).value, false);
+      return;
+    }
+    if (t.dataset.cpn === "off") {
+      if (cpn && cpn.code === refGet()) refDrop(); // the buyer took the invite code off: it is not put back
+      cpn = null;
+      cpnTyped = "";
+      if (coUpd) coUpd();
+      cpnHint("เอาโค้ดออกแล้ว");
+      if ($("cpn")) $("cpn").focus();
+      return;
+    }
     if (t.dataset.out) {
       B.call("logout").catch(function () {}).then(function () {
         B.token.clear();
@@ -625,6 +896,17 @@
       e.value = fmtTax(e.value);
       taxHint();
     }
+    if (e.id === "cpn" && !e.readOnly) {
+      var up = e.value.toUpperCase();
+      if (up !== e.value) e.value = up;
+      cpnTyped = up.replace(/\s+/g, "");
+    }
+  });
+  $("view").addEventListener("keydown", function (ev) { // Enter in the code box checks the code (does not send the order)
+    var e = ev.target;
+    if (ev.key !== "Enter" || e.id !== "cpn") return;
+    ev.preventDefault();
+    if (!busy && !e.readOnly) cpnCheck(e.value, false);
   });
   $("view").addEventListener("submit", function (ev) {
     ev.preventDefault();
@@ -656,6 +938,16 @@
   });
 
   // ---------- เริ่มหน้า ----------
+  /* 11 Dec 2026 (wave 3 review): pay.js keeps the order id in sessionStorage build_pay_wait (this tab only) just before it
+     sends the buyer to the payment page, and PAY.returned() clears it. Read before that call: the return counts pay_ok only
+     when this tab sent the buyer. A return link opened again (new tab, bookmark, history) is quiet: no second pay_ok. */
+  var waited = (function () {
+    try {
+      return sessionStorage.getItem("build_pay_wait") || "";
+    } catch (e) {
+      return "";
+    }
+  })();
   var back = PAY.returned(), sp = (function () {
     try {
       return new URLSearchParams(location.search);
@@ -677,7 +969,7 @@
     $("view").innerHTML = '<div class="card done" style="margin-top:14px"><div class="ic wait" aria-hidden="true">⏳</div><h1>กำลังตรวจผลการชำระเงิน</h1><p>รอสักครู่ ระบบกำลังถามผลจากผู้ให้บริการรับชำระ</p></div>';
     back.check.then(function (c) {
       return refresh().then(function () {
-        doneView(back.oid, c.status === "successful" ? "" : (c.message || ""));
+        doneView(back.oid, c.status === "successful" ? "" : (c.message || ""), waited !== back.oid);
         if (c.status !== "successful" && !c.message) say("ยังไม่ได้รับผลการชำระ · ถ้าชำระแล้ว ระบบจะเปิดไฟล์และแจ้งทางอีเมลภายใน 10 นาที");
       });
     })
@@ -685,7 +977,7 @@
         var payFail = "ตรวจผลการชำระเงินไม่สำเร็จ คุณยังเข้าสู่ระบบอยู่ · ถ้าชำระแล้ว ระบบเปิดไฟล์และแจ้งทางอีเมลภายใน 10 นาที";
         if (e && (e.slow || e.net)) return failView(payFail, e); // the back end did not answer: no second wait
         refresh().then(function () {
-          doneView(back.oid);
+          doneView(back.oid, "", waited !== back.oid);
           say(e.message, true);
         }, function () {
           // 4 Dec 2026 (S1 R3-02): before, only the message changed and the card stayed on "กำลังตรวจผลการชำระเงิน"
@@ -695,7 +987,7 @@
     return;
   }
   refresh().then(function () {
-    if (doneId && findOrder(doneId)) doneView(doneId);
+    if (doneId && findOrder(doneId)) doneView(doneId, "", true);
     else formView();
   }).catch(function (e) {
     if (/กรุณาเข้าสู่ระบบ/.test(String(e && e.message))) { // หลังบ้านไม่รับการเข้าสู่ระบบนี้แล้ว

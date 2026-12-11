@@ -1,0 +1,66 @@
+/* change.css (11 Dec 2026, wave 3 group V): the change request form and its print copy */
+#f-cr [hidden], .cr-conf[hidden], .cr-print[hidden], #msg[hidden] { display:none !important; }
+.cr-h { margin:0 0 8px; font-size:20px; color:var(--navy); }
+.cr-m0 { margin:0; }
+.cr-how { margin:0; padding-left:22px; display:grid; gap:4px; font-size:15.5px; }
+.cr-top { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin:0 0 8px; }
+.cr-top .cr-h { margin:0; }
+.cr-list { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
+.cr-list li { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; border:1px solid var(--line); border-radius:12px; padding:8px 12px; background:#FBFCFD; }
+.cr-list li > span:first-child { min-width:0; overflow-wrap:anywhere; }
+.cr-list small { display:block; color:var(--mute); font-size:13px; }
+.cr-conf { margin:12px 0 0; border:2px solid var(--orange-d); border-radius:12px; padding:12px 14px; background:#FFF7E6; }
+.cr-conf h3 { margin:0 0 4px; color:var(--navy); font-size:17px; }
+.cr-conf h3:focus { outline:3px solid var(--orange-d); outline-offset:3px; border-radius:6px; }
+.cr-conf p { margin:0 0 10px; font-size:15px; }
+#msg { margin:14px 0 0; }
+#f-cr { margin:16px 0 0; }
+.cr-fs { border:0; border-top:1px solid var(--line); padding:14px 0 0; margin:0; display:grid; gap:12px; min-width:0; }
+.cr-fs:first-child { border-top:0; padding-top:0; }
+.cr-lg { padding:0; font:700 18px/1.4 "Kanit",sans-serif; color:var(--navy); }
+.cr-sub { border:0; padding:0; margin:0; min-width:0; }
+.cr-sub legend { font-weight:600; font-size:15px; color:var(--navy); padding:0; margin:0 0 4px; }
+@media (min-width:640px) { .cr-2 { grid-template-columns:1fr 1fr; } }
+.cr-pick { display:flex; gap:8px; flex-wrap:wrap; }
+form.f .cr-pick label { display:flex; align-items:center; gap:8px; border:1.5px solid var(--line); border-radius:12px; padding:9px 14px; cursor:pointer; background:#fff; }
+.cr-pick label:has(input:checked) { border-color:var(--orange-d); background:#FFF7E6; }
+.cr-err { margin:-6px 0 0; font-weight:600; }
+form.f [aria-invalid="true"] { border-color:var(--bad) !important; }
+.cr-rows { display:grid; gap:10px; }
+.cr-row { border:1px solid var(--line); border-radius:12px; padding:10px 12px; background:#FBFCFD; display:grid; gap:8px; }
+.cr-rh { display:flex; align-items:center; justify-content:space-between; gap:8px; color:var(--navy); }
+.cr-att { display:grid; gap:6px; } @media (min-width:640px) { .cr-att { grid-template-columns:1fr 1fr; } }
+.cr-order { margin:0; padding-left:22px; display:grid; gap:10px; }
+.cr-ol { display:block; font-size:15px; font-weight:600; color:var(--navy); }
+.cr-nav { display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end; }
+.cr-nav.cr-l { justify-content:flex-start; }
+.cr-act { border-top:1px solid var(--line); padding-top:14px; }
+/* the print copy: shown on screen under the form when asked, and alone on paper */
+.cr-print { margin:16px 0 24px; background:#fff; color:#000; border:1px solid var(--line); border-radius:8px; padding:18px 20px; font-size:13.5px; line-height:1.5; }
+.cr-ph { display:flex; justify-content:space-between; gap:10px; border-bottom:2px solid #000; padding-bottom:4px; font-size:12.5px; }
+.cr-print h2 { font-size:20px; margin:10px 0 8px; color:#000; }
+.cr-print h3 { font-size:15px; margin:12px 0 4px; color:#000; }
+.cr-print table { width:100%; border-collapse:collapse; }
+.cr-print th, .cr-print td { border:1px solid #000; padding:4px 6px; vertical-align:top; text-align:left; overflow-wrap:anywhere; }
+.cr-kv th { width:34%; font-weight:600; background:#F2F2F2; }
+.cr-tb thead th { background:#F2F2F2; font-weight:600; }
+.cr-tb td { height:28px; }
+.cr-tb td:first-child { width:34px; text-align:center; }
+.cr-sg td { height:72px; }
+.cr-txt { border:1px solid #000; padding:4px 6px; min-height:56px; white-space:pre-wrap; overflow-wrap:anywhere; }
+.cr-ln { display:inline-block; min-width:60%; border-bottom:1px dotted #000; height:1.2em; vertical-align:bottom; }
+.cr-txt .cr-ln { display:block; min-width:100%; margin:6px 0; }
+.cr-ln.cr-s { min-width:40%; }
+.cr-bx { font-size:15px; }
+.cr-al { list-style:none; margin:0; padding:0; display:grid; gap:2px; }
+.cr-sm { font-size:12px; margin:6px 0 0; }
+@media print {
+  @page { size:A4; margin:12mm; }
+  body { background:#fff; }
+  body > *:not(main) { display:none !important; }
+  main.wrap { max-width:none; padding:0; }
+  main > *:not(.cr-print) { display:none !important; }
+  .cr-print { display:block !important; border:0; margin:0; padding:0; border-radius:0; }
+  .cr-print tr, .cr-print h3 { break-inside:avoid; }
+  .cr-print h3 { break-after:avoid; }
+}

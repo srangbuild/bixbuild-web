@@ -111,10 +111,35 @@
       m.setAttribute("class", "gd-mk" + (p ? (hit ? " on" : " off") : ""));
     });
   }
+  /* 11 Dec 2026 (SL2 review / D9, owner: every topic its own picture): each job button shows the one picture of its pack
+     from the map page/jobpics.js (tools_v10\gen_job_pics.ps1), as the home page and sheets.html do. Without the map
+     the button keeps the strip of check-point pictures. The pictures come from the site root, also when this page is a copy in _dev. */
+  var ROOT = (document.currentScript && document.currentScript.src || "").replace(/[?#].*$/, "").replace(/page\/[^\/]*$/,
+    ""), JP = window.BUILD_JOBPIC || null;
+  function whoPic(x) {
+    var p = JP && JP.forItem(x.id);
+    if (p) return '<span class="pics" aria-hidden="true"><img src="' + esc(ROOT + p.src) + '" alt="'
+      + esc(p.alt)
+      + '" width="240" height="170" loading="lazy" decoding="async"></span>';
+    return B.pics ? B.pics(x, 3) : "";
+  }
+  if (!JP) { // guide.html does not load the map yet: load it here, then draw the job buttons again
+    var jps = document.createElement("script");
+    jps.src = ROOT + "page/jobpics.js";
+    jps.onload = function () {
+      JP = window.BUILD_JOBPIC || null;
+      if (!JP) return;
+      var f = document.activeElement, id = f && f.getAttribute ? f.getAttribute("data-for") : null;
+      drawWho();
+      var again = id ? document.querySelector('[data-for="' + id + '"]') : null; // keep the keyboard focus
+      if (again) again.focus();
+    };
+    document.head.appendChild(jps);
+  }
   function drawWho() {
     $("who-btns").innerHTML = packs.map(function (x) {
       return '<button type="button" class="gd-wb" data-for="' + esc(x.id) + '" aria-pressed="' + (x.id === cur
-        ? "true" : "false") + '">' + (B.pics ? B.pics(x, 3) : "") + "<b>" + esc(x.who || x.title) + "</b><small>"
+        ? "true" : "false") + '">' + whoPic(x) + "<b>" + esc(x.who || x.title) + "</b><small>"
         + esc(x.title)
         + "</small></button>";
     }).join("");

@@ -1,0 +1,59 @@
+/* member.html only. 7 Dec 2026 (SL-10 / plan 2.4, D8): side rail on a wide screen, top tabs on a phone, the seller
+   area (ตลาด: overview, sales with month filter and CSV, payouts), receipts and saved work. The shared menu look
+   (.acct-nav .acct-sub) stays in site.css; this file only adds what the member page needs. */
+
+/* seller area (moved here from the style element that member.js made before 7 Dec 2026) */
+.sl-grid { display:grid; gap:12px; }
+.sl-h { margin:8px 0 0; }
+.sl-mini { list-style:none; margin:0; padding:0; }
+.sl-mini li { display:flex; justify-content:space-between; gap:12px; padding:8px 0; border-bottom:1px dashed #DDE2E8; }
+.sl-mini li span { min-width:0; overflow-wrap:anywhere; }
+.sl-mini small { display:block; color:#5A6573; }
+.sl-mini b { white-space:nowrap; }
+.sl-kv { display:grid; grid-template-columns:auto 1fr; gap:4px 16px; margin:0; }
+.sl-kv dt { color:#5A6573; }
+.sl-kv dd { margin:0; text-align:right; }
+.sl-tw { overflow-x:auto; }
+.sl-tbl { width:100%; border-collapse:collapse; font-size:14px; }
+.sl-tbl th, .sl-tbl td { padding:6px 8px; border-bottom:1px solid #E7EBF0; text-align:left; white-space:nowrap; }
+.sl-tbl tfoot th, .sl-tbl tfoot td { border-top:2px solid #C9D1DB; border-bottom:0; font-weight:700; }
+.sl-bar { display:flex; flex-wrap:wrap; align-items:flex-end; gap:10px; margin:0 0 12px; }
+.sl-bar label { flex:1 1 200px; margin:0; }
+.sl-bar .b { flex:none; }
+
+/* receipts and saved work: one row per item, the buttons at the end */
+.mem-rc { padding:4px 16px; }
+.mem-rcrow { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 0; border-bottom:1px solid #E7EBF0; }
+.mem-rcrow:last-child { border-bottom:0; }
+.mem-rcrow > span:first-child { min-width:0; overflow-wrap:anywhere; }
+.mem-rcrow small { display:block; color:#5A6573; margin-top:2px; }
+.mem-act { display:flex; flex-wrap:wrap; gap:6px; justify-content:flex-end; flex:none; }
+
+/* one-line cards on the overview, the search box, the buttons in the greeting card */
+.mem-line { display:flex; align-items:center; gap:12px; flex-wrap:wrap; text-decoration:none; color:inherit; }
+.mem-line > span:first-child { flex:1; min-width:180px; }
+.mem-line i { font-style:normal; color:#5A6573; }
+.mem-find { margin:0 0 10px; }
+.mem-hbtn { display:flex; flex-wrap:wrap; gap:8px; }
+.mem-hbtn .mem-ask em { font-style:normal; font-size:12px; min-width:20px; height:20px; padding:0 6px; margin-left:6px; border-radius:999px; background:#F0A020; color:#0E1E3A; display:inline-flex; align-items:center; justify-content:center; }
+.mem-main { min-width:0; }
+
+@media (max-width:699px) {
+  .acct-head h1 { font-size:20px; }
+  .mem-rcrow { flex-wrap:wrap; }
+  .mem-act { justify-content:flex-start; }
+}
+
+/* wide screen: the 5 groups become a side rail beside the page */
+@media (min-width:960px) {
+  .mem-in #main { max-width:1120px; }
+  .mem-grid { display:grid; grid-template-columns:220px minmax(0,1fr); gap:24px; align-items:start; }
+  .mem-grid > .acct-nav { position:sticky; top:76px; display:flex; flex-direction:column; flex-wrap:nowrap; margin:14px 0 0; padding:8px; gap:4px; background:#fff; border:1px solid var(--line); border-radius:var(--r); }
+  .mem-grid > .acct-nav a { border:0; border-radius:10px; justify-content:flex-start; padding:10px 12px; }
+  .mem-grid > .acct-nav a em { margin-left:auto; }
+}
+
+@media print {
+  .mem-grid { display:block; }
+  .mem-hbtn, .sl-bar, .mem-act { display:none !important; }
+}

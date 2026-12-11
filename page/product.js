@@ -76,6 +76,31 @@
     + esc(B.code(x)) + "</span>";
 
   // ---------- ภาพ ----------
+  // 7 Dec 2026 (SL-01 / D9): a small job picture from the one map page/jobpics.js (made by tools_v10\gen_job_pics.ps1).
+  // The page files do not load the map yet, so loadJobPic() loads it and fills #pd-job when it arrives.
+  // 11 Dec 2026 (SL2 review): a job set (B-ST ... B-ALL) has no own picture, so it shows the first job picture of its sheets
+  function jobPic() {
+    var JP = window.BUILD_JOBPIC, p = JP ? JP.forItem(x.id) || (src ? JP.forItem(src.id) : null) || (bundle
+      && JP.strip
+      ? JP.strip(x.items, 1)[0] : null) : null;
+    if (!p) return "";
+    return '<img src="' + esc(ROOT + p.src) + '" alt="' + esc(p.alt) + '" width="120" height="85" decoding="async">';
+  }
+  function jobBox() {
+    return '<div class="pd-job" id="pd-job">' + jobPic() + "</div>";
+  }
+  var jpAsked = false;
+  function loadJobPic() {
+    if (mk || jpAsked || window.BUILD_JOBPIC) return;
+    jpAsked = true;
+    var jps = document.createElement("script");
+    jps.src = ROOT + "page/jobpics.js";
+    jps.onload = function () {
+      var el = $("pd-job");
+      if (el) el.innerHTML = jobPic();
+    };
+    document.head.appendChild(jps);
+  }
   function media() {
     if (mk) return '<figure class="pd-media">' + (x.img ? '<div class="frame"><img src="' + esc(x.img)
       + '" alt="' + esc(x.title) + '"></div>' : '<div class="frame wait" style="background:linear-gradient(160deg,#1B3358,#0E1E3A);color:#fff;font:700 22px/1.3 Kanit,sans-serif">'
@@ -83,18 +108,33 @@
       + " · ร้านตรวจสินค้าและลิขสิทธิ์ก่อนวางขาย</figcaption></figure>";
     // 27 Nov 2026: each tile shows the real first page of the sheet (small picture from sheets/thumb, made by gen_sheet_thumbs.ps1)
     // with its code and job name, and opens that sheet. A sheet without a checked picture keeps the plain tile.
-    if (bundle) return '<figure class="pd-media"><div class="frame set">' + items.slice(0, 9).map(function (s) {
-      var th = s.ok === true && /^sheets\/img\/[\w\-]+\.png$/.test(s.img || "") ? s.img.replace("sheets/img/",
-        "sheets/thumb/").replace(/\.png$/, ".jpg") : "";
-      return '<a class="st' + (th ? "" : " noimg") + '" href="' + esc(B.itemHref(s))
-        + '">' + (th ? '<img src="' + esc(th) + '" alt="" loading="lazy" decoding="async" width="300" height="424">' : "")
-        + "<span><b>" + esc(B.code(s)) + "</b>" + esc(s.title) + "</span></a>";
-    }).join("") + '</div><figcaption><span>ชุดนี้มี ' + items.length + " ใบ</span> · <span>กดภาพหรือชื่อใบด้านล่างเพื่อดูรายละเอียดแต่ละใบ</span></figcaption></figure>";
+    if (bundle) return '<figure class="pd-media">' + jobBox() + '<div class="frame set">' + items.slice(0,
+      9).map(function (s) {
+        var th = s.ok === true && /^sheets\/img\/[\w\-]+\.png$/.test(s.img || "") ? s.img.replace("sheets/img/",
+          "sheets/thumb/").replace(/\.png$/, ".jpg") : "";
+        return '<a class="st' + (th ? "" : " noimg") + '" href="' + esc(B.itemHref(s))
+          + '">' + (th ? '<img src="' + esc(th) + '" alt="" loading="lazy" decoding="async" width="300" height="424">' : "")
+          + "<span><b>" + esc(B.code(s)) + "</b>" + esc(s.title) + "</span></a>";
+      }).join("") + '</div><figcaption><span>ชุดนี้มี ' + items.length + " ใบ</span> · <span>กดภาพหรือชื่อใบด้านล่างเพื่อดูรายละเอียดแต่ละใบ</span></figcaption></figure>";
     var img = src.ok === true && src.img ? src.img : "";
-    if (!img) return '<figure class="pd-media"><div class="frame wait"><span>ภาพตัวอย่างหน้าแรกจะแสดง<br>เมื่อร้านตรวจรายการของใบนี้เสร็จ</span></div></figure>';
-    return '<figure class="pd-media"><div class="frame"><img src="' + esc(img) + '" alt="ตัวอย่างหน้าแรกของ '
-      + esc(src.id) + " " + esc(src.title) + ' ฉบับมืออาชีพ" width="794" height="1123"><button class="b line sm zoom" type="button" data-zoom="'
-      + esc(img) + '">ขยายภาพ</button></div><figcaption>ตัวอย่างหน้าแรกของฉบับมืออาชีพ (มีคำว่า SAMPLE และตัดท้ายหน้า) · ไฟล์ที่ได้ไม่มีคำว่า SAMPLE</figcaption></figure>';
+    if (!img) return '<figure class="pd-media">' + jobBox() + '<div class="frame wait"><span>ภาพตัวอย่างหน้าแรกจะแสดง<br>เมื่อร้านตรวจรายการของใบนี้เสร็จ</span></div></figure>';
+    /* 11 Dec 2026 (owner order, previews): the real page comes first and the job picture second. The page picture and its
+       zoom are the 600 px copy sheets/peek/<id>_zoom.jpg (tools_v10\gen_sheet_peek.ps1, SAMPLE and the cut bottom kept),
+       not the 794 px sample, so the zoom is no print copy. The alt text follows the page language. */
+    var zm = /^sheets\/img\/[\w\-]+\.png$/.test(img) ? ROOT + img.replace("sheets/img/",
+      "sheets/peek/").replace(/\.png$/,
+        "_zoom.jpg") : img, en = (html.getAttribute("data-lang") || uiLang()) !== "th";
+    var alt = en ? "Page 1 sample of the professional edition, " + B.code(src) + " " + (src.titleEn
+      || src.title)
+      + " (SAMPLE watermark, bottom cut)" : "ตัวอย่างหน้าแรกของ " + B.code(src) + " " + src.title + " ฉบับมืออาชีพ";
+    // PREV review: the caption is the last child of its own figure; the job picture comes after that figure
+    return '<div class="pd-media"><figure class="pd-fig"><div class="frame"><img src="' + esc(zm) + '" alt="'
+      + esc(alt)
+      + '" width="600" height="849"><button class="b line sm zoom" type="button" data-zoom="' + esc(zm)
+      + '" data-zoom-alt="'
+      + esc(alt)
+      + '">ขยายภาพ</button></div><figcaption>ตัวอย่างหน้าแรกของฉบับมืออาชีพ (มีคำว่า SAMPLE และตัดท้ายหน้า) · ไฟล์ที่ได้ไม่มีคำว่า SAMPLE</figcaption></figure>'
+      + jobBox() + "</div>";
   }
   // ---------- ข้อมูลหลัก ----------
   function facts() {
@@ -309,14 +349,14 @@
       + '</tbody></table><p class="note" style="margin:0 0 12px">ฉบับฟรีเหมาะกับการดูว่างานนี้ต้องตรวจอะไร · ฉบับมืออาชีพเหมาะกับการตรวจจริงหน้างานและเก็บผลเป็นหลักฐาน</p></details>';
   }
   function trust() {
-    var h = +P.hours || 24, noSlip = P.transfer === false; // 27 Nov 2026: the transfer channel is hidden, so the page names only the ways a buyer can use now
+    var h = +P.hours || 24, noSlip = P.transfer === false; // 27 Nov 2026: the transfer channel is hidden, so the page names only the ways a buyer can use now · 11 Dec 2026: card only, no PromptPay or slip
     if (mk) return '<ul class="trust"><li><i>✓</i><span>ร้านตรวจสินค้าและลิขสิทธิ์ก่อนวางขาย · ร้านรับชำระและดูแลการส่งมอบ</span></li><li><i>✓</i><span>'
-      + (noSlip ? "ชำระด้วยบัตรหรือพร้อมเพย์ ผ่านผู้ให้บริการรับชำระเงินที่ได้รับอนุญาต" : "ชำระด้วยบัตร พร้อมเพย์ แอปธนาคาร กระเป๋าเงินออนไลน์ หรือโอนเงิน")
+      + (noSlip ? "ชำระด้วยบัตรเครดิตหรือเดบิต ผ่านผู้ให้บริการรับชำระเงินที่ได้รับอนุญาต" : "ชำระด้วยบัตร พร้อมเพย์ แอปธนาคาร กระเป๋าเงินออนไลน์ หรือโอนเงิน")
       + "</span></li><li><i>✓</i><span>"
       + esc(DEL[x.delivery] || DEL.manual) + "</span></li>" + (x.delivery === "file" ? "<li><i>✓</i><span>ดาวน์โหลดซ้ำได้ทุกเมื่อจากหน้าสมาชิก</span></li>" : "")
       + "</ul>";
     return '<ul class="trust"><li><i>✓</i><span>' + (noSlip
-      ? "ชำระด้วยบัตรไทยและต่างประเทศ หรือพร้อมเพย์ ผ่านผู้ให้บริการรับชำระเงินที่ได้รับอนุญาต · เลขบัตรไม่ผ่านเว็บร้าน</span></li><li><i>✓</i><span>ชำระแล้วเปิดใช้ได้ทันที"
+      ? "ชำระด้วยบัตรไทยและต่างประเทศ ผ่านผู้ให้บริการรับชำระเงินที่ได้รับอนุญาต · เลขบัตรไม่ผ่านเว็บร้าน</span></li><li><i>✓</i><span>ชำระแล้วเปิดใช้ได้ทันที"
       : "ชำระด้วยพร้อมเพย์ บัตรไทยและต่างประเทศ แอปธนาคาร หรือกระเป๋าเงินออนไลน์ ผ่านผู้ให้บริการรับชำระเงินที่ได้รับอนุญาต หรือโอนเงินแล้วแนบสลิป · เลขบัตรไม่ผ่านเว็บร้าน</span></li><li><i>✓</i><span>ชำระออนไลน์ เปิดใช้ได้ทันที · โอนเงิน ร้านตรวจยอดภายใน "
       + h + " ชั่วโมง") + '</span></li><li><i>✓</i><span>ทุกหน้ามีชื่อผู้ได้รับสิทธิ์และเลขสิทธิ์พิมพ์ท้ายกระดาษ · เปิดใช้ได้ทุกเมื่อจากหน้าสมาชิก</span></li><li><i>✓</i><span>กรอกข้อมูลงานในเอกสาร แล้วพิมพ์ A4 หรือบันทึกเป็น PDF · ไม่มีค่าส่ง</span></li></ul>';
   }
@@ -350,7 +390,17 @@
             + " จุด" : "") + "</em></li>";
       }).join("") +
       '</ol><p class="note">ทุกข้อมีเกณฑ์ยอมรับ วิธีตรวจ (ตา วัด ทดสอบ เอกสาร) ช่อง C / NC / N/A และช่องหมายเหตุ · ช่องค่าตัวเลขเว้นให้เติมจากแบบและข้อกำหนดของงานคุณ · H = จุดหยุดรอตรวจ ห้ามทำงานขั้นต่อไปจนกว่าจะผ่าน</p>'
-      + guide() + "</section>";
+      + guide() + chgLink() + "</section>";
+  }
+  /* 11 Dec 2026 (depa S2, P1-CERT-01, wave 3 review): the change request form for this sheet. The pre-rendered page
+     (gen_product_pages.ps1) has the same link, but this script replaces #pd, so a visitor sees it only from here.
+     ?item= picks the sheet in the form. */
+  function chgLink() {
+    var id = src.id || x.id, u = L("change.html");
+    if (mk || bundle || !id) return "";
+    return '<p class="note"><span>ต้องเปลี่ยนวัสดุหรือวิธีทำจากแบบ</span> <a href="' + esc(u + (u.indexOf("?") < 0
+      ? "?" : "&")
+      + "item=" + encodeURIComponent(id)) + '">แบบขอเปลี่ยนวัสดุหรืองาน</a></p>';
   }
   /* 28 Nov 2026 (hub Q14) · 29 Nov 2026 (owner: pictures that everybody understands): one picture for each check point
      (doc-draw.js, made by gen_draw_web.ps1). The data file loads only on a sheet page. Until it is there the section stays hidden,
@@ -558,6 +608,7 @@
     });
     mountPicker();
     loadDraw();
+    loadJobPic(); // 7 Dec 2026 (SL-01)
     fold();
     mbar();
   }
@@ -778,7 +829,10 @@
     if (og) og.setAttribute("content", document.title);
     if (!bundle && src.ok === true && src.img) {
       var oi = document.querySelector('meta[property="og:image"]');
-      if (oi) oi.setAttribute("content", siteUrl + "/" + src.img);
+      // 11 Dec 2026 (owner order, previews): the 1200x630 link picture of gen_sheet_peek.ps1, as the page files have it
+      if (oi) oi.setAttribute("content", siteUrl + "/" + (/^sheets\/img\/[\w\-]+\.png$/.test(src.img)
+        ? "img/og/sheet-"
+        + src.id + ".jpg" : src.img));
     }
   }
   // ข้อมูลสินค้าสำหรับเครื่องมือค้นหา (เฉพาะรายการที่เปิดขาย) · หน้าไฟล์ของสินค้ามีข้อมูลนี้ในไฟล์แล้ว (id ld-product) จึงไม่ใส่ซ้ำ
@@ -798,7 +852,11 @@
         url: /^https:\/\//.test(siteUrl) ? mainUrl : location.href.split("#")[0]
       }
     };
-    if (!bundle && src.img) ld.image = new URL(src.img, location.href).href;
+    // 11 Dec 2026 (PREV review): the link picture, never the 794 px pro sample sheets/img/*.png
+    var ldImg = src.ok === true && /^sheets\/img\/[\w\-]+\.png$/.test(src.img || "") ? ROOT + "img/og/sheet-"
+      + src.id + ".jpg"
+      : src.img;
+    if (!bundle && ldImg) ld.image = new URL(ldImg, location.href).href;
     var sc = document.createElement("script");
     sc.type = "application/ld+json";
     sc.textContent = JSON.stringify(ld);
