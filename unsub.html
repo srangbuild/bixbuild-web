@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://*.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>เลิกรับอีเมล — BIXBUILD</title>
+<meta name="description" content="เลิกรับอีเมลเตือนและอีเมลข่าวจาก BIXBUILD ด้วยลิงก์ในอีเมล ไม่ต้องเข้าสู่ระบบ">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0E1E3A">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="img/icon-32.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Kanit:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<script src="util.js"></script><script src="region.js"></script><script src="data.js"></script><script src="mode.js"></script>
+<script src="app.js"></script>
+<link rel="stylesheet" href="nav.css">
+</head>
+<body>
+<a class="skip" href="#main">ข้ามไปเนื้อหา</a>
+<div id="hdr"></div><script src="nav.js"></script>
+<main class="wrap narrow unsub" id="main">
+  <h1>เลิกรับอีเมลจาก BIXBUILD</h1>
+  <div class="card pad" id="view" aria-live="polite"><p class="note">กำลังโหลด…</p></div>
+  <p class="msg" id="msg" role="status" aria-live="polite" hidden></p>
+  <p class="note">ไม่ต้องเข้าสู่ระบบ ระบบใช้เลขสมาชิกและรหัสในลิงก์เพื่อหาบัญชี แล้วบันทึกว่าบัญชีนั้นเลิกรับอีเมล</p>
+</main>
+<footer><div class="wrap"><p>ลิงก์เลิกรับอีเมลเป็นของบัญชีเดียว ไม่ต้องส่งต่อให้ผู้อื่น</p><p>© <span id="yr"></span> BIXBUILD</p></div></footer>
+<script src="page/unsub.js"></script>
+<script src="extras.js"></script>
+</body>
+</html>

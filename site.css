@@ -59,9 +59,20 @@ h2::before { content:""; display:inline-block; width:10px; height:22px; backgrou
 
 .grid { display:grid; grid-template-columns:1fr; gap:14px; }
 .sh { overflow:hidden; display:flex; flex-direction:column; }
-.sh .im { background:#E9EEF3; border-bottom:1px solid var(--line); aspect-ratio:4/3; overflow:hidden; }
-.sh .im img { width:100%; height:auto; margin-top:-3.5%; }
-.sh .im.wait { aspect-ratio:auto; min-height:74px; display:grid; place-items:center; color:var(--mute); font-size:14px; background:repeating-linear-gradient(135deg, #EEF2F6 0 12px, #E6EBF1 12px 24px); }
+/* 11 Dec 2026 (SL2 wave 2, D9): a job picture at the top of the card replaces the form thumbnail; the first-page link opens a dialog */
+.sh .tx .jp { display:block; margin:-4px -4px 10px; }
+.sh .tx .jp img { display:block; width:100%; height:auto; aspect-ratio:240/170; border-radius:10px; }
+/* 11 Dec 2026 (owner order, previews): the card picture is the top of the real free page (paper: white, line, shadow), the job picture a small badge on it */
+.sh .tx .jp.pkl { position:relative; }
+.sh .tx .jp .sh-peek { background:#fff; border:1px solid var(--line); box-shadow:var(--shadow); object-fit:cover; object-position:top; }
+.sh .tx .jp .jb { position:absolute; left:8px; bottom:8px; width:56px; height:auto; aspect-ratio:240/170; border-radius:8px; border:2px solid #fff; background:#fff; box-shadow:0 2px 8px rgba(14,30,58,.18); }
+.note.fp { display:inline-block; margin:0 0 6px; }
+.fpdlg { max-width:min(92vw, 380px); border:0; border-radius:14px; padding:0; }
+.fpdlg::backdrop { background:rgba(14,30,58,.55); }
+.fpin { padding:16px; }
+.fpdlg h2 { font-size:17px; margin:0 0 10px; }
+.fpdlg img { width:100%; height:auto; border:1px solid var(--line); }
+.pd-job img { max-width:100%; height:auto; border-radius:10px; }
 .sh .tx { padding:14px 16px 16px; display:flex; flex-direction:column; gap:8px; flex:1; }
 .sh h3 { margin:0; font-size:18px; color:var(--navy); font-family:inherit; font-weight:700; line-height:1.4; }
 .sh .code { font-family:"Kanit",sans-serif; font-weight:700; color:var(--orange-d); font-size:14px; }
@@ -346,7 +357,6 @@ body.on-chat .bt-fab, body.on-chat .bc-fab { display:none !important; }
 @media (max-width:420px) { .rp-two { grid-template-columns:1fr; } }
 /* 29 Nov 2026 (owner: too much text on a phone): a sheet card is a short block on a phone. Every thumbnail shows the same form, so the picture goes; the two editions sit under each other, each with its buttons on one line. */
 @media (max-width:600px) {
-  .sh .im:not(.wait) { display:none !important; } /* the card script sets display:block on this link */
   .sh p[lang="en"] { display:none; }
   .sh .tx { padding:12px 14px 14px; gap:6px; }
   .sh .two { grid-template-columns:1fr; gap:6px; }
@@ -356,6 +366,15 @@ body.on-chat .bt-fab, body.on-chat .bc-fab { display:none !important; }
   .sh .ver .fl3, .sh .ver .note { flex:1 1 100%; }
   .sh .ver .price { flex:1 1 auto; }
   .sh .ver > .b { flex:none; }
+}
+/* 11 Dec 2026 (SL2 wave 2, D9): on a phone the job picture sits small beside the code and the title */
+@media (max-width:640px) {
+  .sh .tx { display:grid; grid-template-columns:96px 1fr; column-gap:12px; }
+  .sh .tx > * { grid-column:1 / -1; }
+  .sh .tx .jp { grid-column:1; grid-row:span 3; margin:0; }
+  .sh .tx .jp ~ .note.fp, .sh .tx .jp ~ .code, .sh .tx .jp ~ h3 { grid-column:2; }
+  .sh .tx .jp img { width:96px; height:68px; object-fit:cover; }
+  .sh .tx .jp .jb { display:none; }
 }
 /* 29 Nov 2026: a title for screen readers and search engines, not drawn */
 .vh { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0; }
@@ -382,3 +401,8 @@ body.on-chat .bt-fab, body.on-chat .bc-fab { display:none !important; }
 /* 6 Dec 2026 (S3) R3-07: a drawn tick instead of the ✓ glyph (a box on some phones) · the menu marks and right-to-left rules are in nav.js (every page) */
 ul.tick li::before { content:""; left:4px; top:.55em; width:6px; height:12px; border:solid var(--ok); border-width:0 2.4px 2.4px 0; transform:rotate(45deg); }
 [dir=rtl] ul.tick li { padding:4px 26px 4px 0; } [dir=rtl] ul.tick li::before { left:auto; right:8px; }
+/* 11 Dec 2026 (07a wave 3): discount code box (checkout, group K) · photos that wait for work not on this device (member, group M) · market empty card, tools and count line (group T; page/market.css keeps the page layout) */
+.cpn-row { display:flex; gap:8px; flex-wrap:wrap; } .cpn-row input { flex:1 1 180px; min-width:0; }
+.mem-phlost { margin:0 0 12px; }
+.empty2 { grid-column:1 / -1; } .mk-empty { margin-top:12px; } .empty2 .t { margin:0 0 6px; font-size:18px; color:var(--navy); } .empty2 .note { margin:0 0 14px; }
+.mk-cta { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin:0; } .mk-tools, .mk-chips { margin:12px 0 0; } .mk-count { margin:10px 0 0; } .mk-count:empty { margin:0; } #list .head .b.sm { flex:none; }

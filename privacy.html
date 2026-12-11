@@ -39,7 +39,7 @@
       <li>รหัสผ่าน: เก็บเป็นค่าที่แปลงทางเดียว ร้านอ่านรหัสผ่านของคุณไม่ได้</li>
       <li>เมื่อสั่งซื้อ: รายการที่สั่ง ยอดเงิน วิธีชำระ รูปสลิปที่คุณแนบ (ถ้าโอนเงิน) และเวลาที่คุณแจ้งโอน</li>
       <li>เมื่อชำระด้วยบัตรหรือพร้อมเพย์ผ่าน Stripe (ช่องทางที่ร้านใช้ตอนนี้) หรือชำระด้วย PayPal เมื่อร้านเปิดช่องทางนี้: การชำระทำที่ผู้ให้บริการนั้น ร้านไม่เห็นเลขบัตรหรือรหัสผ่าน ร้านได้รับเลขรายการ ยอดเงิน และสถานะ</li>
-      <li>เมื่อสั่งซื้อออนไลน์: คำยืนยันว่าคุณซื้อในประเทศไทย และเวลาที่ยืนยัน · เมื่อชำระผ่าน Stripe: รหัสประเทศที่ออกบัตรและรหัสประเทศของที่อยู่เรียกเก็บเงิน ใช้ตรวจเงื่อนไขการขายและเรื่องภาษี ระบบของร้านไม่เก็บเลขบัตรหรือที่อยู่เรียกเก็บเงิน</li>
+      <li>เมื่อชำระผ่าน Stripe: รหัสประเทศที่ออกบัตรและรหัสประเทศของที่อยู่เรียกเก็บเงิน ใช้ทำบัญชีและเรื่องภาษี ระบบของร้านไม่เก็บเลขบัตรหรือที่อยู่เรียกเก็บเงิน · คำสั่งซื้อเก่าบางรายการมีคำยืนยันว่าคุณซื้อในประเทศไทยและเวลาที่ยืนยัน ที่ร้านเคยขอในช่วงเปิดร้าน</li>
       <li>เมื่อใช้กล่องผู้ช่วยตอบคำถาม: คำถามที่พิมพ์ ชื่อหน้าเว็บ เวลา และผลการตอบ ไม่ผูกกับบัญชีสมาชิก ระบบซ่อนอีเมลและเบอร์โทรที่พิมพ์ในคำถาม ร้านเก็บช่องทางติดต่อเฉพาะเมื่อคุณขอให้ร้านตอบและกดยินยอม ใช้เพื่อตอบคำถาม ปรับปรุงคำตอบ และวางแผนสินค้า เก็บไม่เกิน 24 เดือน</li>
       <li>เมื่อร้านเปิดช่องทาง Opn Payments (Omise) และคุณเลือกช่องทางนี้: เลขบัตร วันหมดอายุ และรหัสหลังบัตร กรอกในหน้าต่างของ Opn และส่งตรงไปที่ Opn ไม่ผ่านเว็บร้านและร้านไม่ได้เก็บ · ร้านได้รับเฉพาะรหัสรายการชำระ ผลการชำระ ยอดเงิน ประเภทช่องทาง และเลข 4 ตัวท้ายของบัตร (ถ้า Opn ส่งให้) · Opn ประมวลผลข้อมูลการชำระตามนโยบายความเป็นส่วนตัวของ Opn</li>
       <li>เมื่อส่งคำถามหรือแชตกับร้านที่หน้าสมาชิก: หัวข้อ ข้อความ ไฟล์ที่คุณแนบ เวลาที่ส่ง และคำตอบของร้าน</li>
@@ -87,6 +87,7 @@
         <li>The pages are served by GitHub Pages and use fonts from Google Fonts. When you open a page, these two providers receive your IP address and browser details, as is normal on the internet. The shop does not receive or keep these records.</li>
         <li>The request form and the seller form keep the contact details and the text you enter. A seller payout keeps the PromptPay or bank account number and the account name.</li>
         <li>The question helper keeps the question, page and time, with no link to your account. It hides e-mail addresses and phone numbers that you type. We keep these for up to 24 months.</li>
+        <li>The shop counts page views and steps such as add to cart and payment without cookies and without storing anything in your browser. It keeps only daily totals per page and item, for up to 25 months, never who you are. With Do Not Track or Global Privacy Control on, nothing is counted.</li>
         <li>You can download or delete your data on the member page. Contact the shop for other requests under the Thai Personal Data Protection Act.</li>
       </ul>
     </section>

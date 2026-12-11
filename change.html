@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://*.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>คำขอเปลี่ยนวัสดุหรือวิธีทำงาน — BIXBUILD</title>
+<meta name="description" content="แบบฟอร์มคำขอเปลี่ยนวัสดุหรือวิธีทำงาน ใช้คู่กับใบตรวจงาน · ตารางเดิมกับใหม่ เหตุผล ผลต่อราคา เวลา และการรับประกัน เอกสารแนบ และลำดับผู้ลงนาม · พิมพ์หรือบันทึกเป็น PDF ได้ฟรี">
+<meta name="theme-color" content="#0E1E3A">
+<meta property="og:title" content="คำขอเปลี่ยนวัสดุหรือวิธีทำงาน — BIXBUILD">
+<meta property="og:image" content="https://bixbuild.com/img/og.jpg">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="img/icon-32.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Kanit:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="shop.css">
+<link rel="stylesheet" href="page/change.css">
+<script src="util.js"></script><script src="region.js"></script><script src="data.js"></script><script src="mode.js"></script>
+<script src="app.js"></script>
+<link rel="stylesheet" href="nav.css">
+<link rel="canonical" href="https://bixbuild.com/change.html"><meta property="og:url" content="https://bixbuild.com/change.html"><meta name="twitter:card" content="summary_large_image"></head>
+<body>
+<a class="skip" href="#main">ข้ามไปเนื้อหา</a>
+<div id="hdr"></div><script src="nav.js"></script>
+<div class="demo" id="demo" hidden>โหมดทดลอง: ระบบสมาชิกยังไม่ได้ต่อกับหลังบ้าน ข้อมูลที่กรอกอยู่ในเบราว์เซอร์เครื่องนี้เท่านั้น</div>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="eyebrow">แบบฟอร์มใช้คู่กับใบตรวจงาน</span>
+    <h1>คำขอเปลี่ยน<em>วัสดุหรือวิธีทำงาน</em></h1>
+    <p>บันทึกสิ่งที่ขอเปลี่ยนจากแบบหรือข้อกำหนด เหตุผล และผลต่อราคา เวลา และการรับประกัน แล้วให้ผู้เกี่ยวข้องลงนามตามลำดับ · พิมพ์หรือบันทึกเป็น PDF ได้ฟรี</p>
+  </div>
+</header>
+
+<main class="wrap narrow" id="main">
+  <section class="sec cr-scr" id="about">
+    <div class="card pad cr-about">
+      <h2 class="kn cr-h">ใช้แบบฟอร์มนี้อย่างไร</h2>
+      <ol class="cr-how">
+        <li>ผู้รับจ้างกรอกรายการที่ขอเปลี่ยน เหตุผล และผลกระทบ แล้วแนบเอกสารประกอบ</li>
+        <li>พิมพ์หรือบันทึกเป็น PDF แล้วส่งให้ผู้ลงนามตามลำดับ: ผู้รับจ้าง วิศวกรหรือสถาปนิกผู้รับรอง ผู้ควบคุมงาน และเจ้าของงาน</li>
+        <li>เริ่มทำตามที่ขอเปลี่ยนเมื่อผู้ลงนามครบทุกคนแล้วเท่านั้น</li>
+      </ol>
+      <p class="note">BIXBUILD ให้แบบฟอร์มสำหรับบันทึกคำขอเท่านั้น ไม่ตรวจ ไม่รับรอง และไม่อนุมัติการเปลี่ยนแปลง · ชื่อและเลขใบอนุญาตของผู้รับรอง ผู้ใช้กรอกเอง · ตรวจสัญญาและกฎหมายที่ใช้กับงานนั้นก่อนเริ่มทำ</p>
+    </div>
+  </section>
+
+  <section class="sec cr-scr" id="acct">
+    <div class="card pad">
+      <div class="cr-top"><h2 class="kn cr-h">ที่เก็บคำขอนี้</h2><span class="pill gray" id="cr-state" role="status">เก็บในเครื่อง</span></div>
+      <div id="cr-acct"></div>
+      <div class="cr-conf" id="cr-conf" role="alertdialog" aria-labelledby="cr-conf-h" hidden>
+        <h3 class="kn" id="cr-conf-h" tabindex="-1">ฉบับในบัญชีถูกแก้จากที่อื่น</h3>
+        <p id="cr-conf-t">คำขอนี้ถูกบันทึกจากเครื่องอื่นหลังจากที่คุณเปิดในเครื่องนี้ เลือกว่าจะใช้ฉบับไหน</p>
+        <div class="cr-nav"><button class="b line sm" type="button" id="cr-use">ใช้ฉบับในบัญชี</button><button class="b pri sm" type="button" id="cr-over">บันทึกฉบับในเครื่องนี้ทับ</button></div>
+      </div>
+      <p class="note">ข้อมูลที่กรอกเก็บในเบราว์เซอร์เครื่องนี้ก่อน · กด บันทึกในบัญชี เพื่อเก็บในบัญชีสมาชิกและเปิดได้จากทุกเครื่อง · ลบคำขอที่เก็บในบัญชีได้ในรายการด้านบน · ล้างฟอร์ม ลบเฉพาะข้อมูลในเครื่องนี้ · <a href="privacy.html">นโยบายความเป็นส่วนตัว</a></p>
+    </div>
+  </section>
+
+  <p class="msg cr-scr" id="msg" role="status" tabindex="-1" hidden></p>
+
+  <form class="f card pad cr-scr" id="f-cr" novalidate>
+    <fieldset class="cr-fs">
+      <legend class="cr-lg">1. ข้อมูลงาน</legend>
+      <div class="g2 cr-2">
+        <label>เลขที่คำขอ (ไม่บังคับ)<input type="text" name="no" maxlength="30" placeholder="เช่น CR-001"></label>
+        <label>วันที่<input type="date" name="date" id="f-date"></label>
+      </div>
+      <label>โครงการหรืองาน<input type="text" name="project" id="f-project" maxlength="120" aria-describedby="e-project"></label>
+      <p class="hint bad cr-err" id="e-project" hidden></p>
+      <div class="g2 cr-2">
+        <label>สถานที่ (ไม่บังคับ)<input type="text" name="location" maxlength="120"></label>
+        <label>ผู้รับจ้าง<input type="text" name="contractor" maxlength="120" autocomplete="organization"></label>
+      </div>
+      <label>เจ้าของงานหรือผู้ว่าจ้าง<input type="text" name="employer" maxlength="120"></label>
+      <div class="g2 cr-2">
+        <label>ใบตรวจงานที่ใช้คู่กัน<select name="sheet" id="f-sheet"><option value="">ไม่ระบุ</option></select></label>
+        <label>ข้อหรือรายการในใบตรวจงาน (ไม่บังคับ)<input type="text" name="sheetItem" maxlength="120" placeholder="เช่น ข้อ 3"></label>
+      </div>
+      <label>งานตรวจที่บันทึกในบัญชี (ไม่บังคับ)<select name="link" id="f-link" aria-describedby="h-link"><option value="">ไม่ระบุ</option></select></label>
+      <p class="hint" id="h-link">เลือกงานที่บันทึกไว้ในบัญชี เพื่อให้คำขอนี้อ้างถึงงานตรวจนั้น · มีรายการเมื่อเข้าสู่ระบบ</p>
+      <fieldset class="cr-sub"><legend>ขอเปลี่ยนอะไร</legend>
+        <div class="cr-pick"><label><input type="radio" name="kind" value="mat" checked>วัสดุ</label><label><input type="radio" name="kind" value="work">วิธีทำงาน</label><label><input type="radio" name="kind" value="both">วัสดุและวิธีทำงาน</label></div>
+      </fieldset>
+    </fieldset>
+
+    <fieldset class="cr-fs">
+      <legend class="cr-lg">2. รายการที่ขอเปลี่ยน: เดิมกับใหม่</legend>
+      <p class="hint">กรอกตามแบบหรือข้อกำหนดของโครงการ เช่น ยี่ห้อ รุ่น ขนาด หรือขั้นตอน · ไม่เกิน 12 รายการ</p>
+      <div id="cr-rows" class="cr-rows"></div>
+      <p class="hint bad cr-err" id="e-rows" hidden></p>
+      <div class="cr-nav cr-l"><button class="b line sm" type="button" id="cr-add">เพิ่มรายการ</button></div>
+    </fieldset>
+
+    <fieldset class="cr-fs">
+      <legend class="cr-lg">3. เหตุผลที่ขอเปลี่ยน</legend>
+      <label>เหตุผล<textarea name="reason" rows="4" maxlength="1500" placeholder="เช่น ของตามแบบหาไม่ได้ในเวลาที่ต้องใช้"></textarea></label>
+    </fieldset>
+
+    <fieldset class="cr-fs">
+      <legend class="cr-lg">4. ผลกระทบ</legend>
+      <div class="g2 cr-2">
+        <label>ราคา<select name="costEff"><option value="">ไม่ระบุ</option><option value="up">เพิ่มขึ้น</option><option value="down">ลดลง</option><option value="same">ไม่เปลี่ยน</option><option value="tbd">ยังไม่ทราบ</option></select></label>
+        <label>จำนวนเงิน (ไม่บังคับ)<input type="text" name="costAmt" maxlength="40" inputmode="decimal" placeholder="เช่น 12,500 บาท"></label>
+      </div>
+      <div class="g2 cr-2">
+        <label>ระยะเวลาทำงาน<select name="timeEff"><option value="">ไม่ระบุ</option><option value="up">เพิ่มขึ้น</option><option value="down">ลดลง</option><option value="same">ไม่เปลี่ยน</option><option value="tbd">ยังไม่ทราบ</option></select></label>
+        <label>จำนวนวัน (ไม่บังคับ)<input type="text" name="timeDays" maxlength="20" inputmode="numeric" placeholder="เช่น 3 วัน"></label>
+      </div>
+      <div class="g2 cr-2">
+        <label>การรับประกัน<select name="warEff"><option value="">ไม่ระบุ</option><option value="same">ไม่เปลี่ยน</option><option value="change">เปลี่ยน</option><option value="tbd">ยังไม่ทราบ</option></select></label>
+        <label>รายละเอียดการรับประกัน (ไม่บังคับ)<input type="text" name="warNote" maxlength="300"></label>
+      </div>
+    </fieldset>
+
+    <fieldset class="cr-fs">
+      <legend class="cr-lg">5. เอกสารแนบ</legend>
+      <p class="hint">ติ๊กเอกสารที่แนบไปกับฉบับพิมพ์ · หน้านี้ไม่รับไฟล์</p>
+      <div class="cr-att">
+        <label class="ck"><input type="checkbox" name="att" value="calc"><span>รายการคำนวณ</span></label>
+        <label class="ck"><input type="checkbox" name="att" value="draw"><span>แบบเปรียบเทียบเดิมกับใหม่</span></label>
+        <label class="ck"><input type="checkbox" name="att" value="cat"><span>แคตตาล็อกหรือข้อมูลผลิตภัณฑ์</span></label>
+        <label class="ck"><input type="checkbox" name="att" value="test"><span>ผลทดสอบ</span></label>
+      </div>
+      <label>เอกสารอื่น (ไม่บังคับ)<input type="text" name="attOther" maxlength="120"></label>
+    </fieldset>
+
+    <fieldset class="cr-fs">
+      <legend class="cr-lg">6. ผู้รับรองการเปลี่ยนแปลง</legend>
+      <p class="hint">วิศวกรหรือสถาปนิกที่ตรวจและลงนามรับรองคำขอนี้ · กรอกตามใบอนุญาตของผู้รับรอง ร้านไม่ตรวจข้อมูลนี้</p>
+      <label>ชื่อผู้รับรอง<input type="text" name="certName" maxlength="120"></label>
+      <label>ประเภทใบอนุญาต<input type="text" name="licType" maxlength="120" list="lic-types"></label>
+      <datalist id="lic-types"><option value="ใบอนุญาตประกอบวิชาชีพวิศวกรรมควบคุม"><option value="ใบอนุญาตประกอบวิชาชีพสถาปัตยกรรมควบคุม"></datalist>
+      <div class="g2 cr-2">
+        <label>เลขที่ใบอนุญาต<input type="text" name="licNo" maxlength="40"></label>
+        <label>ใช้ได้ถึงวันที่<input type="date" name="licExp" id="f-licExp" aria-describedby="w-lic"></label>
+      </div>
+      <p class="hint bad" id="w-lic" hidden>วันที่ใบอนุญาตใช้ได้ถึง อยู่ก่อนวันที่ของคำขอ · ตรวจกับผู้รับรองอีกครั้ง</p>
+    </fieldset>
+
+    <fieldset class="cr-fs">
+      <legend class="cr-lg">7. ผู้ลงนามตามลำดับ</legend>
+      <p class="hint">ฉบับพิมพ์มีช่องลงนาม ความเห็น และวันที่ ของแต่ละคน เรียงตามลำดับนี้</p>
+      <ol class="cr-order">
+        <li><label>ผู้รับจ้าง (ผู้เสนอ)<input type="text" name="signContractor" maxlength="120" placeholder="ชื่อผู้ลงนาม (ไม่บังคับ)"></label></li>
+        <li><span class="cr-ol">วิศวกรหรือสถาปนิกผู้รับรอง</span><span class="hint" id="cr-cert-same">ใช้ชื่อจากข้อ 6</span></li>
+        <li><label>ผู้ควบคุมงาน<input type="text" name="signSupervisor" maxlength="120" placeholder="ชื่อผู้ลงนาม (ไม่บังคับ)"></label></li>
+        <li><label>เจ้าของงานหรือผู้ว่าจ้าง (ผู้อนุมัติ)<input type="text" name="signOwner" maxlength="120" placeholder="ชื่อผู้ลงนาม (ไม่บังคับ)"></label></li>
+      </ol>
+    </fieldset>
+
+    <div class="cr-nav cr-act">
+      <button class="b line" type="button" id="cr-new">ล้างฟอร์ม</button>
+      <button class="b line" type="button" id="cr-view" aria-controls="cr-print" aria-expanded="false">ดูฉบับพิมพ์</button>
+      <button class="b line" type="button" id="cr-save">บันทึกในบัญชี</button>
+      <button class="b pri" type="button" id="cr-pdf">พิมพ์หรือบันทึกเป็น PDF</button>
+    </div>
+    <p class="note cr-m0">พิมพ์ฟอร์มเปล่าได้ เพื่อกรอกด้วยมือ · ในหน้าต่างพิมพ์ เลือก บันทึกเป็น PDF เพื่อได้ไฟล์</p>
+  </form>
+
+  <section class="cr-print" id="cr-print" aria-label="ฉบับพิมพ์" hidden></section>
+</main>
+
+<footer class="cr-scr">
+  <div class="wrap">
+    <p>แบบฟอร์มนี้ใช้บันทึกคำขอเท่านั้น ไม่แทนแบบ ข้อกำหนด สัญญา หรือการตรวจและรับรองโดยผู้มีใบอนุญาต</p>
+    <p>© <span id="yr"></span> BIXBUILD</p>
+  </div>
+</footer>
+
+<script src="page/change.js"></script>
+<script src="cart.js"></script>
+<script src="extras.js"></script>
+</body>
+</html>

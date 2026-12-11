@@ -1503,7 +1503,8 @@
   $("editBtn").addEventListener("click", function () {
     setEdit(!editing);
   });
-  /* 14 Nov 2026 (คำสั่งเจ้าของ): บันทึกข้อมูลที่กรอกแยกตามงาน · เก็บในเบราว์เซอร์ของเครื่องนี้ (localStorage) ไม่ส่งขึ้นเซิร์ฟเวอร์
+  /* 14 Nov 2026 (คำสั่งเจ้าของ): บันทึกข้อมูลที่กรอกแยกตามงาน · เก็บในเบราว์เซอร์ของเครื่องนี้ (localStorage)
+     11 Dec 2026 (07a wave 3): หน้านี้ไม่ส่งงานขึ้นเซิร์ฟเวอร์เอง งานถูกส่งไปเก็บในบัญชีเฉพาะเมื่อสมาชิกกด เก็บในบัญชี ที่หน้าสมาชิก (member.js jobSync)
      เก็บ: ค่าในฟอร์มด้านบน + ข้อความในช่องกรอก + ช่องติ๊ก + ค่าที่เลือก ของเอกสารที่สร้างแล้ว · เปิดงาน = ตั้งฟอร์ม สร้างเอกสารใหม่ แล้วเติมข้อมูลกลับตามลำดับช่อง */
   var JOBK = "build_doc_jobs", jobPending = null, JOBF = ["sheet", "lang1", "lang2", "c1", "c2",
     "stdName", "project", "detail",
@@ -1591,7 +1592,13 @@
     // 24 Nov 2026: a job of the same name that this visit did not open or save is not replaced without a question
     if (j[name] && !jobMine[name] && !window.confirm("มีงานชื่อ " + name + " อยู่แล้ว บันทึกทับหรือไม่")) return;
     jobMine[name] = 1;
-    j[name] = { at: Date.now(), form: form, doc: jobSnap() };
+    // 11 Dec 2026 (07a wave 3, group M): the account link of the job stays (sid, ver, syncAt, acct, own, photos). A job
+    // kept in the account then shows รอส่ง on the member page, which sends it (member.js jobSync).
+    var keep = j[name] || {}, nj = { at: Date.now(), form: form, doc: jobSnap() };
+    ["sid", "ver", "syncAt", "acct", "own", "photos"].forEach(function (x) {
+      if (keep[x] !== undefined) nj[x] = keep[x];
+    });
+    j[name] = nj;
     try {
       localStorage.setItem(JOBK, JSON.stringify(j));
     } catch (e) {
@@ -1600,6 +1607,7 @@
     }
     jobsList();
     $("jobPick").value = name;
+    if (nj.acct) say("บันทึกในเครื่องนี้แล้ว · งานนี้เก็บในบัญชีด้วย ฉบับใหม่จะส่งไปเมื่อเปิดหน้าสมาชิก เมนู งานที่บันทึก");
     btn.textContent = "บันทึกแล้ว";
     setTimeout(function () {
       btn.textContent = "บันทึกงานนี้";
@@ -1644,7 +1652,24 @@
       say("เลือกงานที่บันทึกไว้ก่อน", true);
       return;
     }
-    if (!window.confirm("ลบงาน " + k + " ออกจากเครื่องนี้ ลบแล้วกู้คืนไม่ได้")) return;
+    // 11 Dec 2026 (07a wave 3, group M): a job kept in the account stays there (delete it on the member page)
+    // (group M review) each fixed text goes through I18N_TR, so the English page asks in English; the job name stays as typed
+    var TJ = window.I18N_TR || function (x) {
+      return x;
+    };
+    // (group M review 2) site photos of this job that still wait to be sent (build_photo_q, member.js) are not deleted
+    // here: the member page sends them to their account job, or lists them with a reason and a delete button
+    var nq = 0;
+    try {
+      nq = (JSON.parse(localStorage.getItem("build_photo_q") || "[]") || []).filter(function (x) {
+        return x && x.k === k;
+      }).length;
+    } catch (e) {
+      nq = 0;
+    }
+    if (!window.confirm(TJ("ลบงานนี้ออกจากเครื่องนี้ ลบแล้วกู้คืนไม่ได้") + ": " + k + (j[k].sid ? " · "
+      + TJ("ฉบับที่เก็บในบัญชียังอยู่ ลบได้ที่หน้าสมาชิก เมนู งานที่บันทึก") : "") + (nq ? " · "
+        + TJ("งานนี้มีรูปหน้างานที่ยังรอส่ง รูปยังไม่ถูกลบ ดูหรือลบได้ที่หน้าสมาชิก เมนู งานที่บันทึก") : ""))) return;
     delete j[k];
     try {
       localStorage.setItem(JOBK, JSON.stringify(j));

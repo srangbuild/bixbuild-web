@@ -44,14 +44,14 @@
   <section id="pick">
     <div class="head"><h2>คุณเป็นแบบไหน</h2><p class="lead">แตะ 1 แบบ ราคาและวิธีซื้อจะแสดงด้านล่าง</p></div>
     <div class="pk-who" role="tablist" aria-label="คุณเป็นแบบไหน">
-      <a class="card" href="#one" role="tab" aria-controls="one"><img src="img/ui/plan-1.svg" width="240" height="170" alt=""><b>ทำงานเดียว</b><span>ซื้อทีละใบ หรือเป็นชุด</span><i><small>เริ่มต้น</small> <span data-p="sheet"></span></i></a>
-      <a class="card" href="#plan" role="tab" aria-controls="plan"><img src="img/ui/use-3.svg" width="240" height="170" alt=""><b>คนเดียว หลายงาน</b><span>แผนรายปี บุคคล</span><i><span data-p="plan"></span></i></a>
-      <a class="card" href="#b2b" role="tab" aria-controls="b2b"><img src="img/ui/plan-2.svg" width="240" height="170" alt=""><b>บริษัท</b><span>5 คนขึ้นไป</span><i><span data-p="b2b"></span></i></a>
-      <a class="card" href="#b2g" role="tab" aria-controls="b2g"><img src="img/ui/plan-3.svg" width="240" height="170" alt=""><b>หน่วยงานรัฐ</b><span>จัดซื้อตามระเบียบ</span><i><span data-p="b2g"></span></i></a>
+      <a class="card" href="#one" role="tab" id="tab-one" aria-controls="one" aria-selected="true"><img src="img/ui/plan-1.svg" width="240" height="170" alt=""><b>ทำงานเดียว</b><span>ซื้อทีละใบ หรือเป็นชุด</span><i><span data-p="sheet"></span></i></a>
+      <a class="card" href="#plan" role="tab" id="tab-plan" aria-controls="plan" aria-selected="false"><img src="img/ui/use-3.svg" width="240" height="170" alt=""><b>คนเดียว หลายงาน</b><span>แผนรายปี บุคคล</span><i><span data-p="plan"></span></i></a>
+      <a class="card" href="#b2b" role="tab" id="tab-b2b" aria-controls="b2b" aria-selected="false"><img src="img/ui/plan-2.svg" width="240" height="170" alt=""><b>บริษัท</b><span data-p="min">5 คนขึ้นไป</span><i><span data-p="b2b"></span></i></a>
+      <a class="card" href="#b2g" role="tab" id="tab-b2g" aria-controls="b2g" aria-selected="false"><img src="img/ui/plan-3.svg" width="240" height="170" alt=""><b>หน่วยงานรัฐ</b><span>จัดซื้อตามระเบียบ</span><i><span data-p="b2g"></span></i></a>
     </div>
   </section>
 
-  <section id="one" class="pk-pane">
+  <section id="one" class="pk-pane" role="tabpanel" aria-labelledby="tab-one" tabindex="-1">
     <div class="head"><h2>ทำงานเดียว</h2><p class="lead">ซื้อครั้งเดียว เป็นของคุณตลอดไป</p></div>
     <div class="pk-two">
       <a class="card" href="sheets.html#list"><h3>ใบเดี่ยว</h3><p>ต้องใช้ 1–3 ใบ สำหรับงานเดียว</p><b data-p="sheet2"></b><span class="b pri">เลือกใบ</span></a>
@@ -59,7 +59,7 @@
     </div>
     <p><a href="guide.html">ไม่แน่ใจว่าใช้ใบไหน ดูแผนผังงาน</a></p>
   </section>
-  <section id="plan" class="pk-pane">
+  <section id="plan" class="pk-pane" role="tabpanel" aria-labelledby="tab-plan" tabindex="-1">
     <div class="head"><h2>แผนรายปี บุคคล</h2><p class="lead">ทุกใบตรวจงานที่ร้านเปิดใช้ สำหรับคุณคนเดียว 1 ปี</p></div>
     <div class="pk-card">
       <div id="plan-pics"></div>
@@ -95,8 +95,8 @@
     </div></details>
   </section>
 
-  <section id="b2b" class="pk-pane">
-    <div class="head"><h2>แผนบริษัท</h2><p class="lead">แผนรายปีให้ผู้ใช้ที่บริษัทระบุชื่อ อย่างน้อย 5 คน · ชื่อบริษัทอยู่ในใบเสนอราคาและใบเสร็จ</p></div>
+  <section id="b2b" class="pk-pane" role="tabpanel" aria-labelledby="tab-b2b" tabindex="-1">
+    <div class="head"><h2>แผนบริษัท</h2><p class="lead"><span>แผนรายปีให้ผู้ใช้ที่บริษัทระบุชื่อ</span> <span data-p="min">5 คนขึ้นไป</span> · <span>ชื่อบริษัทอยู่ในใบเสนอราคาและใบเสร็จ</span></p></div>
     <div class="card pk-seat" data-kind="b2b"><div class="pk-sn"><label for="seat-b2b">จำนวนผู้ใช้</label><input id="seat-b2b" type="range" min="5" max="100" step="1" value="5"><output>5</output></div><p class="pk-quick"><button type="button" class="b line sm" data-n="5">5 <span>คน</span></button> <button type="button" class="b line sm" data-n="10">10 <span>คน</span></button> <button type="button" class="b line sm" data-n="25">25 <span>คน</span></button> <button type="button" class="b line sm" data-n="50">50 <span>คน</span></button></p><p class="pk-sum"><b></b> <span>ต่อปี</span> <small><span>ต่อคน</span> <i></i></small></p><a class="b pri" href="request.html">ขอใบเสนอราคา</a></div>
     <ol class="use4 pk-st">
       <li><img src="img/ui/sell-1.svg" width="240" height="170" alt="" loading="lazy"><b>ขอใบเสนอราคา</b><span>ระบุจำนวนผู้ใช้ ชื่อบริษัท และผู้ติดต่อ</span></li>
@@ -107,14 +107,14 @@
     </ol>
   </section>
 
-  <section id="b2g" class="pk-pane">
+  <section id="b2g" class="pk-pane" role="tabpanel" aria-labelledby="tab-b2g" tabindex="-1">
     <div class="head"><h2>แผนหน่วยงานรัฐ</h2><p class="lead">ราคาคงที่ 1 ปี · ไม่เก็บเงินล่วงหน้า · ไม่ต่ออายุเอง</p></div>
     <div class="card pk-seat" data-kind="b2g"><div class="pk-sn"><label for="seat-b2g">จำนวนผู้ใช้</label><input id="seat-b2g" type="range" min="5" max="100" step="1" value="5"><output>5</output></div><p class="pk-quick"><button type="button" class="b line sm" data-n="5">5 <span>คน</span></button> <button type="button" class="b line sm" data-n="10">10 <span>คน</span></button> <button type="button" class="b line sm" data-n="25">25 <span>คน</span></button> <button type="button" class="b line sm" data-n="50">50 <span>คน</span></button></p><p class="pk-sum"><b></b> <span>ต่อปี</span> <small><span>ต่อคน</span> <i></i></small></p><a class="b pri" href="request.html">ขอใบเสนอราคา</a></div>
     <ol class="use4 pk-st">
-      <li><img src="img/ui/sell-1.svg" width="240" height="170" alt="" loading="lazy"><b>ขอใบเสนอราคา</b><span>หน่วยงานใช้ประกอบการจัดซื้อ และเลือกวิธีจัดซื้อเองตามระเบียบ</span></li>
-      <li><img src="img/ui/use-2.svg" width="240" height="170" alt="" loading="lazy"><b>ใบสั่งซื้อหรือสัญญา และรายชื่อผู้ใช้</b><span>ผู้ใช้ทุกคนสมัครสมาชิกด้วยอีเมลนั้นก่อน</span></li>
-      <li><img src="img/ui/use-1.svg" width="240" height="170" alt="" loading="lazy"><b>ร้านเปิดสิทธิ์และส่งใบส่งมอบงาน</b><span>ใบตรวจงานมีช่องผู้ควบคุมงานและกรรมการตรวจรับ</span></li>
-      <li><img src="img/ui/sell-4.svg" width="240" height="170" alt="" loading="lazy"><b>ใบแจ้งหนี้หลังตรวจรับ</b><span>โอนเข้าบัญชีชื่อผู้ขาย · ปีถัดไปจัดซื้อรอบใหม่</span></li>
+      <li><img src="img/ui/pkg-b2g-1.svg" width="240" height="170" alt="" loading="lazy"><b>ขอใบเสนอราคา</b><span>หน่วยงานใช้ประกอบการจัดซื้อ และเลือกวิธีจัดซื้อเองตามระเบียบ</span></li>
+      <li><img src="img/ui/pkg-b2g-2.svg" width="240" height="170" alt="" loading="lazy"><b>ใบสั่งซื้อหรือสัญญา และรายชื่อผู้ใช้</b><span>ผู้ใช้ทุกคนสมัครสมาชิกด้วยอีเมลนั้นก่อน</span></li>
+      <li><img src="img/ui/pkg-b2g-3.svg" width="240" height="170" alt="" loading="lazy"><b>ร้านเปิดสิทธิ์และส่งใบส่งมอบงาน</b><span>ใบตรวจงานมีช่องผู้ควบคุมงานและกรรมการตรวจรับ</span></li>
+      <li><img src="img/ui/pkg-b2g-4.svg" width="240" height="170" alt="" loading="lazy"><b>ใบแจ้งหนี้หลังตรวจรับ</b><span>โอนเข้าบัญชีชื่อผู้ขาย · ปีถัดไปจัดซื้อรอบใหม่</span></li>
     </ol>
   </section>
 

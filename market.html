@@ -41,9 +41,15 @@
 
 <main class="wrap" id="main">
   <section id="list">
-    <div class="head"><h2>สินค้าฝากขาย</h2><p class="lead" id="lead"></p></div>
-    <div class="chips" id="chips" role="group" aria-label="กรองตามประเภท" style="margin:0 0 14px"></div>
+    <div class="head"><h2>สินค้าฝากขาย</h2><a class="b line sm" id="mk-sell" href="member.html#sell">ลงขายกับเรา</a><p class="lead" id="lead"></p></div>
+    <form class="f g2 mk-tools" id="tools" role="search" novalidate hidden>
+      <label>ค้นหา<input type="search" id="mq" name="q" maxlength="60" placeholder="ชื่อสินค้า หรือรหัส เช่น M-001" autocomplete="off"></label>
+      <label>เรียง<select id="msort" name="sort"><option value="new">ใหม่ล่าสุด</option><option value="price-asc">ราคาน้อยไปมาก</option><option value="price-desc">ราคามากไปน้อย</option><option value="name">ชื่อสินค้า ก–ฮ</option></select></label>
+    </form>
+    <div class="chips mk-chips" id="chips" role="group" aria-label="กรองตามหมวด" hidden></div>
+    <p class="note mk-count" id="count" role="status" aria-live="polite"></p>
     <div class="grid g3" id="cards"></div>
+    <div class="mk-empty" id="mkempty" hidden></div>
   </section>
 
   <section id="sell">
@@ -81,6 +87,7 @@
     <form class="f card pad" id="f-cs" novalidate>
       <div class="g2"><label>ชื่อผู้ฝากขาย (บุคคลหรือบริษัท)<input type="text" name="name" maxlength="80" autocomplete="name" required></label><label>อีเมล<input type="email" name="email" maxlength="120" autocomplete="email" inputmode="email" required></label></div>
       <div class="g2"><label>โทรศัพท์หรือ LINE ID (ไม่บังคับ)<input type="text" name="contact" maxlength="80"></label><label>ประเภทสินค้า<select name="kind" required><option value="">เลือกประเภท</option><option>โปรแกรม</option><option>หนังสือ</option><option>อีบุ๊ก</option><option>เทมเพลตหรือไฟล์</option><option>คอร์สหรือคลิปสอน</option><option>อื่น ๆ</option></select></label></div>
+      <label>หมวดในร้าน (ไม่บังคับ)<select name="cat"><option value="">ให้ร้านเลือกตามประเภทสินค้า</option><option value="sheets-forms">ใบตรวจและแบบฟอร์ม</option><option value="calc-tools">เครื่องมือคำนวณ</option><option value="courses">คอร์สและคลิปสอน</option><option value="templates">เทมเพลตและไฟล์</option><option value="software">โปรแกรม</option><option value="other">อื่น ๆ</option></select></label>
       <label>ชื่อสินค้า<input type="text" name="title" maxlength="120" required></label>
       <label>รายละเอียด: ใช้ทำอะไร เหมาะกับใคร รูปแบบไฟล์ จำนวนหน้า หรือระบบที่รองรับ (20–2000 ตัวอักษร)<textarea name="desc" rows="5" maxlength="2000" required></textarea></label>
       <div class="g2"><label>ราคาขายที่ต้องการ (บาท)<input type="number" name="price" min="0" max="1000000" step="1" inputmode="numeric"></label><label>ลิงก์ตัวอย่างหรือหน้าสินค้าเดิม (ไม่บังคับ)<input type="url" name="url" maxlength="300" placeholder="https://"></label></div>

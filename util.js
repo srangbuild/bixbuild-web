@@ -34,4 +34,15 @@
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   };
+  /* 11 Dec 2026 (SOCIAL-SYNC-01): the Thai site shows the Thai channels (SITE.links). Every other language shows the
+     global channels (SITE.linksEn). A channel with no address is not shown. */
+  window.siteLinks = function () {
+    var S = window.SITE || {}, l = "th";
+    try {
+      l = String(localStorage.getItem("build_lang") || "th").slice(0, 2);
+    } catch (e4) {
+      l = "th";
+    }
+    return (l !== "th" && S.linksEn) || S.links || {};
+  };
 })();

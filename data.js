@@ -12,18 +12,28 @@ window.SITE = {
     "ga4": ""
   },
   "links": {
-    "tiktok": "https://www.tiktok.com/@srang.build",
+    "tiktok": "https://www.tiktok.com/@bixbuildthai",
     "youtube": "https://www.youtube.com/@srangbuild",
     "facebook": "https://www.facebook.com/profile.php?id=61594517382694",
-    "instagram": "https://www.instagram.com/srang.build/",
-    "x": "https://x.com/srangbuid",
+    "instagram": "https://www.instagram.com/bixbuildthai/",
+    "x": "https://x.com/bixbuildth",
     "line": "https://line.me/R/ti/p/@028bxspq",
     "lineId": "@028bxspq",
-    "email": "srang.build@gmail.com",
-    "naihang": "",
-    "threads": "https://www.threads.net/@srang.build",
+    "email": "contact@bixbuild.com",
     "spotify": ""
   },
+  "linksEn": {
+    "tiktok": "https://www.tiktok.com/@bixbuild",
+    "youtube": "https://www.youtube.com/@bixbuildhq",
+    "facebook": "",
+    "instagram": "https://www.instagram.com/bixbuildhq/",
+    "x": "https://x.com/bixbuild",
+    "line": "https://line.me/R/ti/p/@028bxspq",
+    "lineId": "@028bxspq",
+    "email": "contact@bixbuild.com",
+    "spotify": ""
+  },
+  "mediaCovers": false,
   "announce": {
     "on": false,
     "text": "",
@@ -727,11 +737,6 @@ window.SITE = {
       "title": "อัลบั้ม เรื่องที่คนไม่เล่า",
       "text": "10 เพลงจาก 10 ตอน · รวมอัลบั้ม 30 ม.ค. 2027",
       "url": ""
-    },
-    {
-      "title": "นายห้าง AI Network",
-      "text": "เพจเพลงของคนทำงาน",
-      "url": ""
     }
   ],
   "faq": [
@@ -916,7 +921,7 @@ window.SITE = {
     "docFactor": 1.5,
     "edFactor": 1.5,
     "deliver": "doc",
-    "thOnly": true
+    "thOnly": false
   },
   "sheetsNext": [
     "งานรั้วและประตูรั้ว",
@@ -1035,7 +1040,7 @@ window.SITE = {
         "F-10",
         "F-05"
       ],
-      "price": "เริ่มต้น ฿59",
+      "price": "ใบตรวจงาน ฿99–149 · ใบบันทึกทดสอบ ฿59",
       "status": "เปิดขายแล้ว",
       "url": "",
       "page": "sheets.html#list",
@@ -1161,7 +1166,7 @@ window.SITE = {
       ],
       "price": 1390,
       "sale": true,
-      "priceU": 1990
+      "priceU": 2090
     },
     {
       "id": "B-RN",
@@ -1548,8 +1553,8 @@ window.SITE = {
       "q": "จ่ายเงินช่องทางไหนได้บ้าง",
       "qEn": "How can I pay",
       "k": "จ่ายเงิน ชำระเงิน โอนเงิน พร้อมเพย์ บัตรเครดิต เครดิต เดบิต ทรูมันนี่ truemoney promptpay สลิป จ่ายได้",
-      "a": "หน้าชำระเงินแสดงทุกช่องทางที่เปิดอยู่ ตอนนี้โอนผ่านพร้อมเพย์แล้วแนบสลิปได้ ช่องทางบัตรและกระเป๋าเงินออนไลน์จะแสดงเมื่อร้านเปิดใช้งานจริง",
-      "aEn": "The payment page shows every open method. You can pay by PromptPay and upload the slip. Card and e-wallet options show when the shop turns them on.",
+      "a": "ตอนนี้ชำระด้วยบัตรเครดิตหรือเดบิต ทั้งบัตรไทยและต่างประเทศ ผ่าน Stripe ผู้ให้บริการรับชำระเงินที่ได้รับอนุญาต เลขบัตรไม่ผ่านเว็บร้าน ชำระแล้วเปิดใช้ได้ทันที ตอนนี้ยังไม่รับโอนเงินแล้วแนบสลิป",
+      "aEn": "You pay by credit or debit card, Thai or foreign, through Stripe, a licensed payment provider. The card number never passes through the shop's site. Access opens as soon as you pay. Bank transfer with a slip is not open now.",
       "href": "cart.html"
     },
     {
@@ -1687,13 +1692,13 @@ window.SITE = {
       "q": "ติดต่อร้านอย่างไร",
       "qEn": "How do I contact the shop",
       "k": "ติดต่อ ไลน์ร้าน แอดมิน คุยกับคน เบอร์โทร อีเมลร้าน line id",
-      "a": "ติดต่อทาง LINE หรืออีเมล srang.build@gmail.com สมาชิกส่งคำถามได้ที่เมนูถามร้าน ร้านตอบภายใน 2 วันทำการ",
-      "aEn": "Use LINE or e-mail srang.build@gmail.com. Members can also use Ask the shop. The shop replies within 2 working days.",
+      "a": "ติดต่อทาง LINE หรืออีเมล contact@bixbuild.com สมาชิกส่งคำถามได้ที่เมนูถามร้าน ร้านตอบภายใน 2 วันทำการ",
+      "aEn": "Use LINE or e-mail contact@bixbuild.com. Members can also use Ask the shop. The shop replies within 2 working days.",
       "href": "member.html#ask"
     }
   ],
-  "termsDate": "30 พ.ย. 2026",
-  "privacyDate": "6 ธ.ค. 2026",
+  "termsDate": "11 ธ.ค. 2026",
+  "privacyDate": "11 ธ.ค. 2026",
   "scope": "3ed",
   "plans": [
     {

@@ -103,7 +103,7 @@
     })();
   /* Full dictionary English -> this language, built by the back end (i18nBuildAll) and fetched once a day. Kept in this browser only. */
   var EV = window.EnVar ? window.EnVar.cur() : "US", LOC = window.REGION ? window.REGION.loc(LANG) : LANG; /* 3 Nov 2026: English of the US or the UK */
-  var I18N_VER = "20261206a"; /* change this when the dictionaries change, so a returning visitor gets them at once */
+  var I18N_VER = "20261211a"; /* change this when the dictionaries change, so a returning visitor gets them at once */
   var FULL = {}, FIX = (window.I18N_FIX || {})[LANG] || {}; /* 2 Nov 2026: corrections by reviewers per language (i18n-fix.js) win over the machine dictionary */
   (function () {
     if (LANG === "en") return;
@@ -174,7 +174,7 @@
       ask().then(end, end);
     });
   }
-  var BRAND = /^(BIXBUILD|BX|BUILD|BUILD TH|TH|สร้าง \| BUILD TH|นายห้าง AI)$/; /* 2 Nov 2026: brand words are never translated (5 Dec 2026: + BIXBUILD, BX; 6 Dec 2026: the old words stay only as a guard, because receipts and pages from the back end can still carry the old name until it is switched) */
+  var BRAND = /^(BIXBUILD|BX|BUILD|BUILD TH|TH)$/; /* 2 Nov 2026: brand words are never translated (5 Dec 2026: + BIXBUILD, BX; 6 Dec 2026: the old words stay only as a guard, because receipts and pages from the back end can still carry the old name until it is switched) */
   var KEEP_EN = /^(Standards in Your Hands|Standards in|Your Hands)$/; /* 5 Dec 2026: the slogan stays English until a checked translation is in FIX */
   /* 2 Nov 2026: text with no entry in the dictionaries (knowledge pages, new text, text with a number in it) is sent to the back end once, translated from Thai, checked, and kept in this browser */
   var EXTRA = {}, extraKey = "build_trx2_" + LANG, NEED = {}, needTimer = 0, extraBusy = 0, TRIED = {};
@@ -207,9 +207,9 @@
     var st = document.createElement("style");
     st.textContent = "#i18n-pg{position:fixed;z-index:2147483000;top:0;left:0;right:0;pointer-events:none;font:600 13px/1 system-ui,-apple-system,'Segoe UI',sans-serif}"
       + "#i18n-pg i{display:block;height:3px;width:0;background:#F0A020;box-shadow:0 0 6px rgba(240,160,32,.6);transition:width .35s ease}"
-      + "#i18n-pg b{position:absolute;top:8px;inset-inline-end:10px;background:#0E1E3A;color:#fff;border-radius:999px;padding:6px 10px;box-shadow:0 4px 14px rgba(14,30,58,.3);font-weight:600;letter-spacing:.02em}"
+      + "#i18n-pg b{position:fixed;bottom:14px;inset-inline-start:14px;background:#0E1E3A;color:#fff;border-radius:999px;padding:6px 10px;box-shadow:0 4px 14px rgba(14,30,58,.3);font-weight:600;letter-spacing:.02em}"
       + "#i18n-pg b:before{content:'';display:inline-block;width:10px;height:10px;margin-inline-end:6px;vertical-align:-1px;border:2px solid rgba(255,255,255,.35);border-top-color:#F0A020;border-radius:50%;animation:i18npg .8s linear infinite}"
-      + "@media (max-width:760px){#i18n-pg b{top:70px}}" /* 30 Nov 2026: on a phone the chip was over the cart and the menu button */
+      + "@media print{#i18n-pg{display:none}}" /* 11 Dec 2026 (FIX-S20): the chip sits at the bottom corner, away from the header buttons (it was over Member) */
       + "@keyframes i18npg{to{transform:rotate(360deg)}}"
       + "#i18n-pg.out{opacity:0;transition:opacity .4s ease}@media (prefers-reduced-motion:reduce){#i18n-pg i,#i18n-pg.out{transition:none}#i18n-pg b:before{animation:none}}";
     document.head.appendChild(st);
@@ -266,6 +266,10 @@
     PG.bar.style.width = pc + "%";
     PG.txt.textContent = String(LANG).toUpperCase() + " " + pc + "%";
     PG.el.setAttribute("aria-valuenow", String(pc));
+    clearTimeout(PG.stall); /* 11 Dec 2026 (R3-05): a slow back end no longer leaves the chip on the page; the work goes on */
+    PG.stall = setTimeout(function () {
+      if (PG.el && PG.total - PG.done > 0) PG.el.className = "out";
+    }, 12000);
   }
   function pgAdd(n) {
     PG.total += n;
@@ -333,7 +337,7 @@
     }
   }
   /* A label beside the brand name ("Cart — BIXBUILD") is translated alone. A brand name inside a sentence stays in the sentence: the back end writes it in Latin letters and the translator keeps it. */
-  var BRAND_IN = /(BIXBUILD|สร้าง\s*\|\s*BUILD TH|นายห้าง AI)/, BRAND_SEP = /(^|[—–·:|]\s*)(BIXBUILD|สร้าง\s*\|\s*BUILD TH|นายห้าง AI)(\s*[—–·:|]|\s*$)/; /* 5 Dec 2026: + BIXBUILD */
+  var BRAND_IN = /(BIXBUILD|BUILD TH)/, BRAND_SEP = /(^|[—–·:|]\s*)(BIXBUILD|BUILD TH)(\s*[—–·:|]|\s*$)/; /* 5 Dec 2026: + BIXBUILD */
   function tr(raw) { /* English: the result, and text already in English, take the spelling and terms of the chosen country */
     var v = tr0(raw);
     if (LANG !== "en" || !window.EnVar) return v;
@@ -549,7 +553,7 @@
     } catch (e) {}
       if (at && ver === I18N_VER && Date.now() - at < 864e5) return;
     TRXP = true;
-    pgAdd(PG_TRX);
+    if (LANG !== "en") pgAdd(PG_TRX); /* 11 Dec 2026: English is in the page already; its refresh runs without the progress chip */
     var take = function (map) {
       var n = 0;
       Object.keys(map).forEach(function (k) {
@@ -577,7 +581,7 @@
     };
     var end = function () {
       TRXP = false;
-      pgDone(PG_TRX);
+      if (LANG !== "en") pgDone(PG_TRX);
     };
     if (LANG === "en" || (at && ver === I18N_VER)) {
       ask().then(end, end);

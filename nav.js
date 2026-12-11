@@ -145,7 +145,7 @@
       return isUrl(x.url) || (x.page && !/^request\.html/.test(x.page));
     }) ? { t: "บริการ", e: "Services", i: ["index.html", "service"] } : null,
     hasSheets ? {
-      t: "ร้านฝากขาย",
+      t: "ตลาด", // 7 Dec 2026 (D8): the owner named the seller area "ตลาด" (before: ร้านฝากขาย)
       e: "Marketplace",
       sub: [["market.html", "list", "ซื้อ โปรแกรม หนังสือ ไฟล์", "Buy programs, books and files",
         "shop",
@@ -153,8 +153,9 @@
           "ฝากขายกับเรา",
           "Sell with us", "sell", "ส่งใบสมัคร ร้านตอบใน 3 วันทำการ", "Reply in 3 working days"]].concat(logged
             ? [["member.html", "sell", "ยอดขายของฉัน", "My sales", "coin",
-              "สำหรับผู้ขายที่สมัครแล้ว",
-              "For sellers"]] : [])
+              // 7 Dec 2026 (SL-09): the page now opens for every member (a non-seller sees how to apply)
+              "ยอดขาย ส่วนแบ่ง และวิธีสมัครฝากขาย",
+              "Sales, share and how to apply"]] : [])
     } : null,
     {
       t: "เกี่ยวกับ",

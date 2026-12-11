@@ -12,7 +12,15 @@
   var L = function (p) {
     return p + (q || "");
   };
-  var css = ".bc-fab{position:fixed;right:16px;bottom:16px;z-index:60;display:none;align-items:center;gap:10px;background:#F0A020;color:#0E1E3A;border:0;border-radius:999px;padding:12px 20px;font:700 17px/1.2 \"Kanit\",\"Leelawadee UI\",sans-serif;box-shadow:0 12px 30px rgba(14,30,58,.35);cursor:pointer}"
+  /* 11 Dec 2026 (wave 3, FIX-S17): an invite link (?ref=FRxxxxxxxx) is kept in this tab only (sessionStorage, never
+     localStorage or a cookie) until the checkout page puts it in the code box. The shop checks it on the server there. */
+  (function refKeep() {
+    try {
+      var m = /[?&]ref=([^&#]*)/.exec(location.search), c = m ? decodeURIComponent(m[1]).trim().toUpperCase() : "";
+      if (/^FR[A-HJ-NP-Z2-9]{8}$/.test(c)) sessionStorage.setItem("build_ref", c);
+    } catch (e) {}
+  })();
+  var css =".bc-fab{position:fixed;right:16px;bottom:16px;z-index:60;display:none;align-items:center;gap:10px;background:#F0A020;color:#0E1E3A;border:0;border-radius:999px;padding:12px 20px;font:700 17px/1.2 \"Kanit\",\"Leelawadee UI\",sans-serif;box-shadow:0 12px 30px rgba(14,30,58,.35);cursor:pointer}"
     +
     ".bc-fab.on{display:flex}.bc-fab i{font-style:normal;background:#fff;color:#8A5200;border-radius:999px;min-width:26px;height:26px;display:grid;place-items:center;font-size:15px;padding:0 6px}"
     +
@@ -122,8 +130,9 @@
       +
       '<div class="bc-ft"><div class="bc-sum"><span>ยอดรวม ' + n + " รายการ</span><b>" + esc(B.baht(total))
       + '</b></div><p class="bc-nt">' + (B.P && B.P.transfer === false
-        /* 27 Nov 2026: the transfer channel is hidden, so the note names only the ways a buyer can use now */
-        ? "ไฟล์ดิจิทัล PDF · ไม่มีค่าส่ง · ชำระด้วยบัตรหรือพร้อมเพย์" : "ไฟล์ดิจิทัล PDF · ไม่มีค่าส่ง · ชำระด้วยบัตร พร้อมเพย์ ทรูมันนี่ หรือโอนเงิน")
+        /* 27 Nov 2026: the transfer channel is hidden, so the note names only the ways a buyer can use now · 11 Dec 2026 (SL2 review): no PromptPay or slip ·
+           11 Dec 2026 (wave 3 K review): no method at all ("card only" contradicted the Stripe label of pay.js; the Stripe page shows what the shop turned on) */
+        ? "ไฟล์ดิจิทัล PDF · ไม่มีค่าส่ง · ชำระออนไลน์ผ่านหน้าของผู้ให้บริการรับชำระ" : "ไฟล์ดิจิทัล PDF · ไม่มีค่าส่ง · ชำระด้วยบัตร พร้อมเพย์ ทรูมันนี่ หรือโอนเงิน")
       + "</p>"
       +
       (n ? '<a class="bc-go" href="' + esc(L("checkout.html")) + '">ชำระเงิน →</a><a class="bc-vw" href="'

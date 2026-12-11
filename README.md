@@ -18,4 +18,4 @@ You may view the website in a web browser. You must not copy, scrape, redistribu
 
 ## Contact · ติดต่อ
 
-srang.build@gmail.com
+contact@bixbuild.com

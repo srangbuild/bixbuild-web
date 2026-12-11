@@ -364,7 +364,8 @@
     receipt: 1,
     payCheck: 1,
     payQuote: 1,
-    promoCheck: 1
+    promoCheck: 1,
+    marketList: 1
   };
   var BIG = {
     download: 1,

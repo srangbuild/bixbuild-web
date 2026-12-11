@@ -115,8 +115,10 @@
     }
     if (getC() && !force) return;
     var txt = (S.consent && S.consent.text) || "เว็บนี้เก็บข้อมูลในเบราว์เซอร์เท่าที่จำเป็นต่อการใช้งาน";
-    bar = el("div", "bx-ck", "<p>" + esc(txt) + (hasStats ? " และจะเก็บสถิติการเข้าชมแบบไม่ระบุตัวตนก็ต่อเมื่อคุณอนุญาต" : " ไม่มีคุกกี้โฆษณาและไม่มีการติดตามข้ามเว็บ")
-      + ' · <a href="privacy.html' + pv + '">นโยบายความเป็นส่วนตัว</a></p><div class="r">' +
+    // 11 Dec 2026 (wave 3 review): each sentence in its own <span>, so each sentence has one key in the English list
+    // (i18n matches whole text nodes; one node with both sentences had no key and stayed Thai)
+    bar = el("div", "bx-ck", "<p><span>" + esc(txt) + "</span> <span>" + (hasStats ? "ร้านนับยอดเข้าชมแบบรวมโดยไม่ใช้คุกกี้ และจะใช้ Google Analytics ก็ต่อเมื่อคุณกดยอมรับสถิติ" : "ร้านนับยอดเข้าชมแบบรวมโดยไม่ใช้คุกกี้ ไม่มีคุกกี้โฆษณาและไม่มีการติดตามข้ามเว็บ")
+      + '</span> · <a href="privacy.html' + pv + '">นโยบายความเป็นส่วนตัว</a></p><div class="r">' +
       (hasStats ? '<button type="button" class="n" data-c="need">ยอมรับเฉพาะที่จำเป็น</button><button type="button" class="a" data-c="all">ยอมรับสถิติด้วย</button>' : '<button type="button" class="a" data-c="need">รับทราบ</button>')
       + "</div>");
     bar.setAttribute("role", "region");
@@ -339,7 +341,8 @@
     }
     var w = f && f.querySelector(".wrap");
     if (!w || w.querySelector(".ft-g")) return;
-    var L = S.links || {}, mail = L.email || "", shop = Array.isArray(S.sheets) && S.sheets.length,
+    var L = (window.siteLinks ? window.siteLinks() : S.links) || {}, mail = L.email || "", shop = Array.isArray(S.sheets)
+      && S.sheets.length,
       adOn = !(S.ads
         && S.ads.on === false);
     var a = function (p, h, t) {
@@ -362,7 +365,7 @@
         "คลิปทุกตอน")]));
     cols.push(col("ซื้อและช่วยเหลือ", (shop ? [a("member.html", "", "บัญชีของฉัน และคำสั่งซื้อ"), a("cart.html",
       "",
-      "ตะกร้า")] : []).concat([a("member.html", "ask", "ติดต่อร้าน")], /^https:\/\//.test(L.line || "")
+      "ตะกร้า")] : []).concat([a("contact.html", "", "ติดต่อร้าน")], /^https:\/\//.test(L.line || "")
         ? ['<li><a href="' + esc(L.line) + '" target="_blank" rel="noopener">LINE' + (L.lineId ? " "
           + esc(L.lineId) : "")
           + "</a></li>"] : [], mail ? ['<li><a href="mailto:' + esc(mail) + '">' + esc(mail) + "</a></li>"] : [])));
@@ -410,6 +413,19 @@
     var bs = document.createElement("script");
     bs.src = "bot.js";
     document.body.appendChild(bs);
+    statLoad();
+  }
+  /* 11 Dec 2026 (07a wave 3, group S): the shop's own count without cookies (stat.js) on every page that loads this file.
+     Once only: not when stat.js already runs (window.BXSTAT) or the page has its own <script src="stat.js"> tag. */
+  function statLoad() {
+    if (window.BXSTAT) return;
+    var tags = document.getElementsByTagName("script");
+    for (var i = 0; i < tags.length; i++) {
+      if (/(^|\/)stat\.js(\?|$)/.test(tags[i].getAttribute("src") || "")) return;
+    }
+    var st = document.createElement("script");
+    st.src = "stat.js";
+    document.body.appendChild(st);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
   else start();
