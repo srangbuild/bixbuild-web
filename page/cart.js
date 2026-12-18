@@ -217,7 +217,9 @@
          page, pay.js LABEL; what the Stripe page offers is set in the shop's Stripe account) */
       '<p class="note" id="paynote">' + (B.P && B.P.transfer === false ? "ชำระออนไลน์ในขั้นถัดไป ผ่านหน้าของผู้ให้บริการรับชำระ · เอกสารทุกหน้ามีชื่อผู้ได้รับสิทธิ์และเลขสิทธิ์ · เปิดใช้ได้ทุกเมื่อ"
         : "เลือกวิธีชำระเงินในขั้นถัดไป · เอกสารทุกหน้ามีชื่อผู้ได้รับสิทธิ์และเลขสิทธิ์ · เปิดใช้ได้ทุกเมื่อ")
-      + "</p>" + refNote()
+      // 12 Dec 2026 (audit 4.1): the code box is on the checkout page (the server prices a code, so it needs a sign-in);
+      // this one line tells a buyer with a code where it goes · not shown when an invite code from a link waits already
+      + "</p>" + (refNote() || '<p class="note" id="cpnnote">มีโค้ดส่วนลดหรือโค้ดชวนเพื่อน? ใส่ได้ในขั้นชำระเงิน</p>')
       +
       (me ? '<p class="note">ราคาคิดตามสิทธิ์ที่บัญชี ' + '<span data-noi18n="1">' + esc(me.member.email
         || me.member.name) + "</span>" + " มีอยู่แล้ว</p>" : '<p class="note">มีบัญชีอยู่แล้ว: ระบบตรวจใบที่คุณมีแล้วตอนชำระเงิน</p>')

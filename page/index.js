@@ -266,17 +266,23 @@
         + p[1] + "</a>";
     }).join("");
   }
+  var PHPIC = ["job-concrete", "job-handover", "job-rebar", "job-electric", "job-roof",
+    "job-newhouse"];
   function drawEps() {
     $("eps").innerHTML = shown.filter(function (e) {
       return cur === "ทั้งหมด" || e.topic === cur;
     }).filter(function (e) { // a past episode with no watch link would say "เร็ว ๆ นี้": hidden from customers
       return ADM || links(e.watch, "") || notYet(e);
-    }).map(function (e) {
+    }).map(function (e, i) {
       var w = links(e.watch, "p"), s = links(e.song, "");
+      // 12 Dec 2026 (owner review): a card with no cover never shows an empty dark box, it shows a job picture
+      var ph = !(COV && e.cover), pic = PHPIC[i % PHPIC.length];
       var badge = w ? '<span class="pill ok">ดูได้แล้ว</span>' : (notYet(e) ? '<span class="pill"><span>ปล่อย</span> '
         + airText(e) + "</span>" : '<span class="pill gray">เร็ว ๆ นี้</span>');
-      return '<article class="card ep"><div class="im">' + (COV && e.cover ? '<img src="' + esc(e.cover)
-        + '" alt="' + esc(e.title) + '" loading="lazy" width="360" height="480">' : "") + badge
+      return '<article class="card ep"><div class="im' + (ph ? " ph" : "") + '">' + (ph ? '<img src="img/ui/'
+        + pic
+        + '.svg" alt="" loading="lazy" width="480" height="340">' : '<img src="' + esc(e.cover)
+        + '" alt="' + esc(e.title) + '" loading="lazy" width="360" height="480">') + badge
         + '</div><div class="tx"><h3>' + esc(e.title) + '</h3><div class="meta">'
         + esc(e.topic || "") + (e.date && !notYet(e) ? " · " + fmt(e.date) : "") + "</div>" + (w ? '<div class="acts">'
           + w + "</div>" : "") + (e.songTitle && (s || e.songDate) ? '<div class="song">เพลง “' + esc(e.songTitle)
@@ -375,21 +381,8 @@
     dock.classList.toggle("show", window.scrollY > 520);
   }, { passive: true });
 
-  // ข้อมูลให้เครื่องมือค้นหา + สถิติ (ทำงานเมื่อใส่รหัส GA4 ใน data.js เท่านั้น)
-  var ld = {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    name: B.name,
-    description: B.about,
-    sameAs: PLAT.map(function (p) {
-      return L[p[0]];
-    }).filter(ok)
-  };
-  if (S.site && ok(S.site.url)) ld.url = S.site.url;
-  var sc = document.createElement("script");
-  sc.type = "application/ld+json";
-  sc.textContent = JSON.stringify(ld);
-  document.head.appendChild(sc);
+  /* 12 Dec 2026 (audit 2b): the Organization data for search engines is the static #org block in index.html only.
+     The second block this script added had no @id and repeated the channel list, so it was removed. */
   /* 11 Dec 2026 (07a wave 3): GA4 starts only through stat.js, whose BUILD_GA checks the consent, Do Not Track, Global
      Privacy Control and the CSP of the page. This page no longer starts GA4 by itself; it only sends the outbound-click
      event when GA4 already runs. */

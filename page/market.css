@@ -17,3 +17,8 @@
 .terms2 { display:grid; gap:12px; } @media (min-width:760px) { .terms2 { grid-template-columns:1fr 1fr; } }
 .terms2 ul { margin:0; padding-left:20px; font-size:15px; display:grid; gap:4px; }
 .empty2 { text-align:center; padding:30px 18px; }
+/* 12 Dec 2026: the shop's own packs, shown only while there is no consignment item */
+.mk-shop { margin-top:22px; }
+.mk-shop > h3 { margin:0 0 4px; font-size:20px; color:var(--navy); }
+.mk-shop > .note { margin:0 0 12px; }
+.mk .pics { margin-bottom:4px; }

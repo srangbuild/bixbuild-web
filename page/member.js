@@ -940,7 +940,8 @@
       + (t.addr ? "<br>" + pv(t.addr) : "") + "</td></tr>" : "<tr><th>" + TT("ชื่อผู้ซื้อ") + "</th><td>"
       + pv(m.name) + "</td></tr>";
     w.document.write('<!doctype html><html lang="' + esc(uiL) + '"><head><meta charset="utf-8"><title>'
-      + TT("หลักฐานการชำระเงิน") + ' ' + esc(o.id) + '</title><style>body{font:16px/1.6 "Leelawadee UI","Sarabun",sans-serif;color:#16202B;margin:40px}h1{font-size:22px;margin:0}table{width:100%;border-collapse:collapse;margin:14px 0}td,th{border:1px solid #C9D2DC;padding:6px 10px;text-align:left;vertical-align:top}th{width:32%;background:#F6F4EF}.mute{color:#5A6573;font-size:14px}</style></head><body><p style="font-weight:700;color:#0E1E3A;margin:0">BIXBUILD</p><h1>'
+      + TT("หลักฐานการชำระเงิน") + ' ' + esc(o.id) + '</title><style>body{font:16px/1.6 "Leelawadee UI","Sarabun",sans-serif;color:#16202B;margin:40px}h1{font-size:22px;margin:0}table{width:100%;border-collapse:collapse;margin:14px 0}td,th{border:1px solid #C9D2DC;padding:6px 10px;text-align:left;vertical-align:top}th{width:32%;background:#F6F4EF}.mute{color:#5A6573;font-size:14px}</style></head><body><p style="margin:0"><img src="'
+      + esc(new URL("img/logo-wordmark.png", location.href).href) + '" alt="BIXBUILD" style="height:26px;width:auto"></p><h1>'
       + TT("หลักฐานการชำระเงิน") + '</h1><p class="mute">' + TT("เอกสารนี้ไม่ใช่ใบกำกับภาษี") + '</p><table><tr><th>'
       + TT("เลขคำสั่งซื้อ") + '</th><td>' + esc(o.id) + "</td></tr>" + buyer + "<tr><th>" + TT("อีเมล")
       + "</th><td>" + pv(m.email) + "</td></tr><tr><th>" + TT("วันที่สั่งซื้อ") + "</th><td>" + esc(B.when(o.created))

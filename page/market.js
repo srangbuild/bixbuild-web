@@ -173,6 +173,45 @@
   var OPEN_CARD = '<div class="card pad empty2 mk-open"><h3 class="t">เปิดรับฝากขายแล้ว</h3><p class="note">ยังไม่มีสินค้าวางขาย · ผู้เขียนหนังสือ ผู้พัฒนาโปรแกรม และคนทำเทมเพลต ส่งใบสมัครได้เลย</p><p class="mk-cta chips"><a class="b pri" href="#apply">ส่งใบสมัครฝากขาย</a> <a class="b line" href="member.html#sell">ลงขายกับเรา</a></p></div>',
     NONE_CARD = '<div class="card pad empty2 mk-none"><h3 class="t">ไม่พบสินค้าที่ตรงกับที่เลือก</h3><p class="note">ลองคำค้นอื่น หรือดูทุกหมวด</p><p class="mk-cta chips"><button class="b line sm" type="button" data-clear="1">ล้างตัวกรอง</button> <a class="b pri sm" href="member.html#sell">ลงขายกับเรา</a></p></div>',
     RETRY_CARD = '<div class="card pad empty2 mk-retry"><p class="note">โหลดรายการสินค้าไม่สำเร็จ</p><p class="mk-cta chips"><button class="b line sm" type="button" data-retry="1">ลองอีกครั้ง</button></p></div>';
+  /* 12 Dec 2026 (audit 3.7): while no consignment item is on sale, the page also shows up to 3 packs that the shop itself
+     makes and sells. They are read at run time from data.js (B.bundles): on sale (B.canSell), not hidden, in data.js order.
+     Each card has the same price as the sheets page (B.memberPrice of the card price, "เริ่มต้น" when the pack has more
+     than one edition), the pack page link and the normal cart button (cart.js opens the settings dialog on data-add).
+     No seller name, rating or sales number: these are the shop's own items, never shown as consignment items.
+     The lead and the count stay empty, so the page never counts them as consignment items. */
+  var SHOP_MAX = 3;
+  var shopList = (B.bundles || []).filter(function (x) {
+    return !!x && x.hidden !== true && !x.of && B.canSell(x);
+  }).slice(0, SHOP_MAX), shopDrawn = false;
+  function shopCard(x) {
+    var href = pLink(x.id), many = B.langsOf(x).length > 1;
+    return '<article class="card mk" data-id="' + esc(x.id) + '" data-shop="1"><div class="tx">'
+      + (B.pics ? B.pics(x, 3) : "") + '<span class="kind"><span data-noi18n="1">' + esc(B.code(x))
+      + "</span> · <span>" + x.items.length + ' ใบ</span></span><h3><a href="' + esc(href) + '">' + esc(x.title)
+      + '</a></h3><span class="by"><span>ขายโดยร้าน BIXBUILD</span></span>' + (x.who ? "<p>" + esc(x.who)
+        + "</p>"
+        : "") + '<span class="by"><span>เปิดใช้ในระบบเอกสาร กรอก แล้วพิมพ์หรือบันทึกเป็น PDF ได้</span></span>'
+      + '<span class="by"><a href="' + esc(href) + '">ดูรายละเอียดชุด ›</a></span><div class="ft"><span class="price">'
+      + (many ? '<small class="from">เริ่มต้น</small> ' : "") + esc(B.baht(B.memberPrice(x.price)))
+      + '</span><button class="b pri sm" type="button" data-add="' + esc(x.id) + '">ใส่ตะกร้า</button></div></div></article>';
+  }
+  // on = no consignment item to show (the open card or the retry line) · an old cached market.html has no #mkshop
+  function putShop(on) {
+    var box = $("mkshop"), grid = $("shopcards");
+    if (!box || !grid) return;
+    if (!on || !shopList.length) {
+      box.hidden = true;
+      return;
+    }
+    if (!shopDrawn) {
+      grid.innerHTML = shopList.map(shopCard).join("");
+      shopDrawn = true;
+    }
+    box.hidden = false;
+    try {
+      window.dispatchEvent(new Event("build-cart")); // cart.js marks the packs that are in the cart already
+    } catch (e) {}
+  }
   // the empty card goes into #mkempty, outside the grid · an old cached market.html has no #mkempty: then the card goes
   // into the grid and spans all columns (CSSOM, not a style attribute, so the strict CSP still holds)
   function putEmpty(html) {
@@ -210,8 +249,10 @@
       putCount("", src);
       cards.innerHTML = "";
       putEmpty(OPEN_CARD);
+      putShop(true);
       return;
     }
+    putShop(false);
     $("lead").textContent = size + " รายการ · ร้านตรวจสินค้าและลิขสิทธิ์ก่อนวางขาย";
     $$("tools").hidden = false;
     drawChips(r.cats, size);
@@ -255,6 +296,7 @@
           $("cards").setAttribute("data-src", "none");
           $("cards").setAttribute("data-ask", String(my));
           putEmpty(RETRY_CARD);
+          putShop(true);
           return;
         }
         show(localList(), "local", my); // data.js knows every item the back end listed (or the back end listed none)

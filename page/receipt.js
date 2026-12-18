@@ -109,8 +109,9 @@
         + esc(S.rate) + '% แล้ว<span class="en">Price includes VAT ' + esc(S.rate) + "%</span></span></div>"
         : '<div style="font-size:13px;color:var(--mute)"><span>ร้านยังไม่ได้จดทะเบียนภาษีมูลค่าเพิ่ม ราคานี้ไม่มีภาษีมูลค่าเพิ่ม<span class="en">The shop is not VAT registered. No VAT is charged.</span></span></div>');
     $("out").innerHTML = note + '<article class="doc">' +
-      '<div class="hd"><div class="brand"><img src="img/logo.png" alt=""><div><b>' + esc(S.name || S.brand)
-      + "</b><span>" + esc(S.brand) + "</span></div></div>" +
+      '<div class="hd"><div class="brand"><img src="img/logo-wordmark.png" alt="BIXBUILD"><div><b>'
+      + esc(S.name || S.brand)
+      + "</b></div></div>" + /* 12 Dec 2026: wordmark picture, the legal shop name stays as text */
       '<div class="ttl"><h1>' + esc(title) + '</h1><div class="en">' + esc(titleEn) + '</div><span class="orig">ต้นฉบับ · Original</span></div></div>'
       +
       '<div class="two"><div class="blk"><h2>ผู้ขาย / ผู้ออกใบเสร็จ <small>Seller / Issuer</small></h2><p><b>'

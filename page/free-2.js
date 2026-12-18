@@ -35,8 +35,8 @@
     var rows = (f.items || []).map(function (x, i) {
       return '<tr><td class="n">' + (i + 1) + '</td><td class="it">' + esc(pick(x, ie[i])) + '</td><td class="c"></td><td class="r"></td></tr>';
     }).join("");
-    return '<article class="sheet"><header class="hd"><div class="lg"><img src="img/logo.png" alt=""><div><b>'
-      + esc(B.name) + '</b><span>เช็กลิสต์จากคลิป</span></div></div><div class="ti"><small><span>เช็กลิสต์ฟรี</span>'
+    return '<article class="sheet"><header class="hd"><div class="lg"><div><img class="bx-word" src="img/logo-wordmark.png" alt="'
+      + esc(B.name || "BIXBUILD") + '"><span>เช็กลิสต์จากคลิป</span></div></div><div class="ti"><small><span>เช็กลิสต์ฟรี</span>'
       + (no ? " · <span>" + esc(B.show) + "</span>" : "") + "</small><h2>" /* 29 Nov 2026: the episode number is not shown to customers */
       + esc(pick(f.title, f.titleEn))
       + "</h2>" + '</div><div class="cd"><div>ใบที่</div><div>วันที่</div></div></header>' +

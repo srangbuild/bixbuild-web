@@ -128,7 +128,8 @@
           + (cpnBusy ? "กำลังตรวจ…" : "ใช้โค้ด") + "</button>");
   }
   function cpnBox(ids) { // the last hint is drawn again (a new form after a price or capability load keeps the text)
-    return '<div class="cpn"><label for="cpn">โค้ดส่วนลด <small>ไม่บังคับ</small></label><div class="cpn-row" id="cpnrow">'
+    // 12 Dec 2026 (audit 4.1): the label names both kinds of code, the same words as the hint on the cart page
+    return '<div class="cpn" id="cpnbox"><label for="cpn">โค้ดส่วนลดหรือโค้ดชวนเพื่อน <small>ไม่บังคับ</small></label><div class="cpn-row" id="cpnrow">'
       + cpnRow(ids) + '</div><p class="hint' + (hintNow.cls ? " " + hintNow.cls : "")
       + '" id="cpnHint" aria-live="polite">' + partsHtml(hintNow.parts) + "</p></div>";
   }
@@ -342,7 +343,9 @@
       +
       '<div class="buy" style="margin:0"><a class="b pri" href="' + L("member.html") + '" data-next="1">เข้าสู่ระบบ หรือสมัครสมาชิก</a></div><p class="note">เข้าด้วย Google LINE Facebook หรืออีเมลก็ได้ · เข้าระบบแล้วระบบพากลับมาหน้านี้ ตะกร้ายังอยู่ครบ</p>'
       + (refGet() ? '<p class="note" id="refnote"><span>โค้ดชวนเพื่อนจากลิงก์ที่คุณเปิด</span> <b data-noi18n="1">'
-        + esc(refGet()) + "</b> · <span>ระบบใส่ให้หลังเข้าสู่ระบบ และตรวจสิทธิ์ตอนนั้น</span></p>" : "")
+        + esc(refGet()) + "</b> · <span>ระบบใส่ให้หลังเข้าสู่ระบบ และตรวจสิทธิ์ตอนนั้น</span></p>"
+        // 12 Dec 2026 (audit 4.1): a buyer with a code learns that the box comes after the sign-in
+        : '<p class="note" id="cpnnote">มีโค้ดส่วนลดหรือโค้ดชวนเพื่อน? ใส่ได้หลังเข้าสู่ระบบ</p>')
       + "</div>"
       + summary(ids, total, false) + "</div>";
   }

@@ -691,7 +691,7 @@
       return (o[k] ? esc(EFF[o[k]]) : box(false) + " เพิ่มขึ้น " + box(false) + " ลดลง " + box(false)
         + " ไม่เปลี่ยน") + (extra ? " · " + '<span data-noi18n="1">' + esc(extra) + "</span>" : "");
     };
-    return '<div class="cr-ph"><b class="kn">BIXBUILD</b><span>แบบฟอร์มคำขอเปลี่ยนวัสดุหรือวิธีทำงาน</span></div>'
+    return '<div class="cr-ph"><img src="img/logo-wordmark.png" alt="BIXBUILD" style="height:18px;width:auto"><span>แบบฟอร์มคำขอเปลี่ยนวัสดุหรือวิธีทำงาน</span></div>'
       + '<h2 class="kn">คำขอเปลี่ยน' + esc(KIND[o.kind]) + "</h2>"
       + '<table class="cr-kv"><tbody>' + kv("เลขที่คำขอ", val(o.no)) + kv("วันที่", txt(day(o.date)))
       + kv("โครงการหรืองาน", val(o.project)) + kv("สถานที่", val(o.location)) + kv("ผู้รับจ้าง", val(o.contractor))
