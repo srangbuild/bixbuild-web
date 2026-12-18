@@ -86,23 +86,20 @@
     KZT:14.8,
     UZS:370,
     NGN:44.4
-  }, siteLang = "th", FX = FX0; // FX0 = อัตราสำรองวันที่สร้างไฟล์ · ใช้เมื่ออ่านอัตราล่าสุดไม่ได้
+  }, siteLang = "th", FX = FX0, FXM = 0.03; // FX0 = อัตราสำรองวันที่สร้างไฟล์ · ใช้เมื่ออ่านอัตราล่าสุดไม่ได้ · FXM = ส่วนเผื่อของ Stripe (หลังบ้านส่งมา)
   try {
     siteLang = localStorage.getItem("build_lang") || "th";
     var fxs = JSON.parse(localStorage.getItem("build_fx") || "null");
     if (fxs && fxs.rates && fxs.rates.USD > 0) FX = fxs.rates;
+    if (fxs && +fxs.stm >= 0 && +fxs.stm <= 0.2) FXM = +fxs.stm;
   } catch (e) {}
     var RG = window.REGION, LOC = RG && siteLang !== "th" ? RG.loc(siteLang) : siteLang;
   if (RG && siteLang !== "th" && RG.cur(siteLang)) LANG_CUR[siteLang] = RG.cur(siteLang); /* 3 Nov 2026: the country of the reader sets the currency and date format */
   function fxFmt(v, cur, loc) {
     var nd = /^(USD|GBP|ILS|PLN|RON|MDL|AZN|BAM|EUR|BRL|MYR|SAR|CNY|TRY|CAD|AUD|NZD|SGD|HKD|MOP|CHF|AED|QAR|KWD|BHD|OMR|JOD|ZAR|MXN|PEN|BOB|GTQ|DOP|UYU|BND|FJD|SRD|GHS|MAD|TND|EGP|BYN|TJS)$/.test(cur)
       ? 2 : 0;
-    if (!nd) {
-      if (v >= 1000) {
-        var p = Math.pow(10, Math.floor(Math.log(v) / Math.LN10) - 2);
-        v = Math.round(v / p) * p;
-      } else v = Math.round(v);
-    }
+    // 18 Dec 2026: Stripe charges this figure, so it is rounded up and never cut to 3 digits (was 1,280,000 for 1,282,346)
+    v = nd ? Math.ceil(v * 100 - 1e-9) / 100 : Math.ceil(v - 1e-9);
     try {
       return new Intl.NumberFormat(loc + "-u-nu-latn", {
         style: "currency",
@@ -117,36 +114,65 @@
         maximumFractionDigits: nd });
     }
   }
-  function fxOf(n, cur) {
-    var r = +FX[cur] || +FX0[cur];
-    return r > 0 ? fxFmt(n * r, cur, cur === "USD" ? "en-US" : LOC) : "";
+  /* 18 Dec 2026 (owner order): a price shows in the currency of the country of the language, with USD in brackets
+     ("€65.34 ($73.06)"). A USD country shows USD only. The Thai page keeps "2,390 บาท (~$73 USD)". The currency must be one
+     Stripe charges in (ST_CUR, the same list as ST_CUR in Code.gs), else the price shows in USD. Stripe charges these
+     figures: the page adds the Stripe margin of the back end (FXM) and rounds up. thb() stays the baht amount of orders
+     and receipts. Not in Stripe's list (shown in USD): BHD GHS IQD JOD KWD LYD OMR SDG TND VES. */
+  var ST_CUR = ("AED AOA ARS AUD AZN BAM BDT BND BOB BRL BYN CAD CDF CHF CLP CNY COP CRC CVE CZK DKK DOP DZD EGP ETB EUR"
+    + " FJD GBP GNF GTQ HKD HNL HTG HUF IDR ILS INR JPY KES KGS KHR KRW KZT LAK LKR MAD MDL MGA MMK MOP MXN MYR MZN NGN"
+    + " NIO NOK NPR NZD PEN PHP PKR PLN PYG QAR RON RSD RUB RWF SAR SEK SGD SRD TJS TRY TWD TZS UAH UGX USD UYU UZS VND"
+    + " XAF XOF ZAR").split(" ");
+  function dispCur() { // the currency of prices on this page
+    var c = LANG_CUR[siteLang] || "THB";
+    return c === "THB" || ST_CUR.indexOf(c) >= 0 ? c : "USD";
   }
-  /* 12 Dec 2026 (audit 5a 5b): display only, no number changes and nothing about the charge changes.
-     Thai page (THB): "2,390 บาท (~$71 USD)". Other currencies keep the THB amount in brackets, because Stripe charges in THB:
-     "$70.80 (฿2,390)", "€63.44 ($70.80 · ฿2,390)". thb() and thbFx() (checkout, orders, receipts) stay as they are. */
-  function usdAbout(n) { // "~$71 USD"; 2 decimals under $10 so a small price never shows as $0
-    var r = +FX.USD || +FX0.USD, v = n * r;
+  // Stripe's digit limit for one charge (docs.stripe.com/currencies, stMaxAmt in Code.gs): an amount above it is
+  // charged, and so shown, in USD. 2% room for the rate of the moment.
+  var ST_ZERO = ["CLP", "GNF", "JPY", "KRW", "MGA", "PYG", "RWF", "VND", "XAF", "XOF"];
+  function stFits(cur, thbAmt) {
+    var r = fxRate(cur), max = cur === "IDR" ? 999999999999 : cur === "INR" ? 999999999 : /^(JPY|HUF|COP)$/.test(cur)
+      ? 9999999999 : 99999999;
+    if (cur === "THB" || cur === "USD" || !(r > 0) || !(thbAmt > 0)) return true;
+    return Math.ceil(thbAmt * r * (1 + FXM) * 1.02 * (ST_ZERO.indexOf(cur) >= 0 ? 1 : 100)) <= max;
+  }
+  function fxRate(cur) { // units of a currency for 1 baht, 0 when unknown
+    var r = +FX[cur] || +FX0[cur];
+    return r > 0 ? r : 0;
+  }
+  function fxOf(n, cur) {
+    var r = fxRate(cur);
+    return r > 0 ? fxFmt(n * r * (1 + FXM), cur, cur === "USD" ? "en-US" : LOC) : "";
+  }
+  function usdAbout(n) { // "~$73 USD"; 2 decimals under $10 so a small price never shows as $0
+    var r = fxRate("USD"), v = n * r * (1 + FXM);
     if (!(r > 0)) return "";
-    return "~$" + (v < 10 ? v.toFixed(2) : Math.round(v).toLocaleString("en-US")) + " USD";
+    return "~$" + (v < 10 ? (Math.ceil(v * 100 - 1e-9) / 100).toFixed(2) : Math.round(v).toLocaleString("en-US"))
+      + " USD";
   }
   function baht(n) { // ราคาที่แสดงในร้าน
     n = Number(n || 0);
     if (!n) return thb(0);
-    var cur = LANG_CUR[siteLang] || "THB", th = siteLang === "th" ? n.toLocaleString("th-TH") + " บาท" : thb(n);
+    var cur = dispCur(), th = siteLang === "th" ? n.toLocaleString("th-TH") + " บาท" : thb(n);
     if (cur === "THB") {
       var ua = usdAbout(n);
       return "\u2068" + th + (ua ? " (" + ua + ")" : "") + "\u2069";
     }
-    var us = fxOf(n, "USD"), main = fxOf(n, cur);
-    if (!main) return "\u2068" + th + (us ? " (" + us + ")" : "") + "\u2069";
-    return "\u2068" + main + " (" + (cur !== "USD" && us ? us + " · " : "") + th + ")\u2069";
+    if (!stFits(cur, n)) cur = "USD";
+    var us = fxOf(n, "USD"), main = cur === "USD" ? us : fxOf(n, cur);
+    if (!main) { // no rate for the currency: USD, else baht
+      main = us;
+      cur = "USD";
+    }
+    if (!main) return "\u2068" + th + "\u2069";
+    return "\u2068" + main + (cur !== "USD" && us ? " (" + us + ")" : "") + "\u2069";
   }
-  function thbFx(n) { // ยอดเรียกเก็บจริงเป็นบาท พร้อมค่าประมาณตามภาษา (ใช้ในสรุปยอดหน้าชำระเงิน)
+  function thbFx(n) { // ยอดรวมในตะกร้าและหน้าชำระเงิน · กล่องเลือกสกุลเงินแสดงยอดที่ตัดจริง
     n = Number(n || 0);
     if (!n) return thb(0);
-    var cur = LANG_CUR[siteLang] || "THB", us = fxOf(n, "USD"), loc = cur === "THB" || cur === "USD"
-      ? "" : fxOf(n, cur);
-    return "\u2068" + thb(n) + (loc ? " ≈ " + loc : "") + (us ? " (" + us + ")" : "") + "\u2069";
+    if (dispCur() !== "THB") return baht(n); // another currency: the same figure as the price
+    var us = fxOf(n, "USD"); // baht: "฿79 ($2.39)", the order amount first
+    return "\u2068" + thb(n) + (us ? " (" + us + ")" : "") + "\u2069";
   }
   (function fxLoad() { // อ่านอัตราล่าสุดจากหลังบ้าน วันละ 2 ครั้ง · ใช้กับหน้าถัดไป ไม่ทำให้หน้าปัจจุบันกระตุก
     var api = window.SITE && window.SITE.member && window.SITE.member.api;
@@ -160,8 +186,9 @@
     }).then(function (j) {
       if (j && j.ok && j.rates && j.rates.USD > 0) {
         FX = j.rates;
+        if (+j.stm >= 0 && +j.stm <= 0.2) FXM = +j.stm;
         try {
-          localStorage.setItem("build_fx", JSON.stringify({ at: Date.now(), rates: j.rates }));
+          localStorage.setItem("build_fx", JSON.stringify({ at: Date.now(), rates: j.rates, stm: j.stm }));
         } catch (e) {}
       }
     }).catch(function () {});
@@ -845,6 +872,10 @@
   window.BUILD = {
     thb: thb,
     thbFx: thbFx,
+    stCur: ST_CUR, // 18 Dec 2026: the currencies Stripe charges in (pay.js)
+    dispCur: dispCur,
+    fxRate: fxRate,
+    stFits: stFits,
     freeEN: freeEN,
     CTRY: CTRY,
     isCtry: isCtry,

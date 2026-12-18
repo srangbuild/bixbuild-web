@@ -144,6 +144,24 @@
     NOK: ["NOK ", "โครนนอร์เวย์"],
     SEK: ["SEK ", "โครนาสวีเดน"]
   };
+  // 18 Dec 2026 (owner order): Stripe charges in the currency of the payer's country when Stripe takes it (B.stCur, the
+  // same list as ST_CUR in Code.gs), else in USD. A currency the list above has no name for takes its Thai name from
+  // the browser. FX_OPN = the currencies Opn and PayPal take (the list above).
+  var FX_OPN = Object.keys(CUR);
+  (B.stCur || []).forEach(function (c) {
+    if (CUR[c]) return;
+    var nm = c;
+    try {
+      nm = new Intl.DisplayNames(["th"], { type: "currency" }).of(c) || c;
+    } catch (e) {}
+      CUR[c] = [c + " ", nm];
+  });
+  // Stripe's digit limit for one charge (B.stFits in app.js): an amount above it is charged in USD
+  function stFits(c, thb) {
+    return !B.stFits || B.stFits(c, thb);
+  }
+  var OVER = "ยอดนี้เกินจำนวนหลักที่ Stripe รับในสกุลเงินของคุณ จึงคิดเป็นดอลลาร์สหรัฐ (USD)",
+    lastMe = null, overFor = "";
   // 3 Nov 2026: channels follow the country of the payer. A channel of another country stays available in the folded group.
   // Installment is for cards issued by Thai banks, so it is shown first only in Thailand.
   var R = window.REGION, LOCAL = {
@@ -184,9 +202,10 @@
       var l = localStorageLang();
     return !l || l === "th" || !R ? "TH" : R.of(l) || "TH";
   }
-  function curOfCc(cc) {
+  function curOfCc(cc) { // 18 Dec 2026: Thailand pays in baht; another country in its currency when Stripe takes it, else USD
+    if (cc === "TH") return "THB";
     var c = R ? R.curOf(cc) : "";
-    return CUR[c] ? c : cc === "TH" ? "THB" : "USD";
+    return CUR[c] ? c : "USD";
   }
   function ccBar() {
     if (!R || !R.all) return "";
@@ -237,24 +256,54 @@
       return "";
     }
   }
-  function curs(me) { // สกุลเงินที่ใช้ได้จริงตอนนี้: บาท + สกุลบัตรของบัญชี Opn + สกุลของ PayPal
+  function curs(me) { // สกุลเงินที่ใช้ได้จริงตอนนี้: บาท + สกุลบัตรของบัญชี Opn + สกุลของ PayPal + สกุลของ Stripe
     var p = me && me.pay, want = Array.isArray(P.currencies) && P.currencies.length ? P.currencies : Object.keys(CUR);
-    return want.filter(function (c) {
-      return CUR[c] && (c === "THB" || (p && p.opn && (B.demo || (capCur && capCur.indexOf(c) >= 0)))
-        || (p && p.paypal && c !== "CNY") || (p && p.stripe) || (p && p.lemon && c === "USD"));
+    var l = want.filter(function (c) {
+      return CUR[c] && (c === "THB" || (p && p.opn && FX_OPN.indexOf(c) >= 0 && (B.demo || (capCur
+        && capCur.indexOf(c) >= 0))) || (p && p.paypal && FX_OPN.indexOf(c) >= 0 && c !== "CNY") || (p
+          && p.stripe)
+        || (p && p.lemon && c === "USD"));
     });
+    // 18 Dec 2026: the payer's currency first, then USD and THB, then the others A to Z
+    var head = [curOfCc(payCc), "USD", "THB"].filter(function (c, i, a) {
+      return a.indexOf(c) === i && l.indexOf(c) >= 0;
+    });
+    return head.concat(l.filter(function (c) {
+      return head.indexOf(c) < 0;
+    }).sort());
   }
   function cur(me) {
     var l = me ? curs(me) : null;
     return !l || l.indexOf(curNow) >= 0 ? curNow : "THB";
   }
-  function money(c, v) {
-    return CUR[c][0] + v;
+  function money(c, v) { // 18 Dec 2026: "€65.34", "A$110.20", "₩94,555" (the symbol tells the dollars apart)
+    var x = +v, nd = String(v).indexOf(".") >= 0 ? 2 : 0;
+    try {
+      return new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: c,
+        minimumFractionDigits: nd,
+        maximumFractionDigits: nd
+      }).format(x);
+    } catch (e) {
+      return (CUR[c] ? CUR[c][0] : c + " ") + v;
+    }
+  }
+  function setCur(c) { // the payment currency, kept for this visit
+    curNow = c;
+    try {
+      sessionStorage.setItem("build_pay_cur", c);
+    } catch (e) {}
   }
   // กล่องเลือกสกุลเงิน: หน้าเว็บวางไว้เหนือรายการช่องทาง · ตั้ง B.pay.onCur เพื่อวาดรายการใหม่เมื่อเปลี่ยนสกุล
   function curBar(me, thb) {
     var l = curs(me);
+    lastMe = me;
     if (l.length < 2) return ccBar();
+    if (!stFits(curNow, +thb) && l.indexOf("USD") >= 0) { // 18 Dec 2026: above Stripe's digit limit
+      overFor = curNow;
+      curNow = "USD";
+    }
     setTimeout(curPreview, 0);
     return ccBar() + '<div class="curbar" style="margin:0 0 10px"><label style="display:block;font-weight:600">จ่ายเป็นสกุลเงิน <select data-paycur="1" data-thb="'
       + (+thb || 0) + '" style="font:inherit;min-height:44px;margin-left:6px;padding:0 8px;border-radius:10px">'
@@ -273,9 +322,30 @@
       return;
     }
     n.textContent = "กำลังคิดราคา…";
-    B.call("payQuote", { cur: c, thb: thb }).then(function (r) {
+    // 18 Dec 2026: the shop shows Stripe only, so the preview asks for the amount Stripe charges (stQuote in Code.gs)
+    var via = lastMe && lastMe.pay && lastMe.pay.stripe ? "stripe" : "";
+    B.call("payQuote", { cur: c, thb: thb, via: via }).then(function (r) {
       if (s.value !== c) return;
-      n.textContent = "ยอดโดยประมาณ " + money(c, r.quote.value) + " จาก " + B.thb(thb) + " · ระบบแสดงยอดสุดท้ายก่อนยืนยัน · ธนาคารของคุณอาจมีค่าธรรมเนียมเพิ่ม · ร้านคำนวณจากอัตราแลกเปลี่ยนของผู้ให้บริการ";
+      var q = r.quote || {}, qc = q.cur || c, over = "";
+      if (qc !== c && [].some.call(s.options, function (o) {
+        return o.value === qc;
+      })) { // the back end charges in USD: the box shows what Stripe will charge
+        overFor = q.over || "";
+        s.value = qc;
+        setCur(qc);
+        if (B.pay.onCur) B.pay.onCur();
+      }
+        if (qc === "USD" && overFor && overFor === curOfCc(payCc)) over = OVER;
+      n.textContent = "";
+      if (over) {
+        var b = document.createElement("span");
+        b.textContent = over;
+        n.appendChild(b);
+        n.appendChild(document.createElement("br"));
+      }
+      var t = document.createElement("span");
+      t.textContent = "ยอดโดยประมาณ " + money(qc, q.value) + " จาก " + B.thb(thb) + " · ระบบแสดงยอดสุดท้ายก่อนยืนยัน · ธนาคารของคุณอาจมีค่าธรรมเนียมเพิ่ม · ร้านคำนวณจากอัตราแลกเปลี่ยนของผู้ให้บริการ";
+      n.appendChild(t);
     }).catch(function (e) {
       n.textContent = e.message;
     });
@@ -283,11 +353,9 @@
   document.addEventListener("change", function (ev) {
     var s = ev.target && ev.target.closest && ev.target.closest("[data-paycur]");
     if (!s) return;
-    curNow = s.value;
-    try {
-      sessionStorage.setItem("build_pay_cur", curNow);
-    } catch (e) {}
-      if (B.pay.onCur) B.pay.onCur();
+    overFor = "";
+    setCur(s.value);
+    if (B.pay.onCur) B.pay.onCur();
     curPreview();
   });
   var watch = null, omiseReady = null, cap = null;

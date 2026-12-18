@@ -38,9 +38,11 @@
   } catch (e) {}
     if (lang !== "th" && !/[?&]shot=1/.test(location.search)) {
       var kn = /(^|\/)(knowledge|k-[\w-]+)\.html$/.test(location.pathname) ? ["i18n-en-know.js"] : []; /* 30 Nov 2026: the English of the knowledge pages */
+      /* 19 Dec 2026: the reviewers' corrections of one language only (i18n-fix/<lang>.js, gen_i18nfix.ps1); the file of all
+         languages is about 4 MB */
+      var fx = /^[a-z]{2,3}$/.test(lang) ? ["i18n-fix/" + lang + ".js"] : [];
       (lang === "en" ? ["en-var.js", "i18n-en.js"].concat(kn, "i18n.js") : ["i18n-en.js"].concat(kn,
-        "i18n-core.js",
-        "i18n-fix.js", "i18n.js")).forEach(function (f) {
+        "i18n-core.js").concat(fx, "i18n.js")).forEach(function (f) {
           var sc = document.createElement("script");
           sc.src = f;
           sc.async = false;
