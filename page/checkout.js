@@ -169,8 +169,8 @@
         };
         if (coUpd) coUpd();
         var okT = cpn.invite ? "ใช้โค้ดชวนเพื่อนแล้ว" : "ใช้โค้ดแล้ว";
-        return cpnHint([[okT, false], ["·", false], ["ลด", false], [B.thb(cut), true], ["·", false],
-          ["ยอดชำระใหม่", false], [B.thb(total), true]], "ok");
+        return cpnHint([[okT, false], ["·", false], ["ลด", false], [amt(cut), true], ["·", false],
+          ["ยอดชำระใหม่", false], [amt(total), true]], "ok");
       }
       // an invite code that this account can never use (unknown, own code, not the first order) is not put in again;
       // a cart under the minimum or with a plan can still change, so the code stays
@@ -244,6 +244,7 @@
       } else if (s.dataset.html) {
         s.innerHTML = s.dataset.html;
         delete s.dataset.html;
+        reQuote(); // 19 Dec 2026: a quote that came while the button was locked
       }
     }
   }
@@ -354,7 +355,7 @@
       var a = withOwn ? lineAmt(id) : { amt: B.cart.price(id) };
       return "<li><span>" + esc(title(id)) + "<small>" + planTx(id) + (a.up ? " · อัปเกรด จ่ายส่วนต่าง" : "")
         + (a.off ? (a.lang ? " · เพิ่มเป็น 2 ภาษา จ่ายส่วนต่าง" : " · ผู้ซื้อเดิม ลด " + a.pct + "%") : "")
-        + (a.block ? " · คุณมีแล้ว" : "") + "</small></span><b>" + (a.block ? "–" : B.thb(a.amt))
+        + (a.block ? " · คุณมีแล้ว" : "") + "</small></span><b>" + (a.block ? "–" : amt(a.amt))
         + "</b></li>";
     }).join("") + "</ul>" +
       '<dl id="sumdl">' + sumRows(ids, withOwn) + '</dl><div class="tot"><span>ยอดชำระ</span><b id="sumtot">'
@@ -364,18 +365,49 @@
   // 11 Dec 2026 (wave 3): the discount lines are the numbers of the server answer (couponCheck), never worked out here
   function sumRows(ids, withOwn) {
     var on = withOwn && cpnOn(ids);
-    return "<dt>ค่าส่ง</dt><dd>ไม่มี (ไฟล์ดิจิทัล)</dd>" + (on ? "<dt>ยอดก่อนส่วนลด</dt><dd>" + B.thb(cpn.before)
+    return "<dt>ค่าส่ง</dt><dd>ไม่มี (ไฟล์ดิจิทัล)</dd>" + (on ? "<dt>ยอดก่อนส่วนลด</dt><dd>" + amt(cpn.before)
       + '</dd><dt><span>ส่วนลด</span> <span data-noi18n="1">' + esc(cpn.code) + '</span></dt><dd class="sv">−'
-      + B.thb(cpn.cut) + "</dd>" : "");
+      + amt(cpn.cut) + "</dd>" : "");
   }
+  // 19 Dec 2026: an amount of the checkout in the page currency; plain baht on a baht page (the total keeps its USD)
+  function amt(n) {
+    return B.dispCur() === "THB" ? B.thb(n) : B.thbFx(n);
+  }
+  // 19 Dec 2026: the confirm button shows the amount in the currency the buyer pays in (the box above it). Baht when
+  // the buyer pays baht; else the shop figure first, then the exact back end quote (PAY.onQuote) with baht in brackets.
+  // Without the currency box (online pay off or under the minimum) the order is paid in baht: the button says baht.
+  // Before the quote comes: the page figure only when the box currency is the page currency, else baht.
+  function goAmt(t) {
+    var c = PAY.cur(me);
+    return curOn && c !== "THB" && c === B.dispCur() ? B.thbFx(t) : B.thb(t);
+  }
+  PAY.onQuote = function (c, v, t) {
+    var go = document.querySelector("#view [data-go] bdi");
+    if (t !== goNow) return;
+    lastQ = { c: c, v: v, t: t };
+    if (!go || busy) return; // lock(false) puts the last quote back (reQuote)
+    go.textContent = c === "THB" || !(+v > 0) ? goAmt(t) : "\u2068" + B.fmtCur(c, v) + " (" + B.thb(t)
+      + ")\u2069";
+    // the total above shows the same figure when it is in the same currency (the page rate can be some hours older)
+    var st = $("sumtot"), us = st && st.textContent.match(/\(\$[\d,.]+\)/);
+    if (st && c !== "THB" && +v > 0 && c === B.dispCur()) {
+      st.textContent = "\u2068" + B.fmtCur(c, v) + (us ? " " + us[0] : "") + "\u2069";
+    }
+  };
+  function reQuote() {
+    if (lastQ && lastQ.t === goNow && lastQ.c === PAY.cur(me)) PAY.onQuote(lastQ.c, lastQ.v, lastQ.t);
+  }
+  // the baht amount on the button (a late quote of an older amount is dropped) · the currency box is on · the last quote
+  var goNow = 0, curOn = false, lastQ = null;
   // 11 Dec 2026 (wave 3): the confirm button as parts (English page): words in <span>, the amount alone in <bdi>
   function goParts(t) {
-    return partsHtml([["ยืนยันคำสั่งซื้อ", false], ["·", false], ["ชำระ", false], [B.thb(t), true]]);
+    goNow = t;
+    return partsHtml([["ยืนยันคำสั่งซื้อ", false], ["·", false], ["ชำระ", false], [goAmt(t), true]]);
   }
   function cutRow(o, li) { // the code of an order made (o.coupon from the server), on the pay and done views
     var c = o && o.coupon;
     if (!c || !(+c.cut > 0)) return "";
-    var a = '<span>ส่วนลด</span> <span data-noi18n="1">' + esc(c.code) + "</span>", b = "−" + B.thb(
+    var a = '<span>ส่วนลด</span> <span data-noi18n="1">' + esc(c.code) + "</span>", b = "−" + (li ? B.thb : amt)(
       +c.cut);
     return li ? '<li><span>' + a + '</span><b class="sv">' + b + "</b></li>" : '<dl><dt>' + a + '</dt><dd class="sv">'
       + b + "</dd></dl>";
@@ -397,7 +429,7 @@
       $("view").innerHTML = '<div class="card empty" style="margin-top:14px"><p style="font-size:18px;color:var(--navy);font-weight:600">ตะกร้าว่าง</p>'
         + (open.length ? '<p>คุณมีคำสั่งซื้อที่ยังไม่ได้ชำระ ' + open.length + " รายการ</p>" + open.map(function (o) {
           return '<p><button class="b pri" type="button" data-payorder="' + esc(o.id) + '">ชำระ '
-            + esc(o.id) + " · " + B.thb(o.amount) + "</button></p>";
+            + esc(o.id) + " · " + amt(o.amount) + "</button></p>";
         }).join("") : "") + '<a class="b line" href="' + L("sheets.html") + '">เลือกใบตรวจงาน</a></div>';
       return;
     }
@@ -416,6 +448,8 @@
     };
     var online = PAY.online(me), minOn = PAY.minOnline(me), ms = PAY.methods(me, capNames, pay()),
       canOnline = online && ms.length && pay() >= minOn;
+    curOn = !!canOnline;
+    lastQ = null;
     var drawPm = function () {
       var t = pay();
       ms = PAY.methods(me, capNames, t);
@@ -430,8 +464,9 @@
             + esc(P.hours || 24) + " ชั่วโมง แล้วเปิดไฟล์ให้") + "</small></label>";
     };
     PAY.onCur = function () {
-      var b = $("pmbox");
+      var b = $("pmbox"), go = document.querySelector("#view [data-go] bdi");
       if (b) b.innerHTML = drawPm();
+      if (go && !busy) go.textContent = goAmt(pay()); // 19 Dec 2026: the new currency at once; the exact quote follows
     };
     var why = !PAY.slip() ? (online && PAY.testNote(me) ? '<p class="note">ตอนนี้ชำระออนไลน์เป็นโหมดทดสอบของร้าน ยังไม่ตัดเงินจริง</p>' : "")
       : online && pay() < minOn ? '<p class="note">ยอดต่ำกว่า ' + minOn + " บาท ชำระออนไลน์ไม่ได้ (ขั้นต่ำของผู้ให้บริการรับชำระ) · ชำระด้วยการโอนแล้วแนบสลิป</p>" : (online
@@ -501,7 +536,10 @@
         if (PAY.curPreview) PAY.curPreview();
       }
       var go = document.querySelector("#view [data-go] bdi"); // only the amount changes; the words stay their own nodes
-      if (go && !busy) go.textContent = B.thb(t);
+      if (go && !busy) {
+        goNow = t;
+        go.textContent = goAmt(t);
+      }
     };
     if (stale) cpnHint("ตะกร้าเปลี่ยน ส่วนลดเดิมใช้กับตะกร้านี้ไม่ได้ กด ใช้โค้ด อีกครั้ง", "bad");
     if (auto) { // a little later: many screen readers do not read a live region that is filled when it is made
@@ -575,7 +613,7 @@
     var slipTx = me.pay && me.pay.slipAuto ? "ระบบตรวจสลิปอัตโนมัติ" : "ร้านตรวจยอดภายใน " + esc(P.hours
       || 24) + " ชั่วโมง";
     $("view").innerHTML = '<div class="cog"><div class="card cosec"><h2>ชำระคำสั่งซื้อ ' + esc(o.id)
-      + '</h2><p style="margin:0">ยอดชำระ <b class="price">' + B.thb(o.amount) + "</b> · ระบบส่งอีเมลยืนยันคำสั่งซื้อไปแล้ว</p>"
+      + '</h2><p style="margin:0">ยอดชำระ <b class="price">' + amt(o.amount) + "</b> · ระบบส่งอีเมลยืนยันคำสั่งซื้อไปแล้ว</p>"
       + tracker(o) +
       (!PAY.slip() ? (online ? on : PAY.NOPAY) : method === "transfer" && online ? payBox(o) + '<details class="alt"'
         + (keep ? " open" : "")
@@ -589,7 +627,7 @@
       +
       '<aside><div class="card sumc"><h2>รายการ</h2><ul class="mini">' + o.items.map(function (id) {
         return "<li><span>" + esc(title(id)) + "<small>" + planTx(id) + "</small></span></li>";
-      }).join("") + "</ul>" + cutRow(o) + '<div class="tot"><span>ยอดชำระ</span><b>' + B.thb(o.amount)
+      }).join("") + "</ul>" + cutRow(o) + '<div class="tot"><span>ยอดชำระ</span><b>' + amt(o.amount)
       + "</b></div></div></aside></div>";
   }
   function startOnline(o, method) {
@@ -795,7 +833,8 @@
         /* 11 Dec 2026 (wave 3 review): the code changed between the check and the order. The buyer reads the new amount
            first: the page does not go to the payment page by itself, the buyer presses a method button of the pay view */
         var moved = !r.reused && !!code && +o2.amount !== want;
-        var amtMsg = [["ยอดชำระเป็นยอดที่ระบบคิดตอนสร้างคำสั่งซื้อ", false], [B.thb(o2.amount), true]];
+        var amtMsg = [["ยอดชำระเป็นยอดที่ระบบคิดตอนสร้างคำสั่งซื้อ", false], [amt(o2.amount),
+          true]];
         amtMsg.push(["·", false], ["ตรวจยอดแล้วเลือกวิธีชำระด้านล่าง", false]);
         payView(o2, pm);
         if (r.reused) say([["ใช้คำสั่งซื้อ", false], [o.id, true], ["ที่ยังไม่ได้ชำระ (รายการเดียวกัน) ไม่สร้างซ้ำ",

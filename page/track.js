@@ -52,7 +52,9 @@
     }).join("");
     $("view").innerHTML = '<div class="card pad"><div class="sumrow"><b class="big">' + esc(o.id)
       + '</b><span class="pill ' + (paid ? "ok" : can || refd ? "gray" : rej ? "bad" : "") + '">' + esc(o.status)
-      + "</span><span>" + B.thb(o.amount) + "</span><span class=\"note\" style=\"margin:0\">สั่งซื้อ "
+      + "</span><span>" + (o.status === ST.wait && o.method !== "transfer" && B.dispCur() !== "THB"
+        ? B.thbFx(o.amount) : B.thb(o.amount))
+      + "</span><span class=\"note\" style=\"margin:0\">สั่งซื้อ "
       + esc(B.when(o.created)) + "</span></div>" +
       "<ul style=\"margin:10px 0 0\">" + o.items.map(function (id) {
         return "<li>" + esc(title(id)) + "</li>";

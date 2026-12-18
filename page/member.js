@@ -866,6 +866,11 @@
         return '<span class="' + cl + '"><b>' + (done ? "✓" : i + 1) + "</b>" + nm + t + "</span>";
       }).join("") + "</div>";
   }
+  // 19 Dec 2026: an order still to pay online shows the amount in the buyer's currency (as the pay box below it); a
+  // transfer or a rejected slip shows baht (the amount to transfer), and a paid, refunded or cancelled order its receipt amount
+  function amtOf(o) {
+    return o.status === ST.wait && o.method !== "transfer" && B.dispCur() !== "THB" ? B.thbFx(o.amount) : B.thb(o.amount);
+  }
   function orderCard(o) {
     var cls = o.status === ST.paid ? "ok" : o.status === ST.cancel || o.status === ST.refund ? "gray" : o.status === ST.reject
       ? "bad" : "";
@@ -912,7 +917,7 @@
           "คัดลอกลิงก์") + "</p>" : "");
     return '<div class="card ord" id="o-' + esc(o.id) + '"><div class="top"><b>' + esc(o.id) + '</b><span class="pill '
       + cls + '">' + esc(o.status) + '</span><span class="note" style="margin:0">' + esc(B.when(o.created))
-      + " · " + B.thb(o.amount) + "</span>" + how + "</div><ul>" + o.items.map(function (id) {
+      + " · " + amtOf(o) + "</span>" + how + "</div><ul>" + o.items.map(function (id) {
         // 7 Dec 2026 (SL-09): a refunded order strikes its items, the right to use them has ended
         return "<li>" + (o.status === ST.refund ? "<s>" + esc(title(id)) + "</s>" : esc(title(id)))
           + "</li>";
@@ -992,7 +997,7 @@
           + x.title) + "<small>" + (B.isBundle(x) ? x.items.length + " ใบ: " + esc(x.items.join(" · ")) : esc(x.nPro)
             + " ข้อ · " + esc(x.pages) + " หน้า") + "</small></span><em>" + B.baht(p) + (pu ? '<small class="pu">รับฉบับใหม่ '
               + B.baht(pu) + "</small>" : "") + "</em></label>";
-    }).join("") + '</div><div class="sum"><span>รวม <b class="price" id="total">฿0</b></span><button class="b pri" type="submit">ไปชำระเงิน</button></div><p class="note">ฉบับที่ได้คืออังกฤษ + ไทย เปลี่ยนเป็นฉบับภาษาเดียวได้ที่หน้าตะกร้า</p><p class="note">'
+    }).join("") + '</div><div class="sum"><span>รวม <b class="price" id="total">' + B.baht(0) + '</b></span><button class="b pri" type="submit">ไปชำระเงิน</button></div><p class="note">ฉบับที่ได้คืออังกฤษ + ไทย เปลี่ยนเป็นฉบับภาษาเดียวได้ที่หน้าตะกร้า</p><p class="note">'
       + esc(how) + " · ระบบส่งอีเมลแจ้งทุกขั้น และมีลิงก์ติดตามสถานะ · ไฟล์ทุกหน้ามีชื่อผู้ซื้อและวันที่ดาวน์โหลดพิมพ์ท้ายกระดาษ</p></form>";
   }
   /* ห้องแชตกับร้าน (22 พ.ย. 2026 คำสั่งเจ้าของ: เหมือน LINE แนบรูป ไฟล์ คลิปได้)
@@ -1261,7 +1266,7 @@
       return o.status === ST.wait || o.status === ST.reject;
     }).forEach(function (o) {
       todo.push(["orders", (o.status === ST.reject ? "แนบสลิปใหม่ของ " : "ชำระคำสั่งซื้อ ") + o.id
-        + " ยอด " + B.thb(o.amount), o.status === ST.reject ? "bad" : ""]);
+        + " ยอด " + amtOf(o), o.status === ST.reject ? "bad" : ""]);
     });
     if (c.newer) todo.push(["docs", "มีฉบับใหม่ของเอกสารที่คุณซื้อ " + c.newer + (DOCMODE ? " ใบ ดูได้ที่เมนู เอกสารของฉัน" : " ใบ ดาวน์โหลดได้ฟรี"),
       ""]);
@@ -1302,7 +1307,7 @@
     })[0], jl = jobList().slice(0, 3), out = planCard();
     if (o) out += '<section class="sec"><h2>คำสั่งซื้อล่าสุด</h2><a class="card pad mem-line" href="#orders"><span><b data-noi18n="1">'
       + esc(o.id) + '</b> <span class="pill gray">' + esc(o.status) + "</span></span><span>" + esc(B.when(o.created))
-      + " · " + B.thb(o.amount) + "</span><i>›</i></a></section>";
+      + " · " + amtOf(o) + "</span><i>›</i></a></section>";
     if (jl.length) out += '<section class="sec"><h2>งานที่บันทึกล่าสุด</h2><div class="card todo">'
       + jl.map(function (j) {
         return '<a href="#saved"><span>' + pv(j.k) + "</span><i>›</i></a>";
@@ -2668,7 +2673,8 @@
     if (!r || !/^[A-Z0-9_-]{3,24}$/.test(String(r.code || ""))) return "";
     var link = location.origin + location.pathname.replace(/[^\/]*$/, "") + "sheets.html?ref=" + encodeURIComponent(r.code);
     return '<section class="sec" id="invite"><h2>ชวนเพื่อน</h2><div class="card pad"><p style="margin:0"><span>เพื่อนที่ใช้โค้ดของคุณกับคำสั่งซื้อแรกได้ส่วนลด</span> '
-      + (+r.off || 0) + "% <span>เมื่อยอดสั่งซื้อตั้งแต่</span> " + B.thb(+r.min || 0) + " · <span>เมื่อเพื่อนชำระแล้วและผ่านไป</span> "
+      + (+r.off || 0) + "% <span>เมื่อยอดสั่งซื้อตั้งแต่</span> " + (B.dispCur() === "THB" ? B.thb(+r.min
+        || 0) : B.baht(+r.min || 0)) + " · <span>เมื่อเพื่อนชำระแล้วและผ่านไป</span> "
       + (+r.days || 0) + " <span>วันโดยไม่ขอคืนเงิน คุณได้โค้ดส่วนลด</span> " + (+r.reward || 0)
       + '% <span>ใช้ได้ 1 ครั้ง ส่งให้ทางอีเมล</span></p><dl class="mem-ref"><dt>โค้ดของคุณ</dt><dd><b data-noi18n="1" id="refcode">'
       + esc(r.code) + "</b>" + copyBtn(r.code, "คัดลอกโค้ด") + '</dd><dt>ลิงก์ชวนเพื่อน</dt><dd><span data-noi18n="1" class="mem-reflink">'
@@ -3009,7 +3015,7 @@
       + money2(b.wait)
       + "</dd><dt>โอนแล้วทั้งหมด</dt><dd>" + money2(b.paid) + "</dd></dl>" + ((+b.free || 0) < 0 ? '<p class="msg bad">ยอดติดลบเพราะมีคำสั่งซื้อที่คืนเงินหลังร้านโอนแล้ว ยอดขายครั้งถัดไปหักส่วนนี้ก่อน</p>' : "")
       + (!act ? '<p class="note" style="margin:8px 0 0"><a href="#payout">ขอถอนเงินและตั้งบัญชีรับเงิน</a></p>' : '<p class="note">ถอนได้ครั้งละอย่างน้อย '
-        + esc(B.baht(R.min)) + (+R.wht > 0 ? " · หักภาษี ณ ที่จ่าย " + esc(R.wht) + "%" : " · ร้านยังไม่หักภาษี ณ ที่จ่าย ผู้ขายยื่นภาษีของรายได้นี้เอง")
+        + esc(B.thb(R.min)) + (+R.wht > 0 ? " · หักภาษี ณ ที่จ่าย " + esc(R.wht) + "%" : " · ร้านยังไม่หักภาษี ณ ที่จ่าย ผู้ขายยื่นภาษีของรายได้นี้เอง")
         + " · ร้านโอนภายใน 3 วันทำการ แล้วส่งอีเมลพร้อมเลขอ้างอิง</p>"
         + (canW ? '<button class="b pri" type="button" data-sell="withdraw">ขอถอน ' + money2(b.free)
           + "</button>"
@@ -3047,7 +3053,7 @@
     }).join("");
     var items = (d.items || []).length ? '<ul class="sl-mini">' + d.items.map(function (x) {
       return "<li><span>" + esc(x.id) + " " + pv(x.title) + "<small>" + (x.sale ? "วางขายอยู่" : "ยังไม่วางขาย")
-        + "</small></span><b>" + esc(B.baht(x.price)) + "</b></li>";
+        + "</small></span><b>" + esc(B.thb(x.price)) + "</b></li>";
     }).join("") + "</ul>" : '<p class="note" style="margin:0">ยังไม่มีสินค้าที่วางขาย · ร้านวางขายหลังตกลงส่วนแบ่งและตรวจสินค้าแล้ว</p>';
     var month = '<div class="card pad"><h3 style="margin:0 0 8px">เดือนนี้</h3><dl class="sl-kv"><dt>ยอดขาย</dt><dd>'
       + money2(mg) + "</dd><dt>ส่วนของคุณ</dt><dd>" + money2(ma) + '</dd></dl><p class="note" style="margin:8px 0 0"><a href="#sales">ดูยอดขายทุกเดือน</a></p></div>';
