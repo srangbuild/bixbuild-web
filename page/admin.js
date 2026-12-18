@@ -2,7 +2,7 @@
   "use strict";
   // 7 Dec 2026 (SL-12): the refund scan from Stripe (adminRefundScan) and the list of rights that stay after a refund
   // (still) need 2026-12-07a
-  var NEED_API = "2026-12-12a"; // รุ่นล่าสุดของ รายได้\หลังบ้านสมาชิก\Code.gs (แก้ทุกครั้งที่เปลี่ยน VERSION ในไฟล์นั้น) · 6 Dec 2026 (S2c): service 'BIXBUILD member', sender name BIXBUILD and new receipts named BIXBUILD need 2026-12-06a · 6 Dec 2026 (BX): new order numbers BX-yyMMdd-nnn need 2026-12-06b
+  var NEED_API = "2026-12-18a"; // รุ่นล่าสุดของ รายได้\หลังบ้านสมาชิก\Code.gs (แก้ทุกครั้งที่เปลี่ยน VERSION ในไฟล์นั้น) · 6 Dec 2026 (S2c): service 'BIXBUILD member', sender name BIXBUILD and new receipts named BIXBUILD need 2026-12-06a · 6 Dec 2026 (BX): new order numbers BX-yyMMdd-nnn need 2026-12-06b
   // 21 Nov 2026 (R3): the working copy of this device has its own key · build_site_draft now belongs to mode.js (preview) and the local test pages
   var KEY = "build_admin_work";
   try {

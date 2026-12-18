@@ -3,5 +3,6 @@
   if (/[?&]shot=1/.test(location.search)) return;
   var s = document.createElement("script");
   s.src = "nav.js";
-  document.body.insertBefore(s, document.getElementById("hdr").nextSibling);
+  var hdr = document.getElementById("hdr"); /* 18 Dec 2026: free.html has no #hdr, so the menu never loaded there: then it goes first in the page */
+  document.body.insertBefore(s, hdr ? hdr.nextSibling : document.body.firstChild);
 })();
