@@ -14,6 +14,7 @@
 .fm .hd.kp { grid-template-columns: 46mm 1fr 28mm 24mm; }
 .fm .lg { display: flex; align-items: center; gap: 2.2mm; padding: 2.2mm 2.6mm; border-inline-end: 1pt solid #111; min-width: 0; }
 .fm .lg img { width: 12mm; height: 12mm; object-fit: contain; flex: none; }
+.fm .lg img.bx-word { display: block; width: auto; height: 5.5mm; max-width: 100%; object-fit: contain; margin: 0 0 1mm; } /* 12 Dec 2026: BIXBUILD wordmark on top, brand lines under it (the BX square is kept for a future phone app) */
 .fm .lg b { display: block; font-size: 10pt; color: #0E1E3A; white-space: nowrap; }
 .fm .lg span { font-size: 6.8pt; color: #3F4A58; display: block; line-height: 1.25; }
 .fm .ti { padding: 2mm 3mm; text-align: center; display: flex; flex-direction: column; justify-content: center; min-width: 0; }

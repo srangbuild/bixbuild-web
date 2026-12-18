@@ -16,9 +16,6 @@ img { max-width:100%; display:block; }
 
 .topbar { position:sticky; top:0; z-index:20; background:rgba(14,30,58,.94); backdrop-filter:blur(8px); color:#fff; }
 .topbar .wrap { display:flex; align-items:center; gap:14px; min-height:58px; }
-.logo { display:flex; align-items:center; gap:10px; text-decoration:none; font-family:"Kanit",sans-serif; font-weight:700; font-size:18px; white-space:nowrap; flex:none; }
-.logo img { width:34px; height:34px; object-fit:contain; }
-.logo b { color:var(--orange); }
 .nav { display:flex; gap:4px; overflow-x:auto; margin-left:auto; min-width:0; scrollbar-width:none; padding:0 4px; }
 .nav::-webkit-scrollbar { display:none; }
 .nav a { text-decoration:none; font-size:14.5px; padding:8px 11px; border-radius:999px; color:#D5E1EE; white-space:nowrap; }

@@ -72,7 +72,7 @@
     var meta = [].map.call(doc.querySelectorAll(".hero p:not(.k-crumb)"), function (p) {
       return p.textContent.trim();
     })[0] || "";
-    root.innerHTML = '<table class="kp-t"><thead><tr><td><div class="kp-h"><img src="img/logo.png" alt=""><div><b>BIXBUILD</b><span>'
+    root.innerHTML = '<table class="kp-t"><thead><tr><td><div class="kp-h"><div><img class="bx-word" src="img/logo-wordmark.png" alt="BIXBUILD"><span>'
       + "bixbuild.com" + (L.lineId ? " · LINE " + esc(L.lineId) : "") + "</span></div>" + (o.to || o.from
         ? '<p>' + (o.to ? "<span><span>ถึง</span> "
           + esc(o.to) + "</span>" : "") + (o.from ? "<span><span>จาก</span> " + esc(o.from) + "</span>" : "")

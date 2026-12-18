@@ -37,7 +37,7 @@ dialog.kp::backdrop { background:rgba(14,30,58,.6); }
   /* the sheet is 182 mm wide and centred, so a margin that the reader sets in the browser does not add to ours */
   .kp-t { width:min(182mm, 100%); margin:0 auto; border-collapse:collapse; table-layout:fixed; } .kp-t > * > tr > td { padding:0; }
   .kp-h { display:flex; align-items:center; gap:3mm; padding:6mm 0 2mm; border-bottom:.7mm solid #8A5200; margin-bottom:3.5mm; }
-  .kp-h img { width:10mm; height:10mm; object-fit:contain; } .kp-h b { display:block; font:700 12pt "Kanit",sans-serif; color:#0E1E3A; line-height:1.2; } .kp-h div > span { font-size:8.5pt; color:#5A6573; }
+  .kp-h img.bx-word { display:block; width:auto; height:6mm; margin:0 0 1mm; } .kp-h b { display:block; font:700 12pt "Kanit",sans-serif; color:#0E1E3A; line-height:1.2; } .kp-h div > span { font-size:8.5pt; color:#5A6573; }
   .kp-h p { margin:0 0 0 auto; font-size:9pt; display:grid; gap:.5mm; text-align:end; }
   .kp-top { display:flex; gap:6mm; align-items:center; justify-content:space-between; background:#0E1E3A; color:#fff; border-radius:3mm; padding:3.5mm 5mm; margin:0 0 3mm; break-inside:avoid; }
   .kp-top h1 { margin:0; font:800 17pt/1.25 "Kanit",sans-serif; color:#fff; } .kp-top p { margin:1mm 0 0; font-size:9pt; color:#D5E1EE; }

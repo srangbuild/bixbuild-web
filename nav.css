@@ -6,7 +6,6 @@
 .bh-logo img { width:34px;height:34px;object-fit:contain }
 .bh-logo b { color:#F0A020 }
 /* 5 Dec 2026 BIXBUILD: icon with a hairline ring (its navy square would vanish on the navy bar) + white wordmark picture; the icon resets the menu-icon box of .bh-ic */
-.bh-logo img.bh-ic { padding:0;background:none;border-radius:8px;box-shadow:0 0 0 1px rgba(255,255,255,.28) }
 .bh-logo img.bh-wm { width:auto;height:22px;display:block } /* 6 Dec 2026: owner asked to drop the BX square from the header; the wordmark alone carries the brand (the BX icon stays as favicon, app icon and social avatar) */
 /* 5 Dec 2026: focus ring in amber on the navy header, hero and foot; dark amber on the white menus (light grounds) */
 .bh :focus-visible,.hero :focus-visible,footer :focus-visible { outline-color:#F0A020 }
@@ -143,6 +142,6 @@ footer .ft-g a:hover { color:#fff;text-decoration:underline }
 .ft-t svg { width:36px;height:36px;flex:none;padding:7px;box-sizing:border-box;border-radius:10px;background:rgba(255,255,255,.1);color:#FFD892 }
 .ft-n { padding:10px 0;font-size:14.5px } .ft-n p { margin:0 0 6px } .ft-n summary,footer .langs summary { cursor:pointer;padding:8px 0;font-weight:600 }
 .ft-l { display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 22px;padding:12px 0 0;border-top:1px solid rgba(255,255,255,.14);font-size:14px }
-.ft-l p { margin:0;max-width:44em;padding:8px 0 } .ft-l .bx-fl a,.ft-l .bx-fl button { padding:8px 10px 8px 0 }
+.ft-l p { margin:0;max-width:44em;padding:8px 0 } .ft-l .ft-wm { display:block;width:auto;height:20px;margin:0 0 8px } /* 12 Dec 2026: white wordmark on the navy footer */ .ft-l .bx-fl a,.ft-l .bx-fl button { padding:8px 10px 8px 0 }
 footer .wrap > [hidden] { display:none }
 @media print { .ft-g,.ft-t,.ft-l { display:none!important } }

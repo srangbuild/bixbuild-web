@@ -603,7 +603,7 @@
   }
   function head(kind, plan) {
     var d = D, L = d.lab, cs = langs(), tt = d.title || [], brand = /^T-/.test(d.id) ? L.brandT : L.brandF;
-    return '<header class="hd' + (plan ? " kp" : "") + '"><div class="lg"><img src="img/logo.png" alt=""><div><b>BIXBUILD</b>'
+    return '<header class="hd' + (plan ? " kp" : "") + '"><div class="lg"><div><img class="bx-word" src="img/logo-wordmark.png" alt="BIXBUILD">'
       + brand.map(function (x, i) {
         return "<span" + at(cs[i] || "en") + ">" + esc(x) + "</span>";
       }).join("") + '</div></div><div class="ti"><small>' + kind + "</small><h1" + at(cs[0]) + ">"

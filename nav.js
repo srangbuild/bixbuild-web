@@ -164,8 +164,9 @@
         "ช่อง รายการ และคำถามที่พบบ่อย",
         "The channel and questions"], ["trust.html", "", "ความปลอดภัยและลิขสิทธิ์",
           "Safety and copyright", "safe",
-          "ข้อมูลของคุณ การชำระเงิน การอ้างอิง", "Your data, payment, sources"], ["member.html",
-            "ask", "ติดต่อร้าน",
+          "ข้อมูลของคุณ การชำระเงิน การอ้างอิง", "Your data, payment, sources"], ["contact.html",
+            "", "ติดต่อร้าน",
+            // 12 Dec 2026: the same page as the footer link (before: member.html#ask)
             "Contact", "chat", "ถามได้ ร้านตอบเอง", "Ask the shop"]]
     }
   ].filter(Boolean);

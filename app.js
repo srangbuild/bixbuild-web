@@ -41,7 +41,7 @@
   function esc(s) {
     return window.escHtml(s);
   }
-  // ราคา (คำสั่งผู้ใช้ 2 พ.ย. 2026): แสดงตามภาษาที่เลือก แล้ววงเล็บดอลลาร์สหรัฐ · ภาษาอังกฤษแสดงดอลลาร์อย่างเดียว · thb() คือยอดเงินบาทจริงสำหรับหน้าชำระเงิน คำสั่งซื้อ และใบเสร็จ
+  // ราคา (คำสั่งผู้ใช้ 2 พ.ย. 2026): แสดงตามภาษาที่เลือก แล้ววงเล็บดอลลาร์สหรัฐ · สกุลอื่นวงเล็บยอดเงินบาทด้วย (12 ธ.ค. 2026 ดู baht()) · thb() คือยอดเงินบาทจริงสำหรับหน้าชำระเงิน คำสั่งซื้อ และใบเสร็จ
   // ค่าอื่นนอกจากบาทเป็นค่าประมาณจากอัตราแลกเปลี่ยนล่าสุด · อักขระ U+2068 U+2069 กันทิศทางข้อความในภาษาขวาไปซ้าย และบอก i18n.js ว่านี่คือราคา ไม่ต้องแปล
   function thb(n) {
     return "฿" + Number(n || 0).toLocaleString("th-TH");
@@ -121,12 +121,25 @@
     var r = +FX[cur] || +FX0[cur];
     return r > 0 ? fxFmt(n * r, cur, cur === "USD" ? "en-US" : LOC) : "";
   }
+  /* 12 Dec 2026 (audit 5a 5b): display only, no number changes and nothing about the charge changes.
+     Thai page (THB): "2,390 บาท (~$71 USD)". Other currencies keep the THB amount in brackets, because Stripe charges in THB:
+     "$70.80 (฿2,390)", "€63.44 ($70.80 · ฿2,390)". thb() and thbFx() (checkout, orders, receipts) stay as they are. */
+  function usdAbout(n) { // "~$71 USD"; 2 decimals under $10 so a small price never shows as $0
+    var r = +FX.USD || +FX0.USD, v = n * r;
+    if (!(r > 0)) return "";
+    return "~$" + (v < 10 ? v.toFixed(2) : Math.round(v).toLocaleString("en-US")) + " USD";
+  }
   function baht(n) { // ราคาที่แสดงในร้าน
     n = Number(n || 0);
     if (!n) return thb(0);
-    var cur = LANG_CUR[siteLang] || "THB", us = fxOf(n, "USD"), main = cur === "THB" ? thb(n) : fxOf(n,
-      cur) || thb(n);
-    return "\u2068" + (cur === "USD" && us ? us : main + (us ? " (" + us + ")" : "")) + "\u2069";
+    var cur = LANG_CUR[siteLang] || "THB", th = siteLang === "th" ? n.toLocaleString("th-TH") + " บาท" : thb(n);
+    if (cur === "THB") {
+      var ua = usdAbout(n);
+      return "\u2068" + th + (ua ? " (" + ua + ")" : "") + "\u2069";
+    }
+    var us = fxOf(n, "USD"), main = fxOf(n, cur);
+    if (!main) return "\u2068" + th + (us ? " (" + us + ")" : "") + "\u2069";
+    return "\u2068" + main + " (" + (cur !== "USD" && us ? us + " · " : "") + th + ")\u2069";
   }
   function thbFx(n) { // ยอดเรียกเก็บจริงเป็นบาท พร้อมค่าประมาณตามภาษา (ใช้ในสรุปยอดหน้าชำระเงิน)
     n = Number(n || 0);
@@ -157,7 +170,7 @@
   document.addEventListener("DOMContentLoaded", function () {
     var pg = location.pathname.split("/").pop() || "index.html", m = document.getElementById("main");
     // 27 Nov 2026: the page file of one item (sheet-F-01A.html, pack-B-HO.html) is the product page too (BUILD.isItemPage)
-    if (!m || !(/^(sheets|cart|checkout|market|member)\.html$/.test(pg) || window.BUILD.isItemPage(pg))) return;
+    if (!m || !(/^(sheets|cart|checkout|market|member|packages)\.html$/.test(pg) || window.BUILD.isItemPage(pg))) return;
     var p = document.createElement("p");
     p.className = "note noprint";
     p.style.cssText = "margin:18px 0 0;font-size:13.5px";

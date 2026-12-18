@@ -371,7 +371,7 @@
           + "</a></li>"] : [], mail ? ['<li><a href="mailto:' + esc(mail) + '">' + esc(mail) + "</a></li>"] : [])));
     cols.push(col("เกี่ยวกับ", [a("index.html", "about", "เกี่ยวกับเรา")].concat(shop ? [a("market.html",
       "",
-      "ร้านฝากขาย")] : [], [a("trust.html", "", "ความปลอดภัยและลิขสิทธิ์")], adOn && mail ? ['<li><a href="mailto:'
+      "ตลาด")] : [], [a("trust.html", "", "ความปลอดภัยและลิขสิทธิ์")], adOn && mail ? ['<li><a href="mailto:'
         + esc(mail)
         + "?subject=" + encodeURIComponent("สนใจลงโฆษณากับ BIXBUILD") + '">ลงโฆษณา</a></li>'] : [])));
     // the notes of the page itself: one stays open, more than one folds
@@ -393,7 +393,9 @@
         "ไม่มีคุกกี้โฆษณา ไม่ติดตามข้ามเว็บ")));
     if (n.children.length) w.appendChild(n);
     if (lg) w.appendChild(lg);
-    var p = el("div", "ft-l", "<p><span>© " + new Date().getFullYear() + " BIXBUILD</span> <span>สงวนลิขสิทธิ์</span> · <span>ห้ามคัดลอก ดัดแปลง หรือขายต่อโดยไม่ได้รับอนุญาต ไฟล์ฉบับฟรีส่งต่อได้โดยไม่ดัดแปลง</span></p>"
+    var p = el("div", "ft-l",
+      '<p><img class="ft-wm" src="img/logo-wordmark-dark.png" alt="BIXBUILD" width="138" height="20" loading="lazy"><span>© '
+      + new Date().getFullYear() + " BIXBUILD</span> <span>สงวนลิขสิทธิ์</span> · <span>ห้ามคัดลอก ดัดแปลง หรือขายต่อโดยไม่ได้รับอนุญาต ไฟล์ฉบับฟรีส่งต่อได้โดยไม่ดัดแปลง</span></p>"
       + '<p class="bx-fl"><a href="terms.html' + pv + '">ข้อตกลงการใช้งาน</a> <a href="privacy.html'
       + pv
       + '">นโยบายความเป็นส่วนตัว</a> <a href="trust.html' + pv + '">ลิขสิทธิ์และการอ้างอิง</a>' + (S.consent
