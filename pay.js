@@ -319,6 +319,7 @@
     curNow = c;
     if (c === "THB") {
       n.textContent = "";
+      if (B.pay.onQuote) B.pay.onQuote("THB", 0, thb); // 19 Dec 2026: the page shows the amount the buyer pays (checkout confirm button)
       return;
     }
     n.textContent = "กำลังคิดราคา…";
@@ -344,10 +345,12 @@
         n.appendChild(document.createElement("br"));
       }
       var t = document.createElement("span");
+      if (B.pay.onQuote) B.pay.onQuote(qc, q.value, thb);
       t.textContent = "ยอดโดยประมาณ " + money(qc, q.value) + " จาก " + B.thb(thb) + " · ระบบแสดงยอดสุดท้ายก่อนยืนยัน · ธนาคารของคุณอาจมีค่าธรรมเนียมเพิ่ม · ร้านคำนวณจากอัตราแลกเปลี่ยนของผู้ให้บริการ";
       n.appendChild(t);
     }).catch(function (e) {
       n.textContent = e.message;
+      if (B.pay.onQuote) B.pay.onQuote(c, 0, thb); // 19 Dec 2026: no quote: the page shows its own figure
     });
   }
   document.addEventListener("change", function (ev) {
@@ -844,6 +847,8 @@
     curBar: curBar,
     curPreview: curPreview,
     onCur: null,
+    onQuote: null, // 19 Dec 2026: function (cur, value, thb) after each quote of the currency box
+    money: money,
     LABEL: LABEL,
     GROUPS: GROUPS,
     methods: methods,

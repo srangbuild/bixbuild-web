@@ -150,9 +150,27 @@
     return "~$" + (v < 10 ? (Math.ceil(v * 100 - 1e-9) / 100).toFixed(2) : Math.round(v).toLocaleString("en-US"))
       + " USD";
   }
+  function fmtCur(cur, v) { // 19 Dec 2026: an exact amount (a back end quote) in the page style, digits as given: "65,34 €"
+    var nd = String(v).indexOf(".") >= 0 ? 2 : 0;
+    try {
+      return new Intl.NumberFormat((cur === "USD" ? "en-US" : LOC) + "-u-nu-latn", {
+        style: "currency",
+        currency: cur,
+        currencyDisplay: "narrowSymbol",
+        minimumFractionDigits: nd,
+        maximumFractionDigits: nd
+      }).format(+v);
+    } catch (e) {
+      return cur + " " + v;
+    }
+  }
+  function zero() { // 19 Dec 2026: an amount of 0 (empty cart, free item) in the page currency, not "฿0" on a won page
+    var c = dispCur();
+    return c === "THB" ? thb(0) : fxFmt(0, c, c === "USD" ? "en-US" : LOC);
+  }
   function baht(n) { // ราคาที่แสดงในร้าน
     n = Number(n || 0);
-    if (!n) return thb(0);
+    if (!n) return zero();
     var cur = dispCur(), th = siteLang === "th" ? n.toLocaleString("th-TH") + " บาท" : thb(n);
     if (cur === "THB") {
       var ua = usdAbout(n);
@@ -169,7 +187,7 @@
   }
   function thbFx(n) { // ยอดรวมในตะกร้าและหน้าชำระเงิน · กล่องเลือกสกุลเงินแสดงยอดที่ตัดจริง
     n = Number(n || 0);
-    if (!n) return thb(0);
+    if (!n) return zero();
     if (dispCur() !== "THB") return baht(n); // another currency: the same figure as the price
     var us = fxOf(n, "USD"); // baht: "฿79 ($2.39)", the order amount first
     return "\u2068" + thb(n) + (us ? " (" + us + ")" : "") + "\u2069";
@@ -872,6 +890,7 @@
   window.BUILD = {
     thb: thb,
     thbFx: thbFx,
+    fmtCur: fmtCur,
     stCur: ST_CUR, // 18 Dec 2026: the currencies Stripe charges in (pay.js)
     dispCur: dispCur,
     fxRate: fxRate,
