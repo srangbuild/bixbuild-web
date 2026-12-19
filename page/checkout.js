@@ -682,7 +682,7 @@
       + esc(o.id) + "</span>" + tracker(o) +
       '<ul class="mini" style="width:100%;max-width:560px;text-align:left">' + o.items.map(function (id) {
         return "<li><span>" + esc(title(id)) + "<small>" + planTx(id) + "</small></span></li>";
-      }).join("") + cutRow(o, true) + '<li><span><b>ยอดชำระ</b></span><b>' + B.thb(o.amount) + "</b></li></ul>"
+      }).join("") + cutRow(o, true) + '<li><span><b>ยอดชำระ</b></span><b>' + B.paidAmt(o) + "</b></li></ul>"
       +
       '<div class="row">' + (paid ? '<a class="b pri" href="' + L("member.html") + '#docs">เปิดเอกสารของฉัน</a><a class="b line" href="'
         + L("member.html") + '#orders">ใบเสร็จรับเงิน</a>' : '<a class="b pri" href="' + L("member.html")

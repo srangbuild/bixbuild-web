@@ -869,7 +869,7 @@
   // 19 Dec 2026: an order still to pay online shows the amount in the buyer's currency (as the pay box below it); a
   // transfer or a rejected slip shows baht (the amount to transfer), and a paid, refunded or cancelled order its receipt amount
   function amtOf(o) {
-    return o.status === ST.wait && o.method !== "transfer" && B.dispCur() !== "THB" ? B.thbFx(o.amount) : B.thb(o.amount);
+    return o.status === ST.wait && o.method !== "transfer" && B.dispCur() !== "THB" ? B.thbFx(o.amount) : B.paidAmt(o);
   }
   function orderCard(o) {
     var cls = o.status === ST.paid ? "ok" : o.status === ST.cancel || o.status === ST.refund ? "gray" : o.status === ST.reject
