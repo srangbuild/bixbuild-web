@@ -374,7 +374,7 @@
     return B.dispCur() === "THB" ? B.thb(n) : B.thbFx(n);
   }
   // 19 Dec 2026: the confirm button shows the amount in the currency the buyer pays in (the box above it). Baht when
-  // the buyer pays baht; else the shop figure first, then the exact back end quote (PAY.onQuote) with baht in brackets.
+  // the buyer pays baht; else the shop figure first, then the exact back end quote (PAY.onQuote) with USD in brackets.
   // Without the currency box (online pay off or under the minimum) the order is paid in baht: the button says baht.
   // Before the quote comes: the page figure only when the box currency is the page currency, else baht.
   function goAmt(t) {
@@ -386,8 +386,7 @@
     if (t !== goNow) return;
     lastQ = { c: c, v: v, t: t };
     if (!go || busy) return; // lock(false) puts the last quote back (reQuote)
-    go.textContent = c === "THB" || !(+v > 0) ? goAmt(t) : "\u2068" + B.fmtCur(c, v) + " (" + B.thb(t)
-      + ")\u2069";
+    go.textContent = c === "THB" || !(+v > 0) ? goAmt(t) : B.inUsd(c, v, t); // "₩4,035 ($2.98)", USD alone
     // the total above shows the same figure when it is in the same currency (the page rate can be some hours older)
     var st = $("sumtot"), us = st && st.textContent.match(/\(\$[\d,.]+\)/);
     if (st && c !== "THB" && +v > 0 && c === B.dispCur()) {
