@@ -165,12 +165,20 @@
     }
   }
   // 19 Dec 2026: the amount of an order that is paid: what the card paid when it was another currency (o.paidAs from
-  // the back end, 2026-12-19a), with the baht amount of the receipt in brackets; else the baht amount
+  // the back end, 2026-12-19a); else the baht amount. Owner rule (19 Dec): the bracket is USD, never baht; a USD
+  // charge shows USD only. The USD figure is the shop rate of the baht amount, as on the price pages.
+  function usdOf(n) {
+    return n > 0 ? fxOf(n, "USD") : "";
+  }
+  function inUsd(cur, v, n) { // "₩4,035 ($2.98)" · "$2.98"
+    var us = cur === "USD" ? "" : usdOf(n);
+    return "\u2068" + fmtCur(cur, v) + (us ? " (" + us + ")" : "") + "\u2069";
+  }
   function paidAmt(o) {
     var p = o && o.paidAs;
     if (!p || !/^[A-Z]{3}$/.test(String(p.cur)) || !/^\d{1,13}(\.\d{2})?$/.test(String(p.value))) return thb(
       +(o && o.amount) || 0);
-    return "\u2068" + fmtCur(p.cur, p.value) + " (" + thb(+o.amount || 0) + ")\u2069";
+    return inUsd(p.cur, p.value, +o.amount || 0);
   }
   function zero() { // 19 Dec 2026: an amount of 0 (empty cart, free item) in the page currency, not "฿0" on a won page
     var c = dispCur();
@@ -900,6 +908,7 @@
     thbFx: thbFx,
     fmtCur: fmtCur,
     paidAmt: paidAmt,
+    inUsd: inUsd,
     stCur: ST_CUR, // 18 Dec 2026: the currencies Stripe charges in (pay.js)
     dispCur: dispCur,
     fxRate: fxRate,
