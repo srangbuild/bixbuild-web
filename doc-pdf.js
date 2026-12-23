@@ -167,9 +167,11 @@
     label.textContent = "ดาวน์โหลด";
     kind.textContent = "PDF";
     kind.setAttribute("translate", "no");
-    button.appendChild(label);
-    button.appendChild(document.createTextNode(" "));
-    button.appendChild(kind);
+    var words = document.createElement("span"); // one child, so the button gap does not split the two words
+    words.appendChild(label);
+    words.appendChild(document.createTextNode(" "));
+    words.appendChild(kind);
+    button.appendChild(words);
     button.addEventListener("click", function () {
       press(button, label);
     });
