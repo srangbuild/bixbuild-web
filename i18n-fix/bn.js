@@ -53,7 +53,7 @@
 "A pack costs less than single sheets. You can also buy one sheet at a time.":"একক শিটের চেয়ে একটি প্যাকের দাম কম। আপনি চাইলে একবারে একটি করে শিটও কিনতে পারেন।",
 "A quote for a government agency":"একটি সরকারি সংস্থার জন্য মূল্য প্রস্তাব",
 "A receipt is proof of payment. Open it to print or save as PDF.":"রসিদ হলো অর্থ প্রদানের প্রমাণ। এটি খুলে প্রিন্ট করুন অথবা PDF হিসেবে সংরক্ষণ করুন।",
-"A yearly pack gives rights to all sheets of that year's edition, including sheets issued later and updates within that year.":"একটি বার্ষিক প্যাক সেই বছরের সংস্করণের সমস্ত শিটের অধিকার দেয়, যার মধ্যে পরে প্রকাশিত শিট এবং সেই বছরের মধ্যেকার হালনাগাদও অন্তর্ভুক্ত।",
+"The complete set gives all sheets in the set, with new sheets and updates for 12 months from the date of purchase.":"একটি বার্ষিক প্যাক সেই বছরের সংস্করণের সমস্ত শিটের অধিকার দেয়, যার মধ্যে পরে প্রকাশিত শিট এবং সেই বছরের মধ্যেকার হালনাগাদও অন্তর্ভুক্ত।",
 "Accept the quote. The shop opens an order in your account. Use any payment method.":"কোটেশনটি গ্রহণ করুন। দোকান আপনার অ্যাকাউন্টে একটি অর্ডার খুলবে। যেকোনো পেমেন্ট পদ্ধতি ব্যবহার করুন।",
 "Add this country edition to cart":"এই দেশভিত্তিক সংস্করণটি কার্টে যোগ করুন",
 "After the end date you cannot make new documents from the plan · Documents filled in for a job stay valid records of that job · Blank forms must not be used for new jobs after the end date":"শেষ তারিখের পর আপনি প্ল্যানটি থেকে নতুন নথি তৈরি করতে পারবেন না। কোনো কাজের জন্য পূরণ করা নথি সেই কাজের বৈধ রেকর্ড হিসেবে থাকবে। শেষ তারিখের পর নতুন কাজের জন্য খালি ফর্ম ব্যবহার করা যাবে না।",

@@ -33,7 +33,7 @@
 "A material or work method change request form to use with the inspection sheets · old against new table, reason, effect on cost, time and warranty, attachments and the sign-off order · print or save as PDF for free":"ከፍተሻ ሉሆች ጋር የሚያገለግል የቁሳቁስ ወይም የሥራ ዘዴ ለውጥ ጥያቄ ቅጽ · የአሮጌው እና የአዲሱ ማነጻጸሪያ ሰንጠረዥ፣ ምክንያት፣ በወጪ፣ በጊዜ እና በዋስትና ላይ ያለው ተጽእኖ፣ አባሪዎች እና የፊርማ ቅደም ተከተል · በነፃ ያትሙ ወይም እንደ ፒዲኤፍ ያስቀምጡ",
 "A photo whose work in the account is known goes to that work by itself. You can remove a photo that cannot be sent with the Delete button":"በመለያው ውስጥ ስራው የሚታወቅ ፎቶ በራሱ ወደዚያ ስራ ይሄዳል። ሊላክ የማይችልን ፎቶ በሰርዝ አዝራር ማስወገድ ይችላሉ",
 "A site inspection in place of a licensed engineer":"ፈቃድ ባለው መሐንዲስ ምትክ የሚደረግ የሥራ ቦታ (ሳይት) ፍተሻ",
-"A yearly pack gives rights to all sheets of that year's edition, including sheets issued later and updates within that year.":"ዓመታዊ ጥቅል የዚያን ዓመት እትም ሁሉንም ሉሆች፣ በኋላ የሚወጡ ሉሆችን እና በዚያ ዓመት ውስጥ ያሉ ዝማኔዎችን ጨምሮ፣ የመጠቀም መብት ይሰጣል።",
+"The complete set gives all sheets in the set, with new sheets and updates for 12 months from the date of purchase.":"ዓመታዊ ጥቅል የዚያን ዓመት እትም ሁሉንም ሉሆች፣ በኋላ የሚወጡ ሉሆችን እና በዚያ ዓመት ውስጥ ያሉ ዝማኔዎችን ጨምሮ፣ የመጠቀም መብት ይሰጣል።",
 "Accepting the work with no as-built drawings, then drilling into pipes or cables later":"ሥራውን እንደተገነባ የሚያሳዩ (as-built) ስዕሎች ሳይኖሩ መቀበል፣ ከዚያም በኋላ ቧንቧዎችን ወይም ኬብሎችን መብሳት",
 "After the end date you cannot make new documents from the plan · Documents filled in for a job stay valid records of that job · Blank forms must not be used for new jobs after the end date":"ከማብቂያው ቀን በኋላ ከዕቅዱ አዲስ ሰነዶችን መሥራት አይችሉም · ለአንድ ሥራ የተሞሉ ሰነዶች የዚያ ሥራ ትክክለኛ መዝገቦች ሆነው ይቆያሉ · ባዶ ቅጾች ከማብቂያው ቀን በኋላ ለአዳዲስ ሥራዎች ጥቅም ላይ መዋል የለባቸውም",
 "Agency name, purchase method, and the papers the quote needs":"የኤጀንሲው ስም፣ የግዢ ዘዴ እና ለዋጋ ዝርዝሩ የሚያስፈልጉ ሰነዶች",

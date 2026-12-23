@@ -3,7 +3,7 @@
 (window.I18N_FIX = window.I18N_FIX || {})["mr"] = {
 " · Buy this sheet for all items and 2 languages":"· सर्व बाबींसाठी आणि 2 भाषांसाठी हे पत्रक खरेदी करा",
 "· Packs cost less than single sheets · Download at once after payment":"· पॅकची किंमत स्वतंत्र पत्रकांपेक्षा कमी असते · पेमेंटनंतर लगेच डाउनलोड करा",
-"· The yearly pack covers all sheets of that year, with new sheets and updates in the year":"· वार्षिक पॅकमध्ये त्या वर्षातील सर्व पत्रके, तसेच वर्षभरात येणारी नवीन पत्रके आणि अपडेट्स समाविष्ट असतात.",
+"· The complete set includes new sheets and updates for 12 months from the date of purchase":"· वार्षिक पॅकमध्ये त्या वर्षातील सर्व पत्रके, तसेच वर्षभरात येणारी नवीन पत्रके आणि अपडेट्स समाविष्ट असतात.",
 "· ZV1Z sheets on sale, from":"· ZV1Z पत्रके विक्रीसाठी उपलब्ध, किमान किंमत",
 "✓ Check sheet: pay":"✓ तपासणी पत्रक: पैसे भरा",
 "1. Job details":"1. कामाचा तपशील",
@@ -36,7 +36,7 @@
 "A material or work method change request form to use with the inspection sheets · old against new table, reason, effect on cost, time and warranty, attachments and the sign-off order · print or save as PDF for free":"तपासणी पत्रकांसोबत वापरण्यासाठी साहित्य किंवा कार्यपद्धती बदलाचा विनंती अर्ज · जुन्याची नव्याशी तुलना करणारा तक्ता, कारण, खर्च, वेळ आणि वॉरंटीवरील परिणाम, संलग्नक आणि स्वाक्षरीचा क्रम · विनामूल्य प्रिंट करा किंवा PDF म्हणून सेव्ह करा.",
 "A pack costs less than single sheets. You can also buy one sheet at a time.":"स्वतंत्र पत्रकांपेक्षा पॅकची किंमत कमी असते. तुम्ही एका वेळी एक पत्रकसुद्धा खरेदी करू शकता.",
 "A personal plan is the right of 1 user, with the user's own account only · Discount codes cannot be used with a plan":"वैयक्तिक योजना हा 1 वापरकर्त्याचा हक्क आहे, फक्त त्या वापरकर्त्याच्या स्वतःच्या खात्याद्वारे · योजनेसोबत सवलत कोड वापरता येत नाहीत",
-"A yearly pack gives rights to all sheets of that year's edition, including sheets issued later and updates within that year.":"वार्षिक पॅकमध्ये त्या वर्षाच्या आवृत्तीतील सर्व पत्रकांचे हक्क मिळतात, ज्यामध्ये नंतर प्रकाशित झालेली पत्रके आणि त्याच वर्षातील अद्यतने यांचाही समावेश असतो.",
+"The complete set gives all sheets in the set, with new sheets and updates for 12 months from the date of purchase.":"वार्षिक पॅकमध्ये त्या वर्षाच्या आवृत्तीतील सर्व पत्रकांचे हक्क मिळतात, ज्यामध्ये नंतर प्रकाशित झालेली पत्रके आणि त्याच वर्षातील अद्यतने यांचाही समावेश असतो.",
 "Accept payments (all channels turned on below)":"पेमेंट स्वीकारा (खाली चालू केलेले सर्व चॅनेल)",
 "All check sheets":"सर्व तपासणी पत्रके",
 "All free sheets in one file":"सर्व मोफत पत्रके एकाच फाईलमध्ये",

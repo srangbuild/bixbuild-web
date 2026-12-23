@@ -24,7 +24,7 @@
 "A pack costs less":"Комплект стоит дешевле",
 "A pack costs less than single sheets. You can also buy one sheet at a time.":"Комплект стоит дешевле, чем отдельные листы. Также можно покупать по одному листу.",
 "A photo note can have ZV1Z characters at most":"Фотозаметка может содержать не более ZV1Z символов",
-"A yearly pack gives rights to all sheets of that year's edition, including sheets issued later and updates within that year.":"Годовой комплект даёт права на все листы издания этого года, включая листы, выпущенные позже, и обновления в течение этого года.",
+"The complete set gives all sheets in the set, with new sheets and updates for 12 months from the date of purchase.":"Годовой комплект даёт права на все листы издания этого года, включая листы, выпущенные позже, и обновления в течение этого года.",
 "After the end, you cannot make a new document from the plan · A document filled in with job data during the plan can be kept and used as the record of that job at any time · A blank form that was printed or saved during the plan cannot be used for a new job after the end":"После окончания срока плана новый документ по плану создать нельзя · Документ, заполненный данными работы в период действия плана, можно хранить и использовать как запись этой работы в любое время · Пустой бланк, распечатанный или сохранённый в период действия плана, нельзя использовать для новой работы после окончания срока",
 "After the pour":"После бетонирования",
 "Agree":"Согласен",

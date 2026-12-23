@@ -2,7 +2,7 @@
 /* i18n-fix/tl.js: corrections from the translation review for one language (gen_i18nfix.ps1). Wins over the stored dictionary. */
 (window.I18N_FIX = window.I18N_FIX || {})["tl"] = {
 "(the edition on the purchase date, yours to keep) or":"(ang edisyon sa petsa ng pagbili, sa iyo na) o",
-"· The yearly pack covers all sheets of that year, with new sheets and updates in the year":"· Sakop ng taunang pakete ang lahat ng sheet ng taong iyon, kasama ang mga bagong sheet at mga update sa loob ng taon",
+"· The complete set includes new sheets and updates for 12 months from the date of purchase":"· Sakop ng taunang pakete ang lahat ng sheet ng taong iyon, kasama ang mga bagong sheet at mga update sa loob ng taon",
 "✓ Check sheet: pay":"✓ Check sheet: bayad",
 "1. Language on the sheet":"1 Wika sa sheet",
 "2. The steps of the job, and the sheet for each step":"2 Ang mga hakbang ng trabaho, at ang sheet para sa bawat hakbang",
