@@ -245,9 +245,10 @@
     var cartBtn = hasSheets ? '<a class="bh-cart navcart" href="cart.html' + pv + '"' + (here === "cart.html"
       ? ' aria-current="page"' : "") + ' aria-label="' + lab("ตะกร้า", "Cart") + '" data-noi18n="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.6 12.2a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.5L22 7H6"/></svg><span>'
     + lab("ตะกร้า", "Cart") + "</span><i" + (nCart ? "" : " hidden") + ">" + nCart + "</i></a>" : "";
+  var memText = logged ? lab("บัญชีของฉัน", "My account") : lab("สมาชิก", "Member");
   var memBtn = hasSheets && memOn ? '<a class="bh-mem" href="member.html' + pv + '"' + (here === "member.html"
-    ? ' aria-current="page"' : "") + ' data-noi18n="1">' + (logged ? lab("บัญชีของฉัน", "My account") : lab("สมาชิก",
-      "Member")) + "</a>" : "";
+    ? ' aria-current="page"' : "") + ' data-noi18n="1" aria-label="' + memText + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-5 8-5s6.5 1 8 5"/></svg><span>'
+    + memText + "</span></a>" : "";
   // เมนูภาษา: ไทยและอังกฤษแปลโดยร้าน · ภาษาอื่นใช้ปุ่มแปลของเบราว์เซอร์ (ลิงก์ Google Translate ใช้ไม่ได้ เพราะ CSP ของเว็บบล็อกตามตั้งใจ ทดสอบ 31 ต.ค. 2026)
   var uiLoc = lang === "en" ? "en-" + enV : lang, sWord = RG && RG.searchWord ? RG.searchWord(lang) : "Search";
   window.BH_SEARCH = sWord;

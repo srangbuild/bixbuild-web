@@ -6,7 +6,22 @@
    Local test pages: a build_site_draft whose member.api is the EMULATOR address keeps working as before. */
 (function () {
   "use strict";
-  var PV = /[?&]preview=1/.test(location.search), TK = "build_admin_tok", DK = "build_pv_site",
+  // 23 Dec 2026: no other website can show this page in a frame (GitHub Pages sends no frame header).
+  if (window.top !== window.self) {
+    var same = false;
+    try {
+      same = window.top.location.origin === location.origin;
+    } catch (e) {}
+      if (!same) document.documentElement.style.display = "none";
+  }
+  // 23 Dec 2026 (owner review): the browser inside an app (Google, LINE, Facebook, Instagram) does not print. Say so, so the print button is never silent.
+  if (/\bGSA\/|FBAN|FBAV|Instagram|\bLine\/|; wv\)/.test(navigator.userAgent)) {
+    window.print = function () {
+      var t = "เบราว์เซอร์ในแอปนี้พิมพ์หรือบันทึก PDF ไม่ได้ เปิดหน้านี้ใน Safari หรือ Chrome แล้วกดอีกครั้ง";
+      window.alert(window.I18N_TR ? window.I18N_TR(t) : t);
+    };
+  }
+  var PV =/[?&]preview=1/.test(location.search), TK = "build_admin_tok", DK = "build_pv_site",
     LK = "build_site_draft", MK = "build_maint", NK = "build_pv_msg";
   function store(s, k, v) {
     try {

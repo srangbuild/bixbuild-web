@@ -1,4 +1,4 @@
-/* Knowledge pages: 1-minute check, larger text, print, share, and hub search. The page reads fully without this file. */
+/* Knowledge pages: 1-minute check, print, share, and hub search. The page reads fully without this file. */
 (function () {
   "use strict";
   var doc = document, root = doc.documentElement;
@@ -41,8 +41,6 @@
       localStorage.setItem(k, v);
     } catch (e) {} return null;
   }
-  if (store("build_k_big") === "1") root.classList.add("k-big");
-
   /* 30 Nov 2026: the print button opens the choice of parts (kprint.js). The files load at the first press. A file that does not load = the plain print. */
   function printDoc() {
     if (window.KPRINT) {
@@ -76,10 +74,6 @@
     if (!t) return;
     var a = t.getAttribute("data-k");
     if (a === "print") printDoc();
-    if (a === "big") {
-      var on = root.classList.toggle("k-big");
-      store("build_k_big", on ? "1" : "0");
-    }
     /* 6 Dec 2026 (S2b): two domains serve this page (the main domain and the backup domain). A copied or shared
        link always points at the main address (the canonical link of the page) and keeps the section after #. */
     var shareHref = function () {

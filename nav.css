@@ -38,11 +38,14 @@
 .bh-cart i { font-style:normal;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#F0A020;color:#0E1E3A;font:700 12px/20px "Kanit",sans-serif;text-align:center }
 .bh-mem { display:inline-flex;align-items:center;text-decoration:none;background:#F0A020;color:#0E1E3A;font-weight:700;font-size:14.5px;border-radius:11px;min-height:42px;padding:0 13px;white-space:nowrap }
 .bh-mem:hover { background:#D98A0A }
+.bh-mem svg { display:none;width:21px;height:21px }
 @media(max-width:1080px) {
   .bh-btn { display:block }
   .bh-tools { margin-left:auto }
   .bh-cart span { display:none }
-  .bh-mem { display:none }
+  .bh-mem { padding:0;width:42px;justify-content:center;flex:none }
+  .bh-mem span { display:none }
+  .bh-mem svg { display:block }
   .bh-nav { display:none;position:absolute;left:0;right:0;top:58px;background:#0E1E3A;flex-direction:column;align-items:stretch;gap:0;padding:6px 12px 14px;border-top:1px solid rgba(255,255,255,.14);box-shadow:0 14px 30px rgba(0,0,0,.3);max-height:calc(100vh - 58px);overflow:auto }
   .bh.open .bh-nav { display:flex }
   .bh-nav a,.bh-top { font-size:17px;padding:12px;border-radius:12px;text-align:left }
@@ -93,6 +96,22 @@
 @media(max-width:350px) {
   .bh-logo span { display:none }
   .bh-logo img.bh-wm { height:15px }
+}
+/* 23 Dec 2026: the header now carries four controls on a phone (language, cart, account, menu) */
+@media(max-width:400px) {
+  .bh .bh-in { padding:0 8px;gap:3px }
+  .bh .bh-tools { gap:4px;margin-left:auto }
+  .bh .bh-logo img.bh-wm { height:15px }
+  .bh .bh-lang { min-width:0;min-height:40px;padding:0 6px }
+  .bh .bh-cart { min-height:40px;width:40px;justify-content:center;padding:0 }
+  .bh .bh-mem { min-height:40px;width:40px }
+  .bh .bh-btn { min-width:40px;min-height:40px;padding:0 }
+}
+@media(max-width:340px) {
+  .bh .bh-lang svg:last-child { display:none }
+  .bh .bh-tools { margin-left:auto;gap:3px }
+  .bh .bh-logo img.bh-wm { height:13px }
+  .bh .bh-cart,.bh .bh-mem,.bh .bh-btn { width:36px;min-width:36px }
 }
 @media print {
   .bh { display:none!important }
