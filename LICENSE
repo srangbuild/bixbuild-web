@@ -17,7 +17,8 @@ The text of laws and standards that the data sets name belongs to the bodies
 that issued it. The owner claims no right in that text. The selection, the
 arrangement and the summaries are the work of the owner.
 
-Third-party component, under its own licence:
+Third-party components, each under its own licence:
 - vendor/pdf-lib-1.17.1.min.js: see vendor/pdf-lib-1.17.1.LICENSE.txt
+- vendor/html2canvas-1.4.1.min.js: see vendor/html2canvas-1.4.1.LICENSE.txt
 
 Contact: contact@bixbuild.com

@@ -124,3 +124,5 @@ Object.assign(window.I18N_EN, {"ภาพประกอบจุดตรวจ
 /* 23 Dec 2026 */ Object.assign(window.I18N_EN, {"ใบตรวจงานก่อสร้าง":"Construction check sheets","ตรวจก่อนถูกปิดทับ":"Check before it is covered","ช่องภาษาอังกฤษ":"English channels","ช่องภาษาไทย":"Thai channels"});
 /* 23 Dec 2026 b */ Object.assign(window.I18N_EN, {"เบราว์เซอร์ในแอปนี้พิมพ์หรือบันทึก PDF ไม่ได้ เปิดหน้านี้ใน Safari หรือ Chrome แล้วกดอีกครั้ง":"The browser inside this app cannot print or save a PDF. Open this page in Safari or Chrome, then try again."});
 /* 23 Dec 2026 c */ Object.assign(window.I18N_EN, {"อันตรายจากไฟฟ้า: อย่าเปิดตู้ไฟ จับสายไฟ หรือทดสอบวงจรที่มีไฟเอง ให้ช่างไฟฟ้าเป็นผู้ทำ":"Electrical danger: do not open the panel, touch wires or test live circuits yourself. A qualified electrician does this."});
+
+/* pdf-download 23 Dec */ Object.assign(window.I18N_EN, {"สร้างไฟล์ไม่ได้ กดปุ่มพิมพ์หรือบันทึกเป็น PDF แทน":"The file could not be made. Press Print or save as PDF instead."});
