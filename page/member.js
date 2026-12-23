@@ -2944,7 +2944,7 @@
      shows its state in the list "ใบสมัครและส่วนแบ่ง". The steps follow market.html#sell. */
   function sellEmpty() {
     var em = me && me.member && me.member.email;
-    return '<section class="sec"><h2>ขายของฉัน</h2><div class="card pad"><p style="margin:0"><b>บัญชีนี้ยังไม่มีใบสมัครฝากขาย</b></p>'
+    return '<section class="sec"><h2>การฝากขายของฉัน</h2><div class="card pad"><p style="margin:0"><b>บัญชีนี้ยังไม่มีใบสมัครฝากขาย</b></p>'
       + '<p class="note">ฝากขาย คือ การนำโปรแกรม หนังสือ เทมเพลต หรือคอร์สที่คุณทำเองมาวางขายในร้าน ร้านรับชำระเงินและส่งมอบให้ผู้ซื้อ แล้วแบ่งรายได้ตามส่วนแบ่งที่ตกลงกัน</p>'
       + '<ol style="margin:10px 0;padding-left:22px;display:grid;gap:6px">' + [["ส่งใบสมัคร",
         "บอกสินค้า ราคาที่ต้องการ และลิงก์ตัวอย่าง"], ["ตกลงส่วนแบ่ง",
@@ -2963,9 +2963,9 @@
     var d = sellData;
     if (!d) {
       sellLoad();
-      return '<section class="sec"><h2>ขายของฉัน</h2><div class="card pad"><p style="margin:0">กำลังโหลดข้อมูลผู้ขาย…</p></div></section>';
+      return '<section class="sec"><h2>การฝากขายของฉัน</h2><div class="card pad"><p style="margin:0">กำลังโหลดข้อมูลผู้ขาย…</p></div></section>';
     }
-    if (d.error) return '<section class="sec"><h2>ขายของฉัน</h2><div class="card pad"><p class="msg bad" style="margin:0">'
+    if (d.error) return '<section class="sec"><h2>การฝากขายของฉัน</h2><div class="card pad"><p class="msg bad" style="margin:0">'
       + esc(d.error)
       + '</p><p><button class="b line sm" type="button" data-sell="reload">ลองใหม่</button></p></div></section>';
     return d.seller ? "" : sellEmpty();
@@ -3057,7 +3057,8 @@
     }).join("") + "</ul>" : '<p class="note" style="margin:0">ยังไม่มีสินค้าที่วางขาย · ร้านวางขายหลังตกลงส่วนแบ่งและตรวจสินค้าแล้ว</p>';
     var month = '<div class="card pad"><h3 style="margin:0 0 8px">เดือนนี้</h3><dl class="sl-kv"><dt>ยอดขาย</dt><dd>'
       + money2(mg) + "</dd><dt>ส่วนของคุณ</dt><dd>" + money2(ma) + '</dd></dl><p class="note" style="margin:8px 0 0"><a href="#sales">ดูยอดขายทุกเดือน</a></p></div>';
-    return '<section class="sec"><h2>ขายของฉัน</h2><div class="sl-grid">' + month + sellBal(d, false)
+    return '<section class="sec"><h2>การฝากขายของฉัน</h2><div class="sl-grid">' + month + sellBal(d,
+      false)
       + '<h3 class="sl-h">ใบสมัครและส่วนแบ่ง</h3>' + apps + '<div class="card pad"><h3 style="margin:0 0 8px">สินค้าของฉัน</h3>'
       + items + "</div></div></section>";
   }

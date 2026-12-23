@@ -54,7 +54,7 @@
   // แบรนด์
   document.title = (B.name || "BIXBUILD") + " — " + (B.tagline || "");
   $("about-hero").textContent = B.about || "";
-  $("eyebrow").textContent = "รายการประจำ · " + (B.show || "");
+  $("eyebrow").textContent = B.tagline || "";
   var SCH = window.BUILD && window.BUILD.schedText ? window.BUILD.schedText(B.schedule || "") : null; // 7 พ.ย. 2026 กฎข้อ 33: วันและเวลาฉายแสดงตามเขตเวลาของผู้ชม พร้อม (GMT+X)
   $("schedule").textContent = "รายการประจำ “" + (B.show || "") + "” " + (SCH ? SCH.text : (B.schedule
     || "")) + " · "; // ส่วนท้ายเป็นข้อความของตัวเอง เพื่อให้ตัวแปลหาคำแปลเจอ
@@ -92,12 +92,12 @@
     });
   };
   var outEps = eps.filter(function (e) {
-    return hasLink(e) || (e.date && !notYet(e));
+    return hasLink(e); // 23 Dec 2026: a clip counts as released only when it has a watch link
   }).sort(function (a, b) { // the newest clip first
     return (b.date || "") < (a.date || "") ? -1 : 1;
   });
   var nextEps = eps.filter(function (e) {
-    return outEps.indexOf(e) < 0 && e.date;
+    return outEps.indexOf(e) < 0 && e.date && notYet(e);
   }).sort(function (a, b) {
     return a.date < b.date ? -1 : 1;
   }).slice(0, 2);
@@ -113,8 +113,8 @@
   var COV = S.mediaCovers !== false || ADM;
   var st = COV ? shown.concat(eps).filter(function (e) {
     return e.cover;
-  }) : [{ cover: "img/ui/job-building.svg" }, { cover: "img/ui/job-concrete.svg" }, { cover: "img/ui/job-handover.svg" }];
-  var pick = [st[3] || st[0], st[0], st[7] || st[1]].filter(Boolean);
+  }) : [{ cover: "img/ui/job-concrete.svg" }, { cover: "img/ui/job-building.svg" }, { cover: "img/ui/job-handover.svg" }];
+  var pick = (COV ? [st[3] || st[0], st[0], st[7] || st[1]] : st).filter(Boolean); // job pictures: three different ones
   $("stack").className = COV ? "stack" : "stack pics";
   $("stack").innerHTML = pick.map(function (e) {
     return '<img src="' + esc(e.cover) + '" alt="" loading="lazy">';
@@ -167,6 +167,19 @@
       + "</i><span><strong>" + p[1] + "</strong><small>" + (on ? sub[p[0]] : "เร็ว ๆ นี้") + '</small></span><span class="arr">'
       + (on ? "→" : "") + "</span></a>";
   }).join("");
+
+  // 23 Dec 2026 (owner review): the channels of the other language are one tap away, too
+  var EN = S.linksEn || {}, other = L.tiktok === EN.tiktok ? S.links || {} : EN;
+  var more = PLAT.filter(function (p) {
+    return ok(other[p[0]]) && other[p[0]] !== L[p[0]];
+  });
+  if (more.length && $("channels-other")) {
+    $("channels-other").hidden = false;
+    $("channels-other").innerHTML = "<span>" + (other === EN ? "ช่องภาษาอังกฤษ" : "ช่องภาษาไทย") + "</span> "
+      + more.map(function (p) {
+        return ' <a href="' + esc(other[p[0]]) + '"' + ext + ">" + p[1] + "</a>";
+      }).join("");
+  }
 
   // ของแจก
   var epName = {};

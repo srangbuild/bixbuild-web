@@ -383,12 +383,17 @@
   function secOutline() {
     var o = src.outline || [];
     if (!o.length) return "";
-    return '<section class="pd-sec" id="inside"><h2>ในใบนี้มีอะไร</h2><ol class="outl">' + o.map(function (s,
-      i) {
-        return "<li><b>" + (i + 1) + "</b><span>" + esc(mainTx(s.th, s.en)) + (subTx(s.en) ? "<small>"
-          + esc(s.en) + "</small>" : "") + "</span><em>" + esc(s.n) + " ข้อ" + (s.h ? " · H " + esc(s.h)
-            + " จุด" : "") + "</em></li>";
-      }).join("") +
+    // 23 Dec 2026: the electrical sheets carry a danger line (a home owner must not open a panel)
+    var danger = /^F-10\b/.test(src.id || "")
+      ? '<p class="note" role="note" style="color:#9B2C10;font-weight:700">อันตรายจากไฟฟ้า: อย่าเปิดตู้ไฟ จับสายไฟ หรือทดสอบวงจรที่มีไฟเอง ให้ช่างไฟฟ้าเป็นผู้ทำ</p>'
+      : "";
+    return '<section class="pd-sec" id="inside"><h2>ในใบนี้มีอะไร</h2>' + danger + '<ol class="outl">'
+      + o.map(function (s,
+        i) {
+          return "<li><b>" + (i + 1) + "</b><span>" + esc(mainTx(s.th, s.en)) + (subTx(s.en) ? "<small>"
+            + esc(s.en) + "</small>" : "") + "</span><em>" + esc(s.n) + " ข้อ" + (s.h ? " · H " + esc(s.h)
+              + " จุด" : "") + "</em></li>";
+        }).join("") +
       '</ol><p class="note">ทุกข้อมีเกณฑ์ยอมรับ วิธีตรวจ (ตา วัด ทดสอบ เอกสาร) ช่อง C / NC / N/A และช่องหมายเหตุ · ช่องค่าตัวเลขเว้นให้เติมจากแบบและข้อกำหนดของงานคุณ · H = จุดหยุดรอตรวจ ห้ามทำงานขั้นต่อไปจนกว่าจะผ่าน</p>'
       + guide() + chgLink() + "</section>";
   }
