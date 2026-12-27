@@ -41,7 +41,7 @@
 .fm .strip > div:first-child { flex: 1 1 0; min-width: 0; gap: 1mm 1.8mm; } .fm .strip > div:first-child .lb i { display: block; margin-inline-start: 0; } .fm .strip .lb { font-weight: 700; } .fm .strip .lb i { font-weight: 400; font-size: 7.2pt; color: #3F4A58; margin-inline-start: 1mm; font-style: normal; }
 .fm .wx { display: inline-flex; align-items: center; white-space: nowrap; cursor: pointer; } .fm .wx .wt { display: inline-flex; flex-direction: column; line-height: 1.15; } .fm .wx b, .fm .wx svg { flex: none; } .fm .wx b { display: inline-block; width: 3.3mm; height: 3.3mm; border: .7pt solid #111; vertical-align: -.7mm; margin-inline-end: .8mm; } .fm .wx svg { width: 3.8mm; height: 3.8mm; vertical-align: -1mm; margin-inline-end: .6mm; } .fm .wx small { font-size: 6.2pt; color: #3F4A58; }
 .fm .gauge { flex: 0 0 auto; justify-content: space-between; flex-wrap: nowrap !important; direction: ltr; gap: 1.8mm !important; } .fm .gauge .lb { line-height: 1.2; flex: 0 0 24mm; min-width: 0; font-size: 7pt; } .fm .gauge .lb i { font-size: 6.2pt; } .fm .gauge .lb i { display: block; margin-inline-start: 0; } .fm .gauge .gb { display: inline-flex; flex-direction: column; align-items: center; font: 6pt Arial, sans-serif; } .fm .gauge .gb i { display: block; height: 4.2mm; background: #000; margin-bottom: .5mm; }
-.fm .gauge .cal { display: inline-flex; flex-direction: column; align-items: flex-start; font-size: 5.8pt; line-height: 1.2; width: 23mm; flex: none; } .fm .gauge .cal i { display: block; width: 20mm; height: 0; border-top: .8pt solid #000; position: relative; margin-bottom: .6mm; } .fm .gauge .cal i::before, .fm .gauge .cal i::after { content: ""; position: absolute; top: -1.2mm; width: 0; height: 2.2mm; border-left: .8pt solid #000; } .fm .gauge .cal i::before { left: 0; } .fm .gauge .cal i::after { right: 0; }
+.fm .gauge .cal { display: inline-flex; flex-direction: column; align-items: flex-start; font-size: 5.8pt; line-height: 1.2; width: 23mm; flex: none; } .fm .gauge .cal i { display: block; width: 20mm; height: 0; border-top: .8pt solid #000; position: relative; margin-bottom: 1.2mm; } .fm .gauge .cal i::before, .fm .gauge .cal i::after { content: ""; position: absolute; top: -1.2mm; width: 0; height: 2.2mm; border-left: .8pt solid #000; } .fm .gauge .cal i::before { left: 0; } .fm .gauge .cal i::after { right: 0; }
 .fm .sh1 { margin: 1.4mm 0 0; padding: .9mm 2.2mm; border-inline-start: 2.4pt solid #111; background: #F2F2F2; font-size: 7.2pt; line-height: 1.3; } .fm .sh1 .l2 { display: block; margin-top: .3mm; font-size: 6.9pt; }
 .fm .sh2 { margin: 0; padding: 1.2mm 2.4mm; border: 1.2pt solid #111; border-top: 0; font-size: 7.4pt; line-height: 1.3; font-style: italic; } .fm .sh2 .l2 { font-size: 7pt; font-style: italic; }
 .fm .sh2.top { border-top: 1.2pt solid #111; margin-top: 2mm; }
@@ -102,17 +102,40 @@
 .fm .annex { margin-top: 3mm; border: .6pt solid #111; } .fm .annex > h3 { margin: 0; background: #E4E7EB; font-size: 8.4pt; padding: 1mm 2mm; border-bottom: .6pt solid #111; text-decoration: none; } .fm .annex > h3 .l2 { display: block; margin: 0; }
 .fm .stdc, .fm .lawc { font-size: 7.6pt; padding: 1mm 2mm; break-inside: avoid; overflow-wrap: anywhere; } .fm .stdc h4, .fm .lawc h4 { margin: .6mm 0 .4mm; font-size: 8pt; color: #0E1E3A; font-weight: 700; } .fm .stdc + .stdc, .fm .lawc + .lawc { border-top: .5pt dotted #777; }
 .fm .lawc > div, .fm .stdc > div { margin: .3mm 0; } .fm .annex .ord2 { padding: .8mm 2mm 1mm; border-top: .5pt dotted #777; font-size: 7pt; color: #26313F; } .fm .annex .ord2 .l2 { font-size: 6.6pt; }
+.fm.pgtight .stdc, .fm.pgtight .lawc { font-size: 7.3pt; line-height: 1.32; padding: .7mm 2mm; } .fm.pgtight .lawc > div, .fm.pgtight .stdc > div { margin: .1mm 0; } /* doc-pages.js fitAnnex: a few lines must not take a new sheet */
 .fm .lic { font-size: 7pt; color: #111; font-weight: 600; margin-top: 1.2mm; }
-.fm .rm { margin-inline-start: 1mm; width: 18px; height: 18px; line-height: 14px; padding: 0; border: 1px solid #C0392B; background: #fff; color: #C0392B; border-radius: 4px; cursor: pointer; font-size: 12px; }
+/* 24 Dec 2026: edit mode (doc-lock.js): leave out an item, a lock with a reason, a project value. Not printed */
+.fm .rm, .fm .lkb, .fm .pvb, .fm .ptb { min-width: 24px; height: 24px; padding: 0 5px; border: 1px solid #C0392B; background: #fff; color: #C0392B; border-radius: 5px; cursor: pointer; font: 700 12px/1 "IBM Plex Sans Thai", "Leelawadee UI", Arial, sans-serif; }
+.fm .rm, .fm td.n .lkb, .fm .ptb { display: block; margin: 1mm auto 0; padding: 0; }
+.fm .rm { width: 24px; font-size: 15px; } .fm .ptb { width: 34px; border-color: #0E1E3A; color: #0E1E3A; }
+.fm .lkb { border-color: #B9C3CF; color: #3F4A58; background: #F3F6FA; vertical-align: middle; margin-inline-start: 1.4mm; } .fm .lkb svg { display: block; width: 13px; height: 13px; } .fm :not(td) > .lkb:first-child { float: inline-end; }
+.fm .pvb { display: inline-block; margin-top: 1mm; border-color: #8A5200; color: #7A4800; font-weight: 600; }
+.fm button.noprint:focus-visible { outline: 2px solid #8A5200; outline-offset: 1px; }
+#lockTip { position: fixed; z-index: 60; max-width: min(320px, calc(100vw - 16px)); padding: 9px 12px; border-radius: 10px; background: #0E1E3A; color: #fff; font-size: 14.5px; line-height: 1.45; box-shadow: 0 6px 22px rgba(14,30,58, .3); } #lockTip[hidden] { display: none; }
+/* a value of the project under our limit */
+.fm .pv { margin-top: 1mm; padding: .8mm 1.6mm; border-inline-start: 2pt solid #111; background: #F2F2F2; font-size: 7.6pt; } .fm .pv b { font-weight: 700; } .fm .pv b .l2 { display: inline; font-size: 6.8pt; } .fm .pv .w { display: block; min-height: 4.4mm; border-bottom: .5pt dotted #333; overflow-wrap: anywhere; }
+/* the list of changes before the signatures */
+.fm .chg { margin: 1mm 0 0; } .fm .chg table { table-layout: fixed; } .fm .chg td { height: auto; font-size: 7.8pt; overflow-wrap: anywhere; } .fm .chg td .l2 { display: block; } .fm .chg td b .l2 { display: inline; } .fm .chgn { margin: .8mm 0 0; font-size: 7pt; color: #26313F; } .fm .chgn .l2 { display: inline; font-size: 6.7pt; }
+.fm .chg0 { margin: 1.4mm 0 0; font-size: 7.6pt; } .fm .chg0 .l2 { display: inline; }
+.fm tbody.sg:has(> tr[data-i][hidden]) { break-after: avoid; page-break-after: avoid; } /* the first item is left out: the name of the stage goes with the next item */
+/* the lists above the sheet, and the question with a reason */
+.lkl { display: block; } .lkl ul { margin: 6px 0; padding-inline-start: 20px; } .lkl li { margin: 0 0 8px; overflow-wrap: anywhere; } .lkl p { margin: 4px 0; } .dn.lkl .b { margin-inline-start: 0; }
+.dlk { width: min(92vw, 460px); max-width: none; } .dlk .fpin { display: grid; gap: 10px; } .dlk .fpin > p { margin: 0; } .dlk h2 { margin: 0; } .dlk .lki { background: #F3F6FA; border-radius: 10px; padding: 8px 12px; font-size: 14.5px; max-height: 7.5em; overflow: auto; }
+.dlk label { display: grid; gap: 4px; font-size: 15px; font-weight: 600; } .dlk textarea, .dlk input { font: inherit; font-weight: 400; width: 100%; box-sizing: border-box; min-height: 44px; border: 1.5px solid #C9D2DC; border-radius: 10px; padding: 8px 10px; } .dlk .row { display: flex; flex-wrap: wrap; gap: 8px; }
+#editHelp ul { margin: 8px 0 0; padding-inline-start: 20px; } #editHelp li { margin: 0 0 5px; }
 /* fields you can type in on the screen */
 .fm .w:focus, .fm .bl:focus { outline: 1.5px solid #8A5200; outline-offset: 0; background: #FFFBF2; }
-.fm.editing [data-e] { outline: 1px dashed #8A5200; outline-offset: -1px; }
+.fm.editing .eu { outline: 1px dashed #8A5200; outline-offset: 1px; } .fm .eu:focus { background: #FFFBF2; } .fm.editing tr.st .eu:focus { color: #111; }
 .fm [hidden] { display: none !important; }
 /* tighter table text when the form has 2 or 3 languages and the text is long */
 .fm.t3 { font-size: 8pt; } .fm.t3 td.cr { font-size: 7.6pt; }
 /* notes and buttons above the document (not printed) */
 .rbar { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
 .dn { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; background: #FFF7E6; border: 1px solid #F2D9A8; color: #5B3A00; border-radius: 12px; padding: 10px 14px; margin: 0 0 10px; font-size: 15px; } .dn b { color: #7A4800; } .dn .b { margin-inline-start: auto; }
+/* 25 Dec 2026: the project card of the 3 services (doc-link.js). A project name of 80 letters without a space made the
+   whole page wider than a phone. The text part may get narrow and a long word breaks. A name in Arabic or Hebrew keeps
+   its own direction and does not move the words beside it. */
+.dn > span { min-width: 0; overflow-wrap: anywhere; } #linkCard [data-name] { unicode-bidi: plaintext; }
 .pbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 10px; font-size: 14.5px; }
 .langpick input[type=radio] { width: 20px; height: 20px; flex: none; margin: 0; } .docform .langpick label { display: flex; flex-direction: row; align-items: center; gap: 8px; }
 #result[hidden], #l2wrap[hidden], .dn[hidden] { display: none; }
@@ -121,12 +144,14 @@
   body > *:not(main), .noprint, #main > section:not(#result) { display: none !important; }
   #main, #result { margin: 0 !important; padding: 0 !important; max-width: none !important; }
   .pagewrap { overflow: visible; background: none; padding: 0; border-radius: 0; }
+  .fm .lic { margin-bottom: 0; } /* 24 Dec 2026: a margin after the last line made an empty page */
   .fm { width: auto; padding: 0; margin: 0; box-shadow: none; zoom: 1 !important; }
   .fm .opts2.chosen .pick:not(.on) { display: none; }
   .fm .w:focus, .fm .bl:focus { outline: 0; background: none; }
-  .fm.editing [data-e] { outline: 0; }
+  .fm.editing .eu { outline: 0; }
 }
-@media (max-width: 760px) { .pagewrap { padding: 6px; border-radius: 10px; } .dn { font-size: 14.5px; } }
+/* screen only: a printed A4 page is 711 px wide, so without "screen" this rule moved the text on paper (24 Dec 2026) */
+@media screen and (max-width: 760px) { .pagewrap { padding: 6px; border-radius: 10px; } .dn { font-size: 14.5px; } }
 /* 2 Nov 2026: spans inside a tick option keep the size of the form. An option from a standard has its name on one line, the text below. */
 .fm label.pick span { font-size: inherit; line-height: inherit; font-weight: inherit; color: inherit; }
 .fm label.pick .ctag { font: 700 6.4pt/1.5 Arial, sans-serif; }
@@ -143,8 +168,11 @@
 .fm td.bx:focus-visible, .fm .wx:focus-visible, .fm .tick:focus-visible { outline: 2px solid #8A5200; outline-offset: -2px; border-radius: 2px; }
 @media print { .fm td.bx:focus, .fm .wx:focus, .fm .tick:focus { outline: none; } }
 
-/* 28 Nov 2026: print in parts (doc.js partsBuild). Screen: the copies stay hidden. Print: the chosen parts only. */
+/* 28 Nov 2026: print in parts (doc.js partsBuild) · 24 Dec 2026: the screen shows the chosen parts as sheets, and the print is the same */
 #printParts { display: none; }
+body.pp-split #printParts { display: block; }
+body.pp-split #sheetOut, .fm .pp-off { display: none !important; }
+.ppbar { background: #EAF2FB; border-color: #B9D2EC; color: #0E1E3A; } .ppbar b { color: #0E1E3A; }
 .pparts { margin: 0 0 12px; padding: 10px 14px; border: 1px solid #d5dbe1; border-radius: 12px; background: #fff; }
 .pparts summary { cursor: pointer; font-weight: 600; }
 .pparts fieldset { border: 0; padding: 0; margin: 8px 0; }
@@ -153,10 +181,8 @@
 .pparts input[type=checkbox] { margin-top: 4px; flex: none; }
 .fm .ppl { margin: 2mm 0 1mm; font-weight: 700; }
 @media print {
-  .fm .pp-off { display: none !important; }
-  body.pp-split #sheetOut { display: none !important; }
-  body.pp-split #printParts { display: block !important; }
   .fm .ppart + .ppart { break-before: page; page-break-before: always; }
+  .fm .ppart .pb { break-before: auto; page-break-before: auto; } /* the header of the part and its table stay on one page */
 }
 /* 28 Nov 2026 (owner: keep the form short): extra job fields fold away */
 .jobmore { border: 1px solid #d5dbe1; border-radius: 12px; padding: 8px 14px; background: #fff; }
@@ -176,6 +202,8 @@
 .fm .figl .fi { font-weight: 700; margin-inline-end: .6mm; }
 .fm .figl .l2 { display: block; font-size: 6.8pt; color: #3F4A58; }
 .fm .figl .pro { color: #3F4A58; font-size: 6.8pt; }
+/* 24 Dec 2026: a drawing that has its own sheet (doc.js placeFig) shows large pictures: 2 in a row, 3 in a row from 7 pictures */
+.fm .fig.big { padding: 3mm 4mm; } .fm .fig.big .figl { grid-template-columns: 1fr 1fr; gap: 4mm 5mm; font-size: 10pt; } .fm .fig.big .figl:has(li:nth-child(7)), .fm .fig.big.pg3 .figl { grid-template-columns: 1fr 1fr 1fr; } .fm .fig.big .figl .l2, .fm .fig.big .figl .pro { font-size: 9pt; } .fm .fig.big .fnote { font-size: 8pt; margin-top: 3mm; } .fm .fig.big .fnote .l2 { font-size: 7.6pt; }
 .fm .fnote { font-size: 6.6pt; line-height: 1.35; color: #3F4A58; margin: 1mm 0 0; }
 .fm .fnote .l2 { font-size: 6.4pt; }
 /* 29 Nov 2026 (owner: the preview must look like the PDF): the document on screen is a row of A4 sheets (doc-pages.js). The gaps are screen only. */
@@ -186,9 +214,15 @@
 .fm .pgft { position: absolute; left: 0; right: 0; bottom: calc(12mm + 14px); height: 15mm; display: flex; align-items: center; justify-content: space-between; gap: 4mm; font: 7.6pt/1.2 "Segoe UI", "Leelawadee UI", Arial, sans-serif; color: #111; }
 .fm .pgend .pgft { bottom: -12mm; }
 .fm .pgft span:nth-child(2) { text-align: center; } .fm .pgft span:last-child { white-space: nowrap; }
+/* 24 Dec 2026: the name of a table that goes on (continued) · the lines that the box for notes takes or gives */
+.fm tr.pgct td { height: auto; break-after: avoid; } .fm tr.pgct:not(.st) td { background: #F2F2F2; font-weight: 700; font-size: 8.4pt; } .fm tr.pgct:not(.st) .l2 { display: inline; margin-inline-start: 2mm; }
+.fm .nt .nx { display: block; height: 6.6mm; border-bottom: .5pt dotted #777; } .fm .nt .nx:last-child, .fm .nt .w:has(+ .nx0) { border-bottom: 0; } .fm .nt .nx0 { display: none; }
+.fm .annex.brk { margin-top: 0; } /* the frame starts at the top of the new sheet */
 @media print {
   .fm .pgap, .fm .pghd, .fm .pgend { display: none !important; }
-  html.pg-force body:not(.pp-split):not(.pp-some) .fm .brk { break-before: page; page-break-before: always; }
+  html.pg-force .fm .brk { break-before: page; page-break-before: always; }
+  .fm .pgcut { break-inside: auto !important; page-break-inside: auto !important; }
+  html:not(.pg-force) .fm .pgct { display: none; } /* this browser finds the page ends by itself */
 }
 /* 30 Nov 2026: header of the company (yearly plans) and the watermark */
 .fm .lg.own img { width: auto; max-width: 26mm; height: 12mm; }
@@ -196,3 +230,17 @@
 .fm .lg.own .bf { font-size: 5.6pt; color: #5A6573; }
 #docWm { display: none; }
 @media print { #docWm.on { display: block; position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-32deg); font: 700 54pt/1 "Segoe UI", "Leelawadee UI", Arial, sans-serif; color: rgba(14,30,58, .09); white-space: nowrap; z-index: 0; pointer-events: none; } }
+/* 25 Dec 2026: a typed value stays inside the sheet. One long word without a space (a link, a file name) made a table of
+   records wider than the paper: the browser then printed the whole document smaller and the page starts were wrong.
+   doc-pages.js fitWide gives class pgfx only to a table that is too wide. A table that fits keeps its columns.
+   The box for a photo number and the fields of the record page break a long word too. */
+.fm table.rec.pgfx { table-layout: fixed; } .fm table.rec.pgfx th, .fm table.rec.pgfx td { overflow-wrap: anywhere; }
+.fm .ph i { max-width: 100%; height: auto; min-height: 3.4mm; overflow-wrap: anywhere; }
+.fm .rp .f { max-width: 100%; } .fm .rp .f .w { overflow-wrap: anywhere; }
+/* a blank of the criteria: a long value goes on the next line inside the box. The 12 mm are for the number and the unit beside it. */
+.fm .bl { max-width: 100%; white-space: normal; overflow-wrap: anywhere; } .fm .fb .bl { max-width: calc(100% - 12mm); }
+/* 25 Dec 2026: the header of a company (yearly plan). shop.css has a class "own" for another thing (a green box): its
+   colours must not reach the sheet. The name and the address stay inside the cell: under the logo when the logo is wide,
+   and a long word (an e-mail address, a web address) breaks. */
+.fm .lg.own { background: none; border: 0; border-inline-end: 1pt solid #111; border-radius: 0; margin: 0; color: inherit; font-size: inherit; flex-wrap: wrap; }
+.fm .lg.own > div { flex: 1 1 24mm; min-width: 0; } .fm .lg.own b, .fm .lg.own span { overflow-wrap: anywhere; }

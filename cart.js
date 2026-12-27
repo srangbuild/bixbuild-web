@@ -98,6 +98,7 @@
     }
   }
   function planTx(id) {
+    if (B.isPlan(B.find(id))) return "<bdi>แผนรายปี ใช้ได้ 1 ปีนับจากวันที่ร้านยืนยันยอด</bdi>"; // 27 Dec 2026: a plan is not kept for ever
     return B.isMarket(B.find(id)) ? "สินค้าฝากขาย" : "<bdi>" + (B.isUpd(id) ? "รับฉบับใหม่ตลอด" : "ซื้อฉบับนี้ เก็บได้ตลอด")
       + "</bdi> · <bdi>" + B.LANGS[B.varOf(id)] + "</bdi>";
   }

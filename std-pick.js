@@ -79,8 +79,73 @@
       ? '<optgroup label="ประเทศอื่น กรอกค่าตามข้อกำหนดโครงการ">' + no.map(o).join("") + "</optgroup>" : "");
   }
   var langSite = lang;
-  // English notes: translated once per language, kept in this browser
-  function trEn(root, target) {
+  /* 24 Dec 2026: the fixed words of the annexes, and the Thai names of the Thai authorities. A Thai document no longer waits
+     for the translator of the back end for these words. */
+  var TH_WORDS = {
+    "Construction site": "ที่ตั้งงานก่อสร้าง",
+    "Country of the standard": "ประเทศของมาตรฐาน",
+    "Law": "กฎหมาย",
+    "Authority": "หน่วยงาน",
+    "Code": "มาตรฐานหลัก",
+    "Standards body": "หน่วยงานมาตรฐาน",
+    "Licensed persons": "ผู้มีใบอนุญาต",
+    "Licensed persons (detail)": "ผู้มีใบอนุญาต (รายละเอียด)",
+    "Permit body": "หน่วยงานที่ออกใบอนุญาต",
+    "Mandatory inspections": "การตรวจที่กฎหมายบังคับ",
+    "Statutory language": "ภาษาที่กฎหมายกำหนด",
+    "Notes": "หมายเหตุ",
+    "Source": "แหล่งข้อมูล",
+    "Source 2": "แหล่งข้อมูล 2",
+    "More sources": "แหล่งข้อมูลเพิ่มเติม",
+    "Checked": "ตรวจข้อมูลเมื่อ",
+    "official": "แหล่งทางการ",
+    "secondary": "แหล่งข้อมูลรอง",
+    "Related laws": "กฎหมายที่เกี่ยวข้อง",
+    "Official links": "ลิงก์ทางการ",
+    "confirm with the authority": "ยืนยันกับหน่วยงานอีกครั้ง",
+    "draft, not yet in force": "ร่าง ยังไม่ใช้บังคับ",
+    "passed, not yet in force": "ประกาศแล้ว ยังไม่ใช้บังคับ",
+    "Town planning and land use": "ผังเมืองและการใช้ที่ดิน",
+    "Land": "ที่ดิน",
+    "Local permit authority": "ผู้อนุญาตในท้องถิ่น",
+    "Engineers": "วิศวกร",
+    "Architects": "สถาปนิก",
+    "Fire safety": "ความปลอดภัยด้านอัคคีภัย",
+    "Electrical": "ไฟฟ้า",
+    "Occupational safety and health": "ความปลอดภัยและอาชีวอนามัย",
+    "Environment": "สิ่งแวดล้อม",
+    "Technical standards": "มาตรฐานทางเทคนิค",
+    "Building work": "งานอาคาร",
+    "Concrete": "คอนกรีต",
+    "Steel": "เหล็ก",
+    "Plumbing and sanitation": "ประปาและสุขาภิบาล",
+    "Fire": "อัคคีภัย",
+    "Safety": "ความปลอดภัย",
+    "Minister of Interior on advice of the Building Control Committee; Department of Public Works and Town & Country Planning; local officials": "รัฐมนตรีว่าการกระทรวงมหาดไทย โดยคำแนะนำของคณะกรรมการควบคุมอาคาร; กรมโยธาธิการและผังเมือง; เจ้าพนักงานท้องถิ่น",
+    "Under the section 39 bis notification route: licensed controlled-architecture or controlled-engineering practitioners as designer and supervisor": "กรณีแจ้งตามมาตรา 39 ทวิ: ผู้ออกแบบและผู้ควบคุมงานเป็นผู้มีใบอนุญาตประกอบวิชาชีพสถาปัตยกรรมควบคุมหรือวิศวกรรมควบคุม",
+    "Ministerial Regulations under the Act; DPT standards (มยผ.)": "กฎกระทรวงที่ออกตามพระราชบัญญัติ; มาตรฐานกรมโยธาธิการและผังเมือง (มยผ.)",
+    "Thai Industrial Standards Institute (สำนักงานมาตรฐานผลิตภัณฑ์อุตสาหกรรม), Ministry of Industry": "สำนักงานมาตรฐานผลิตภัณฑ์อุตสาหกรรม (สมอ.) กระทรวงอุตสาหกรรม",
+    "Department of Public Works and Town & Country Planning (DPT), Ministry of Interior": "กรมโยธาธิการและผังเมือง กระทรวงมหาดไทย",
+    "Department of Public Works and Town and Country Planning (DPT), Ministry of Interior": "กรมโยธาธิการและผังเมือง กระทรวงมหาดไทย",
+    "DPT": "กรมโยธาธิการและผังเมือง",
+    "Department of Lands, Ministry of Interior": "กรมที่ดิน กระทรวงมหาดไทย",
+    "Department of Lands; provincial land offices": "กรมที่ดิน; สำนักงานที่ดินจังหวัด",
+    "Local official of each local administration": "เจ้าพนักงานท้องถิ่นของแต่ละท้องถิ่น",
+    "Council of Engineers Thailand (COE)": "สภาวิศวกร",
+    "Architect Council of Thailand (ACT)": "สภาสถาปนิก",
+    "Ministry of Labour": "กระทรวงแรงงาน",
+    "Department of Industrial Works": "กรมโรงงานอุตสาหกรรม",
+    "Engineering Institute of Thailand (EIT)": "วิศวกรรมสถานแห่งประเทศไทย ในพระบรมราชูปถัมภ์ (วสท.)",
+    "Department of Labour Protection and Welfare (DLPW), Ministry of Labour": "กรมสวัสดิการและคุ้มครองแรงงาน กระทรวงแรงงาน",
+    "DLPW": "กรมสวัสดิการและคุ้มครองแรงงาน",
+    "Office of Natural Resources and Environmental Policy and Planning (ONEP)": "สำนักงานนโยบายและแผนทรัพยากรธรรมชาติและสิ่งแวดล้อม (สผ.)",
+    "Thai Industrial Standards Institute (TISI)": "สำนักงานมาตรฐานผลิตภัณฑ์อุตสาหกรรม (สมอ.)"
+  };
+  function thai(t) { // the Thai words of a fixed English text, or the text itself
+    return Object.prototype.hasOwnProperty.call(TH_WORDS, t) ? TH_WORDS[t] : t;
+  }
+  // English notes: translated once per language, kept in this browser · late = called when words arrive after the first draw
+  function trEn(root, target, late) {
     var lang = target || langSite;
     if (lang === "en") return;
     var els = [].slice.call(root.querySelectorAll("[data-en]"));
@@ -89,12 +154,15 @@
     try {
       cache = JSON.parse(localStorage.getItem(key) || "{}") || {};
     } catch (e) {}
-      var need = [], put = function () {
-        els.forEach(function (e) {
-          var t = cache[e.getAttribute("data-en")];
-          if (t) e.textContent = t;
-        });
-      };
+      if (lang === "th") Object.keys(TH_WORDS).forEach(function (k) {
+        cache[k] = TH_WORDS[k];
+      });
+    var need = [], put = function () {
+      els.forEach(function (e) {
+        var t = cache[e.getAttribute("data-en")];
+        if (t) e.textContent = t;
+      });
+    };
     els.forEach(function (e) {
       var t = e.getAttribute("data-en");
       if (!cache[t] && need.indexOf(t) < 0 && t.length <= 1500) need.push(t);
@@ -110,6 +178,7 @@
       try {
         localStorage.setItem(key, JSON.stringify(cache));
       } catch (e) {} put();
+      if (late) late();
     }).catch(function () {});
   }
   function en(t) {
@@ -372,6 +441,7 @@
     defaultCc: defaultCc,
     data: data,
     ccOptions: ccOptions,
-    trEn: trEn
+    trEn: trEn,
+    thai: thai
   };
 })();

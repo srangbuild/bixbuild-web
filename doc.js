@@ -3,6 +3,17 @@
    Rule C13 from the owner: the free edition keeps its form and its key items, in 1 language, any language. 2 languages are paid. */
 (function () {
   "use strict";
+  /* 27 Dec 2026: for about 10 minutes after a release a browser can still hold the old page, which does not load doc-lock.js.
+     Ask for the page once more. The mark stops a second try. */
+  if (!window.DocLock || !window.DocRecord) {
+    try {
+      if (!sessionStorage.getItem("doc_again")) {
+        sessionStorage.setItem("doc_again", "1");
+        location.reload();
+      }
+    } catch (e) {}
+      return;
+  }
   var B = window.BUILD, esc = B.esc, $ = function (id) {
     return document.getElementById(id);
   };
@@ -478,7 +489,8 @@
   }
 
   // ---------- ตัวสร้างฟอร์ม: โครงเดียวกับใบ PDF (gen_sheets.ps1) แต่ข้อความมาจากหลังบ้านตามภาษาที่เลือก ----------
-  var D = null, META = {}, fitOn = true;
+  var D = null, META = {}, IDX = null, fitOn = true; // the document, the job data of the form, the index of the content (doc-record.js)
+  var LOCK = window.DocLock; // what can change, and the record of the filled document (doc-lock.js)
   var CE = (function () {
     var e = document.createElement("div");
     try {
@@ -609,25 +621,33 @@
       }).join("") + '</div></div><div class="ti"><small>' + kind + "</small><h1" + at(cs[0]) + ">"
       + esc(tt[0]) + "</h1>" + tt.slice(1).map(function (x, i) {
         return "<h2" + at(cs[i + 1] || "en") + ">" + esc(x) + "</h2>";
-      }).join("") + '</div><div class="cd"><div><b>' + Sla(L.sheetNo) + '</b><span class="w"' + CEA
-      + '></span></div><div><b>' + Sla(L.dateChk) + '</b><span class="w"' + CEA + ">" + esc((META && META.date)
+      }).join("") + '</div><div class="cd"><div data-k="hd.no"><b>' + Sla(L.sheetNo) + '</b><span class="w"'
+      + CEA
+      + '></span></div><div data-k="hd.date"><b>' + Sla(L.dateChk) + '</b><span class="w"' + CEA + ">"
+      + esc((META && META.date)
         || "") + "</span></div></div>"
       + (plan ? keyPlan() : "") + "</header>";
   }
-  function info(rows) {
+  function kindLine(arr) { // the small line over the title, in all languages of the document
+    var cs = langs();
+    return arr.map(function (t, i) {
+      return "<span" + at(cs[i] || "en") + ">" + esc(t) + "</span>";
+    }).join(" · ");
+  }
+  function info(rows) { // [label, text, name of the field]
     return '<section class="info">' + rows.map(function (r, i) {
-      return "<div" + (i === rows.length - 1 && rows.length % 2 ? ' class="wide"' : "") + ">" + Lab(r[0])
+      return '<div data-k="info.' + r[2] + '"' + (i === rows.length - 1 && rows.length % 2 ? ' class="wide"' : "")
+        + ">" + Lab(r[0])
         + '<span class="iv w"' + CEA + ">" + esc(r[1] || "") + "</span></div>";
     }).join("") + "</section>";
   }
   function strip() {
     var d = D, L = d.lab, wx = "<div>" + '<span class="lb">' + esc(L.weather[0]) + (L.weather[1] ? "<i>"
-      + esc(L.weather[1]) + "</i>" : "") + "</span>" + [[ICO.sun, L.sun], [ICO.cloud, L.cloud], [ICO.rain,
-        L.rain], [ICO.wind, L.wind]].map(function (p) {
-          return '<span class="wx"><b class="tick"></b>' + p[0] + '<span class="wt">' + esc(p[1][0])
-            + (p[1][1] ? " <small>"
-              + esc(p[1][1]) + "</small>" : "") + "</span></span>";
-        }).join("") + "</div>", g = "";
+      + esc(L.weather[1]) + "</i>" : "") + "</span>" + ["sun", "cloud", "rain", "wind"].map(function (k) {
+        return '<span class="wx" data-k="wx.' + k + '"><b class="tick"></b>' + ICO[k] + '<span class="wt">'
+          + esc(L[k][0])
+          + (L[k][1] ? " <small>" + esc(L[k][1]) + "</small>" : "") + "</span></span>";
+      }).join("") + "</div>", g = "";
     if (d.gauge) g = '<div class="gauge"><span class="lb">' + esc(L.gauge[0]) + (L.gauge[1] ? "<i>"
       + esc(L.gauge[1]) + "</i>" : "") + "</span>" + [0.1, 0.2, 0.3, 0.5, 1, 2, 3].map(function (w) {
         return '<span class="gb"><i style="width:' + w + 'mm"></i>' + w.toFixed(1) + "</span>";
@@ -681,30 +701,32 @@
     }
     return o;
   }
-  function recTable(x) {
+  function recTable(x, i) {
     var L = D.lab;
     return '<div class="keep"><h3>' + M(x.title) + (x.plain && D.owned ? "<small>" + One(L.measS)
-      + "</small>" : "") + '</h3><table class="rec"><thead><tr><th style="width:9mm">' + M(L.seq)
+      + "</small>" : "") + '</h3><table class="rec" data-k="rec.' + i + '"><thead><tr><th style="width:9mm">'
+      + M(L.seq)
       + "</th>" + x.cols.map(function (c) {
         return "<th" + thw(c) + ">" + M(c) + "</th>";
       }).join("") + "</tr></thead><tbody>" + blankRows(x.cols.length + 1, x.n) + "</tbody></table></div>";
   }
-  function sign(roles) {
+  function sign(roles) { // the names of 2 or 3 signature boxes in the labels: sCon, sSup, sOwn, sIns, sAck
     var L = D.lab;
-    return '<div class="sig c' + roles.length + '">' + roles.map(function (ro) {
-      return "<div><h4>" + M(ro) + "</h4>" + [L.company, L.signature, L.name, L.position, L.date].map(function (f) {
-        return "<p>" + Lab(f) + '<span class="w"' + CEA + "></span></p>";
-      }).join("") + "</div>";
+    return '<div class="sig c' + roles.length + '">' + roles.map(function (k) {
+      return '<div data-k="sig.' + k.slice(1).toLowerCase() + '"><h4>' + M(L[k]) + "</h4>" + [L.company,
+        L.signature, L.name, L.position, L.date].map(function (f) {
+          return "<p>" + Lab(f) + '<span class="w"' + CEA + "></span></p>";
+        }).join("") + "</div>";
     }).join("") + "</div>";
   }
   function notesBox(lab, n) {
     var s = "";
     for (var i = 0; i < n; i++) s += '<span class="w"' + CEA + "></span>";
-    return '<div class="nt"><b>' + One(lab) + "</b>" + s + "</div>";
+    return '<div class="nt" data-k="nt"><b>' + One(lab) + "</b>" + s + "</div>";
   }
   function rpBar(extra) {
     var d = D, L = d.lab;
-    return '<div class="rp"><b>' + M(L.rp) + "</b><span>" + esc(docCode(d)) + " " + esc((d.title
+    return '<div class="rp" data-k="rp"><b>' + M(L.rp) + "</b><span>" + esc(docCode(d)) + " " + esc((d.title
       || [])[0]) + '</span><span class="f">' + One(L.rpSheet) + ' <span class="w"' + CEA + '></span></span><span class="f">'
       + One(L.date) + ' <span class="w"' + CEA + "></span></span>" + (extra ? '<span class="f">' + One(L.rpNo)
         + ' <span class="w"' + CEA + "></span></span>" : "") + "</div>";
@@ -733,15 +755,23 @@
       + "</li><li>" + One(L.upPh) + "</li><li>" + One(L.upSign) + '</li></ul><div style="margin-top:1mm">'
       + One(L.upMore) + ": " + esc(base + "sheets.html") + "</div></div>";
   }
+  // 26 Dec 2026 (owner: a free document has one language): the free Thai sheet leaves out an English gloss in brackets after the
+  // Thai words, such as (shop drawing). The paid sheet is unchanged. gen_sheets.ps1 has the same rule for the free PDF.
+  function plainTh(arr) {
+    return D.lang1 !== "th" ? arr : (arr || []).map(function (t) {
+      return String(t || "").replace(/\s*\([A-Za-z]{3,}(?: [A-Za-z]{2,})+\)/g, "");
+    });
+  }
   function freeForm(m) {
-    var d = D, L = d.lab, kind = (/^T-/.test(d.id) ? L.kindFT : L.kindF).map(function (t, i) {
-      return esc(t) + " · " + d.nFree + " " + esc((L.keyN || [])[i] || "");
-    }).join(" · ");
-    var rows = [[L.project, m.project], [L.area, m.location], [L.contractor, m.contractor], [L.drawing,
-      ""]];
+    var d = D, L = d.lab, kind = kindLine((/^T-/.test(d.id) ? L.kindFT : L.kindF).map(function (t, i) {
+      return t + " · " + d.nFree + " " + ((L.keyN || [])[i] || "");
+    }));
+    var rows = [[L.project, m.project, "project"], [L.area, m.location, "location"], [L.contractor,
+      m.contractor, "contractor"],
+      [L.drawing, "", "drawing"]];
     if ((d.ccs || []).some(function (c) {
       return c !== "TH";
-    })) rows.push([L.std, stdText()]);
+    })) rows.push([L.std, stdText(), "std"]);
     var h = head(kind, false) + info(rows) + notices();
     h += '<table class="chk"><colgroup><col style="width:8mm"><col style="width:70mm"><col style="width:68mm"><col style="width:8mm"><col style="width:8.5mm"><col></colgroup><thead><tr><th>'
       + M(L.no) + "</th><th>" + M(L.hItems) + "</th><th>" + M(L.hCrit) + "</th><th>C</th><th>NC</th><th>"
@@ -749,16 +779,17 @@
     var n = 0;
     d.stages.forEach(function (st) {
       st.items.forEach(function (r) {
-        n++;
-        h += "<tr" + (r.warn ? ' class="fl"' : "") + '><td class="n">' + n + (r.warn ? " ⚑" : "")
-          + '</td><td class="it">' + Bi(r.it, false) + '</td><td class="cr">' + crCell(r, n) + '</td><td class="bx"></td><td class="bx"></td><td class="w"'
+        h += '<tr data-i="' + esc(IDX.items[n++].id) + '"' + (r.warn ? ' class="fl"' : "") + '><td class="n">'
+          + n + (r.warn ? " ⚑" : "")
+          + '</td><td class="it">' + Bi(plainTh(r.it), false) + '</td><td class="cr">' + crCell(r, n)
+          + '</td><td class="bx"></td><td class="bx"></td><td class="w"'
           + CEA + "></td></tr>";
       });
     });
     h += '</tbody></table><p class="lgd">C = ' + One(L.cC) + " · NC = " + One(L.cNC) + " · " + One(L.lgFree)
       + freeRefs() + "</p>";
     var hasRec = (d.recs || []).length > 0;
-    var tail = '<div class="keep"><p class="sh2 top">' + M(L.sh2) + "</p>" + sign([L.sIns, L.sAck])
+    var tail = '<div class="keep"><p class="sh2 top">' + M(L.sh2) + "</p>" + sign(["sIns", "sAck"])
       + "</div>" + notesBox(L.notesF,
         hasRec ? 2 : 4) + upBox() + '<p class="fine">' + One(L.fine) + " · " + One(L.freeShare) + "</p>"
       + flagNote();
@@ -828,11 +859,14 @@
       return c.cc !== "INT";
     }).map(ctryName).join(" + "), two = langs().length > 1;
     // 28 Nov 2026 (owner): every job field typed on the form prints in the sheet, so nobody writes it again on paper
-    var rows = [[L.project, m.project], [L.location, m.location], [L.contractor, m.contractor], [L.supervisor,
-      m.supervisor], [L.drawRev, m.drawRev], [L.areaGrid, m.area], [L.refer, stdText()], [L.time, ""]];
-    if (intl) rows.push([L.law, lawText ? lawText + " · Annex B" : ""], [L.licensed, ""], [L.permit,
-      ""]);
-    var h = head((isT ? L.kindPT : L.kindP).map(esc).join(" · "), true) + info(rows) + strip() + notices()
+    var rows = [[L.project, m.project, "project"], [L.location, m.location, "location"], [L.contractor,
+      m.contractor, "contractor"],
+      [L.supervisor, m.supervisor, "supervisor"], [L.drawRev, m.drawRev, "drawing"], [L.areaGrid, m.area,
+        "area"],
+      [L.refer, stdText(), "std"], [L.time, "", "time"]];
+    if (intl) rows.push([L.law, lawText ? lawText + " · Annex B" : "", "law"], [L.licensed, "",
+      "licensed"], [L.permit, "", "permit"]);
+    var h = head(kindLine(isT ? L.kindPT : L.kindP), true) + info(rows) + strip() + notices()
       + '<p class="sh1">' + M(L.sh1) + "</p>";
     var cm = d.cmp || {};
     if (cm.same || cm.diff || cm.none || cm.own) h += '<div class="cmpb"><b>' + One(L.cmpT) + "</b>"
@@ -852,7 +886,8 @@
         n++;
         if (ii === 1) h += '</tbody><tbody data-sg="' + si + '">';
         var isH = r.p === "H";
-        h += "<tr" + (isH || r.warn ? ' class="' + (isH ? "hp" : "") + (r.warn ? " fl" : "") + '"' : "")
+        h += '<tr data-i="' + esc(IDX.items[n - 1].id) + '"' + (isH || r.warn ? ' class="' + (isH ? "hp" : "")
+          + (r.warn ? " fl" : "") + '"' : "")
           + '><td class="n">' + (si + 1) + "." + (ii + 1) + (r.warn ? " ⚑" : "") + '</td><td class="pt"><b class="'
           + esc(r.p) + '">' + esc(r.p) + "</b>" + (isH ? ICO.lock : "") + '</td><td class="it">' + Bi(r.it,
             false) + '</td><td class="cr">' + crCell(r, n) + '</td><td class="hw">' + M(r.m) + '</td><td class="bx"></td><td class="bx"></td><td class="bx"></td>'
@@ -871,13 +906,14 @@
 
     // ผลการตรวจ ลายเซ็น 3 ฝ่าย วิธีใช้ หมายเหตุ
     // data-part marks the blocks that the print choice can leave out (stages: data-sg on each tbody)
-    h += '<div data-part="sign"><div class="keep"><h3>' + M(L.result) + '</h3><div class="res"><span><b class="tick"></b>'
-      + One(L.r1) + '</span><span><b class="tick"></b>' + esc(L.r2[0]) + ' <span class="bl"' + CEA
+    h += '<div data-part="sign"><div class="keep"><h3>' + M(L.result) + '</h3><div class="res" data-k="res"><span><b class="tick"></b>'
+      + One(L.r1) + '</span><span><b class="tick"></b>' + One(L.r2.slice(0, 1)) + ' <span class="bl"'
+      + CEA
       + "></span>" + L.r2.slice(1).map(function (x, i) {
         return '<span class="l2"' + at(langs()[i + 1]) + ">" + esc(x) + "</span>";
       }).join("") + '</span><span><b class="tick"></b>' + One(L.r3) + '</span><span class="ipc">'
       + One(L.ipc) + ' <span class="bl"' + CEA + '></span></span></div><p class="sh2">' + M(L.sh2)
-      + "</p>" + sign([L.sCon, L.sSup, L.sOwn]) + "</div>";
+      + "</p>" + sign(["sCon", "sSup", "sOwn"]) + "</div>";
     h += '<ol class="use">' + [L.use1, L.use2, L.use3, L.use4, L.use5].map(function (u) {
       return "<li>" + M(u) + "</li>";
     }).join("") + "</ol>" + notesBox(L.notesP, 4);
@@ -886,12 +922,12 @@
     h += '<div class="pb" data-part="rec">' + rpBar(true) + '<p class="addn">' + One(L.rpAdd) + "</p>"
       + (d.recs
         || []).map(recTable).join("");
-    h += '<div class="keep"><h3>' + M(L.defT) + "<small>" + One(L.defS) + '</small></h3><table class="rec"><thead><tr><th style="width:9mm">'
+    h += '<div class="keep"><h3>' + M(L.defT) + "<small>" + One(L.defS) + '</small></h3><table class="rec" data-k="def"><thead><tr><th style="width:9mm">'
       + M(L.seq) + '</th><th style="width:14mm">' + M(L.dItem) + '</th><th style="width:30mm">' + M(L.dLoc)
       + "</th><th>" + M(L.dFound) + '</th><th style="width:38mm">' + M(L.dFix) + '</th><th style="width:17mm">'
       + M(L.dDue) + '</th><th style="width:23mm">' + M(L.dRe) + "</th></tr></thead><tbody>" + blankRows(7,
         8) + "</tbody></table></div>";
-    h += '<div class="keep"><h3>' + M(L.phT) + "<small>" + One(L.phS) + '</small></h3><table class="rec"><thead><tr><th style="width:14mm">'
+    h += '<div class="keep"><h3>' + M(L.phT) + "<small>" + One(L.phS) + '</small></h3><table class="rec" data-k="ph"><thead><tr><th style="width:14mm">'
       + M(L.phNo) + '</th><th style="width:14mm">' + M(L.dItem) + '</th><th style="width:38mm">' + M(L.dLoc)
       + "</th><th>" + M(L.phSub) + '</th><th style="width:27mm">' + M(L.phDt) + "</th></tr></thead><tbody>"
       + blankRows(5, 7) + "</tbody></table></div></div>";
@@ -915,20 +951,36 @@
         "Technical standards"]], site = window.SITE
       && window.SITE.site && window.SITE.site.url ? String(window.SITE.site.url).replace(/\/+$/, "") : "";
     if (!list.length) return "";
+    // the last line: the link to the laws page (admin only in scope 3ed, 21 Nov 2026 Q62), and the meaning of the star when a law has one
+    var notes = [window.REGION && REGION.scope3 && REGION.scope3() ? "" : '<b><span data-en="Official links">Official links</span>:</b> '
+      + esc(site + "/laws.html#" + cc), list.every(function (r) {
+        return r.o;
+      }) ? "" : '* <span data-en="confirm with the authority">confirm with the authority</span>'].filter(Boolean);
+    var body = function (r) {
+      return r.b ? " · " + esc(cc === "TH" ? thaiWords(r.b) : r.b) : "";
+    };
     return '<div class="lawc"><h4><span data-en="Related laws">Related laws</span></h4>' + TOP.map(function (t) {
       var it = list.filter(function (r) {
         return r.t === t[0];
       });
       return it.length ? '<div><b><span data-en="' + esc(t[1]) + '">' + esc(t[1]) + "</span>:</b> "
         + it.map(function (r) {
-          return esc(r.n) + (r.l ? " (" + esc(r.l) + ")" : "") + (r.b ? " · " + esc(r.b) : "")
+          return esc(lawName(r.n, r.l)) + body(r)
             + (r.s === "draft" ? ' [<span data-en="draft, not yet in force">draft, not yet in force</span>]' : r.s
               ? ' [<span data-en="passed, not yet in force">passed, not yet in force</span>]' : "") // 7 Nov 2026
             + (r.o ? "" : " *");
         }).join("; ") + "</div>" : "";
-    }).join("") + '<div>' + (window.REGION && REGION.scope3 && REGION.scope3() ? "" /* 21 Nov 2026 (Q62): the laws page is admin-only in scope 3ed */ : '<b><span data-en="Official links">Official links</span>:</b> '
-      + esc(site + "/laws.html#" + cc))
-      + ' · * <span data-en="confirm with the authority">confirm with the authority</span></div></div>';
+    }).join("") + (notes.length ? "<div>" + notes.join(" · ") + "</div>" : "") + "</div>";
+  }
+  /* 24 Dec 2026: a Thai document gives the official Thai name first. The English name follows only when the document is also English. */
+  function lawName(en, local) {
+    var cs = langs();
+    if (!local) return en;
+    if (cs[0] !== "th" || !/[\u0E00-\u0E7F]/.test(local)) return en + " (" + local + ")";
+    return local + (cs.length > 1 ? " (" + en + ")" : "");
+  }
+  function thaiWords(t) { // the Thai name of a Thai authority in a Thai document
+    return langs()[0] === "th" && window.StdPick && window.StdPick.thai ? window.StdPick.thai(t) : t;
   }
   function lawBlock(cc, c, tag) {
     var r = REC[cc] || null, x = (c && c.law) || {};
@@ -939,13 +991,13 @@
       return v ? "<div><b>" + tx(k) + ":</b> " + (keep ? esc(v) : tx(v)) + "</div>" : "";
     }, name = window.StdPick ? window.StdPick.labelIn(cc, langs()[0]) : r ? r.country : (c ? c.en : cc); // คำบนภาคผนวกตามภาษาของเอกสาร ชื่อทางการและลิงก์คงเดิม
     return '<div class="lawc"><h4>' + esc(name) + "</h4>" + (tag ? "<div><b>" + tx(tag) + "</b></div>" : "")
-      + (r ? row("Law", r.lawName + (r.lawNameLocal
-        ? " (" + r.lawNameLocal + ")" : ""), true) + row("Authority", r.authority) + row("Code", r.codeName,
-          true) + row("Standards body", r.standardsBody, true) + row("Licensed persons", r.licensed) : "")
+      + (r ? row("Law", lawName(r.lawName, r.lawNameLocal), true) + row("Authority", r.authority) + row("Code",
+        thaiWords(r.codeName), true) + row("Standards body", thaiWords(r.standardsBody), true) + row("Licensed persons",
+          r.licensed) : "")
       + row("Permit body", x.permitBody) + row("Mandatory inspections", x.mandatoryInspections) + row("Licensed persons (detail)",
         x.licensedPersons) + row("Statutory language", x.statutoryLanguage) + row("Notes", x.notes)
       + (r ? row("Source", r.sourceUrl, true) + row("Source 2", r.sourceUrl2, true) + row("Checked",
-        r.checked + " · " + r.confidence, true) : "") + (x.sources && x.sources.length ? row("More sources",
+        r.checked + " · " + thaiWords(r.confidence), true) : "") + (x.sources && x.sources.length ? row("More sources",
           x.sources.join(" · "), true) : "") + "</div>";
   }
   function evOf(name) { // หน้าทางการของมาตรฐานชื่อนี้ จากทุกประเทศที่เลือก (ชื่อตรงกัน หรือชื่อหนึ่งขึ้นต้นด้วยอีกชื่อ)
@@ -987,9 +1039,11 @@
     };
     var thRefs = (d.ccs || []).indexOf("TH") >= 0 && (d.refs || []).length ? '<div class="refs" style="margin:0;border:0"><b>'
       + M(L.refsT) + "</b><ul>" + d.refs.map(refRow).join("") + "</ul><p>" + One(L.refsN) + "</p></div>" : "";
-    var ord = '<p class="ordb"><b>' + esc(L.ordT[0]) + '</b> <b class="tick"></b>1 ' + esc(L.ordA[0])
-      + ' <b class="tick"></b>2 ' + esc(L.ordB[0]) + ' <b class="tick"></b>3 ' + esc(L.ordC[0]) + ' <span class="bl"'
-      + CEA + "></span> · " + esc(L.ordN[0]) + cs.slice(1).map(function (c, i) {
+    var one = function (a) { // the text of the first language
+      return "<span" + at(cs[0]) + ">" + esc(a[0]) + "</span>";
+    }, ord = '<p class="ordb" data-k="ord"><b>' + one(L.ordT) + '</b> <b class="tick"></b>1 ' + one(L.ordA)
+      + ' <b class="tick"></b>2 ' + one(L.ordB) + ' <b class="tick"></b>3 ' + one(L.ordC) + ' <span class="bl"'
+      + CEA + "></span> · " + one(L.ordN) + cs.slice(1).map(function (c, i) {
         return '<span class="l2"' + at(c) + ">" + esc(L.ordT[i + 1]) + ": 1 " + esc(L.ordA[i + 1])
           + " · 2 " + esc(L.ordB[i + 1]) + " · 3 " + esc(L.ordC[i + 1]) + " · " + esc(L.ordN[i + 1])
           + "</span>";
@@ -1031,10 +1085,13 @@
     var f = 'font: 7.6pt "Segoe UI", "Leelawadee UI", Arial, sans-serif; color: #111;';
     st.textContent = "@media print { @page { size: A4; margin: 12mm 11mm 15mm 11mm; @bottom-left { content: "
       + q2(docCode(d)) + "; " + f + " } @bottom-center { content: "
-      + q2("BIXBUILD" + (d.owned && d.licensee ? " · Licensed to " + d.licensee + (d.licNo
-        ? " · " + d.licNo : "") + planTo(d) : "")) + "; " + f + " } @bottom-right { content: " + q2(L.page[0]
-          + " ") + ' counter(page) " / " counter(pages); ' + f + " }"
+      + q2(footMid(d)) + "; " + f + " } @bottom-right { content: " + q2(L.page[0]
+        + " ") + ' counter(page) " / " counter(pages); ' + f + " }"
       + " } }";
+  }
+  function footMid(d) { // the middle of the footer: the same words on screen and on paper
+    return "BIXBUILD" + (d.owned && d.licensee ? " · Licensed to " + d.licensee + (d.licNo ? " · " + d.licNo : "")
+      + planTo(d) : "");
   }
   // 28 Nov 2026 (28c): a document made under a time plan prints the end of the right in the footer (no-overlap rule 1)
   function planTo(d) {
@@ -1064,7 +1121,7 @@
     $("docNote").innerHTML = h;
   }
   function fit() { // จอเล็ก: ย่อทั้งแผ่นให้พอดีจอ · กดขยายเพื่อกรอกได้
-    var w = $("pagewrap"), box = $("sheetOut"), btn = $("fitBtn");
+    var w = $("pagewrap"), box = sheetBox(), btn = $("fitBtn");
     if (!w || !box || $("result").hidden) return;
     var cs = getComputedStyle(w), avail = w.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight),
       z = Math.min(1, avail / 794), small = z < 0.995;
@@ -1073,32 +1130,65 @@
     btn.textContent = fitOn ? "ขยายเต็มขนาด" : "ย่อให้พอดีจอ";
   }
   window.addEventListener("resize", fit);
+  function sheetBox() { // what the screen shows: the document, or the copies of the chosen parts (partsShow)
+    return $(document.body.classList.contains("pp-split") ? "printParts" : "sheetOut");
+  }
   // 29 Nov 2026 (owner): the preview is cut into A4 sheets at the same places as the PDF (doc-pages.js)
   var pgTimer = 0;
   function pages() {
     clearTimeout(pgTimer);
     pgTimer = 0;
     if (!D || !window.DocPages || $("result").hidden) return;
-    var n = window.DocPages.layout($("sheetOut"), {
+    var n = window.DocPages.layout(sheetBox(), {
       left: docCode(D),
-      mid: "BIXBUILD" + (D.owned && D.licensee ? " · Licensed to " + D.licensee + (D.licNo ? " · "
-        + D.licNo : "")
-        + planTo(D) : ""),
-      page: D.lab.page[0]
+      mid: footMid(D),
+      page: D.lab.page[0],
+      more: langs().map(function (c) { // after the name of a table that goes on
+        return /^th/.test(c) ? "(ต่อ)" : "(continued)";
+      })
     });
     if ($("pgInfo")) {
       $("pgInfo").hidden = !n;
       $("pgN").textContent = String(n);
     }
     fit();
+    shapeNow = shape();
+  }
+  /* 27 Dec 2026: the page stopped for 0.3 to 2 seconds after each field, because every field cut the whole document 3 to 6 times.
+     Now the work waits for a pause of the person. The sheets are cut again only when a line got another height, and the drawing
+     looks for a new place only when the number of sheets changed. Before the print and the PDF file sealed() does the whole work. */
+  var PAUSE = 700, calm = 0, shapeNow = "", placedAt = "", stale = false; // stale: something was typed after the last full work
+  function shape() { // the same heights give the same sheets
+    return [].map.call(sheetBox().querySelectorAll("tr,table,:scope > *"), function (e) {
+      return e.offsetHeight + (e.tagName === "TABLE" ? "x" + e.offsetWidth : "");
+    }).join();
+  }
+  function settle() {
+    clearTimeout(calm);
+    calm = 0;
+    if (!D || $("result").hidden) return;
+    if (shape() !== shapeNow) pages();
+    if (editing || document.body.matches(".pp-split,.pp-some") || $("sheetOut").contains(document.activeElement)) return;
+    if ($("sheetOut").getAttribute("data-pages") !== placedAt) placeFig();
+  }
+  function settleSoon() {
+    stale = true;
+    clearTimeout(calm);
+    calm = setTimeout(settle, PAUSE);
   }
   /* The drawing uses the free space of the document.
      Professional edition: it goes where the document needs the fewest sheets, after the record pages (its normal place) or before them.
+     24 Dec 2026: when both places need the same number, it goes where it fills an almost empty sheet. When both places need one more
+     sheet, it goes after the annexes if there is room.
      Free edition (29 Nov 2026, owner): the drawing never takes a sheet of its own. When no place has room, it is left out. */
   var figEl = null, figNext = null; // the drawing of this document, and the block after it in the form
   function placeFig() {
+    if (figEl && window.DocPages) putFig();
+    placedAt = $("sheetOut").getAttribute("data-pages");
+    stale = false;
+  }
+  function putFig() {
     var box = $("sheetOut"), rec = box.querySelector(":scope > .pb");
-    if (!figEl || !window.DocPages) return;
     var count = function () {
       pages();
       return +box.getAttribute("data-pages") || 0;
@@ -1110,26 +1200,61 @@
       window.DocPages.clear(box);
       if (figEl.parentNode) figEl.parentNode.removeChild(figEl);
       return count();
-    }, sheets = out(); // the document without the drawing
+    }, sheets;
+    figEl.classList.remove("big");
+    sheets = out(); // the document without the drawing
     window.DocPages.clear(box); // the gaps are gone, so the next block is a real block
     var end = rec ? rec.nextSibling : figNext;
-    if (D.owned) {
-      var after = put(end);
-      if (rec && put(rec) >= after) put(end);
-    } else if (put(figNext) > sheets && (end === figNext || put(end) > sheets)) out();
+    if (!D.owned) {
+      if (put(figNext) > sheets && (end === figNext || put(end) > sheets)) out();
+      return;
+    }
+    // [the block after the drawing, its cost]: after the record pages, before them, at the end of the annexes
+    var annex = box.querySelector('[data-part="annex"]'), best = null, last = null;
+    [end, rec, annex && annex.nextSibling].forEach(function (next, i) {
+      if (!next || (i === 2 && best[1] < sheets + 1)) return;
+      var cost = put(next) + (+box.getAttribute("data-low") || 0) / 10;
+      last = next;
+      if (!best || cost < best[1]) best = [next, cost];
+    });
+    var alone = !!best && best[1] >= sheets + 1; // no sheet has room: the drawing has its own sheet, so its pictures are large
+    figEl.classList.toggle("big", alone);
+    if (best && (alone || best[0] !== last)) put(best[0]);
+  }
+  function placeAgain() { // a late font or a late translation changed the line heights
+    if (document.body.matches(".pp-split,.pp-some")) {
+      pages();
+      stale = false;
+      return;
+    }
+    if (!figEl) pages();
+    placeFig();
   }
   function pagesSoon() {
     clearTimeout(pgTimer);
     pgTimer = setTimeout(pages, 250);
   }
-  $("sheetOut").addEventListener("input", pagesSoon);
+  $("sheetOut").addEventListener("input", settleSoon);
+  ["focusin", "focusout"].forEach(function (n) { // the person goes on: the work waits again
+    $("sheetOut").addEventListener(n, function () {
+      if (calm || stale) settleSoon();
+    });
+  });
   $("sheetOut").addEventListener("load", pagesSoon, true); // a picture arrived
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(pagesSoon);
-  window.addEventListener("beforeprint", function () {
+  window.addEventListener("beforeprint", function () { // also for Ctrl+P
+    if (D) sealed();
     if (pgTimer) pages();
   });
-  function draw() {
+  function sealed() { // the paper takes the locked parts from our content, never from the page
+    if (editing) setEdit(false);
+    LOCK.seal();
+    if (document.body.classList.contains("pp-split")) partsShow(); // the copies take the text of this moment
+    else if (stale) placeAgain(); // the work that waits for a pause (settle)
+  }
+  function draw(again) { // again: redraw() puts the values back and then cuts the pages
     var d = D, cs = langs(), box = $("sheetOut");
+    partsClear();
     box.className = "fm" + (cs[0] === "th" ? " thf" : "") + (cs.length > 2 ? " t3" : "");
     box.setAttribute("dir", [d.lang1, d.lang2].filter(Boolean).every(function (c) {
       return RTL[c];
@@ -1138,7 +1263,24 @@
     box.innerHTML = (d.owned ? proForm(META) : freeForm(META)) + (d.owned ? '<p class="lic">' + esc(docCode(d))
       + " · BIXBUILD · Licensed to " + esc(d.licensee) + (d.licNo ? " · " + esc(d.licNo) : "")
       + esc(planTo(d))
-      + "</p>" : "") + '<p class="fine editedNote" hidden>' + One(d.lab.edited) + "</p>";
+      + "</p>" : "");
+    LOCK.set(box, d, IDX, {
+      ce: CEA,
+      mode: CE,
+      pick: function (inp) {
+        setPick(inp.closest(".opts2"), inp);
+      },
+      parts: function () {
+        partsDraw(true);
+      },
+      changed: function (typing) { // in the edit mode the rows must not move under the finger of the person
+        if (editing) pagesSoon();
+        else if (typing) settle();
+        else placeAgain();
+      },
+      redraw: redraw,
+      ready: sealed
+    });
     if (window.DocBrand) window.DocBrand.apply(box, d); // 30 Nov 2026: logo, watermark and own items of the yearly plans
     if (window.DocBook) window.DocBook.set(d, {
       M: M,
@@ -1154,26 +1296,55 @@
     figNext = figEl && figEl.nextSibling;
     noteBar(d);
     pageCss(d);
-    if (window.StdPick) window.StdPick.trEn(box, cs[0]); // ภาคผนวกตามภาษาของเอกสาร
+    if (window.StdPick) window.StdPick.trEn(box, cs[0], function () { // ภาคผนวกตามภาษาของเอกสาร
+      LOCK.relock();
+      placeAgain();
+    });
     $("swapBtn").hidden = !d.lang2;
     editing = false;
     $("editBtn").textContent = "แก้ไขเอกสาร";
     $("addRow").hidden = true;
+    if ($("editNote")) $("editNote").hidden = true;
     $("result").hidden = false;
     drawPicks();
-    partsDraw();
+    partsDraw(again);
     // 28 Nov 2026 (owner): report a problem from the document itself; the member page opens the report form of this sheet
     if ($("reportLink")) {
       $("reportLink").hidden = !d.owned;
       $("reportLink").href = "member.html?report=" + encodeURIComponent(d.id) + "#docs";
     }
+    if (document.fonts && document.fonts.status === "loading") document.fonts.ready.then(placeAgain);
+    if (again) return;
     pages();
     placeFig();
-    if (document.fonts && document.fonts.status === "loading") document.fonts.ready.then(placeFig); // a late font changes the line heights
   }
-  function render(d, meta) {
+  function redraw(change) { // the same document once more, with everything that a person typed or changed
+    var rec = LOCK.take(), some = document.body.matches(".pp-split,.pp-some");
+    if (change) change();
+    draw(true);
+    LOCK.put(rec);
+    drawPicks();
+    if (some) partsShow();
+    else placeAgain();
+  }
+  function render(d, meta, index) {
     D = d;
     META = meta;
+    IDX = index;
+    /* 27 Dec 2026: a sheet with 1 reference came with that row alone, not with a list of 1 row, so Annex A printed single letters.
+       For such a sheet the back end finds no free reference either: the free sheet takes them from the list of names (doc-refs.js). */
+    if (d.refs && typeof d.refs[0] === "string") d.refs = [d.refs];
+    if (!d.owned && !(d.frefs || []).length) {
+      var thRef = (((window.DOCREFS || {}).cc || {}).TH || {}).sheets || {};
+      d.frefs = ((thRef[d.id] || {}).t || []).filter(function (x) {
+        return x[4] === true;
+      });
+    }
+    // 25 Dec 2026: the sheet has no edition date at the bottom left since 28 Nov 2026, so the note must not send the reader there
+    if (d.lab && d.lab.proOnly) d.lab.proOnly = [].concat(d.lab.proOnly).map(function (t) {
+      return String(t).replace(/\s*\((?:compare the date at the bottom left|เทียบวันที่ที่มุมล่างซ้าย)\)/,
+        "");
+    });
     draw();
     $("result").scrollIntoView({ block: "start" });
     if (q.get("book") === "1" && $("bookBtn") && !$("bookBtn").hidden) $("bookBtn").click(); // from the member page: the handbook of this document
@@ -1239,8 +1410,7 @@
       stds: window.StdPick && $("stdBox") ? window.StdPick.selected($("stdBox")) : []
     })
       .then(function (r) {
-        say("");
-        render(enDoc(r.doc, /^en-/.test(pick1) ? pick1 : pick2), {
+        var index = window.DocRecord.content(r.doc), meta = {
           project: [v("project"), f.elements.detail ? v("detail") : "", f.elements.org ? v("org") : "",
             f.elements.contractNo ? v("contractNo") : ""].filter(Boolean).join(" · "),
           // 28 Nov 2026: B2B and B2G: company or agency, contract no. or project code
@@ -1250,11 +1420,11 @@
           drawRev: f.elements.drawRev ? v("drawRev") : "",
           area: f.elements.area ? v("area") : "",
           date: f.elements.chkDate && /^\d{4}-\d{2}-\d{2}$/.test(v("chkDate")) ? v("chkDate").split("-").reverse().join("/") : ""
-        });
-        if (jobPending) {
-          if (D && jobPending.id === D.id) jobApply(jobPending);
-          jobPending = null;
-        }
+        }, kept = !jobPending && D && D.id === r.doc.id ? keepAsk(meta) : null;
+        say("");
+        render(enDoc(r.doc, /^en-/.test(pick1) ? pick1 : pick2), meta, index);
+        if (jobPending || kept) jobApply(jobPending || kept, !jobPending);
+        jobPending = null;
       })
       .catch(function (e) {
         say(e.message || "สร้างเอกสารไม่สำเร็จ ลองใหม่อีกครั้ง", true);
@@ -1268,19 +1438,32 @@
   });
   /* 28 Nov 2026 (owner + council): print the sheet in parts (before / during / after work) so the inspector takes only the part
      of that visit. Works on whatever the sheet holds (any language, country layers, custom rows), because it reads the built sheet.
-     Every printed part repeats the header, the job data, the weather strip, the legend with the hold-point rule, the sign boxes
+     Every printed part repeats the header, the job data, the weather strip, the warnings, the legend with the hold-point rule, the sign boxes
      and the disclaimer; the page footer (code, licensee, licence no., page x / y) stays the same for every page.
-     Nothing is rebuilt: the parts are copies made at print time, so text typed in the sheet stays. */
-  function partsDraw() {
-    var box = $("partsBox"), d = D;
+     Nothing is rebuilt: the parts are copies, so text typed in the sheet stays.
+     24 Dec 2026: the screen shows the chosen parts as A4 sheets before the print, and the paper is the same. */
+  function stageName(tr) { // the number, then the name in each language, with a space between them
+    return [].filter.call(tr.cells[0].childNodes, function (n) {
+      return !(n.classList && n.classList.contains("noprint"));
+    }).map(function (n) {
+      return n.textContent.trim();
+    }).filter(Boolean).join(" ");
+  }
+  function partsDraw(keep) { // keep: the person's choice stays (a stage came, went or got another name)
+    var box = $("partsBox"), d = D, off = {};
     if (!box) return;
     box.hidden = !(d && d.owned);
     if (box.hidden) return;
-    var st = [].map.call($("sheetOut").querySelectorAll("tbody.sg tr.st td"), function (td, i) {
-      return '<label><input type="checkbox" name="ppS" value="' + i + '" checked> <span data-noi18n="1">'
-        + esc(td.textContent.trim()) + "</span></label>";
+    if (keep) [].forEach.call($("ppStages").querySelectorAll("input"), function (i) {
+      off[i.value] = !i.checked;
+    });
+    $("ppStages").innerHTML = [].map.call($("sheetOut").querySelectorAll("tbody.sg"), function (b) {
+      var no = b.getAttribute("data-sg"), tr = b.querySelector("tr.st");
+      return tr.hidden ? "" : '<label><input type="checkbox" name="ppS" value="' + no + '"' + (off[no]
+        ? "" : " checked")
+        + '> <span data-noi18n="1">' + esc(stageName(tr)) + "</span></label>"; // a stage without an item has no choice
     }).join("");
-    $("ppStages").innerHTML = st;
+    if (!keep) partsWhole();
     if ($("ppFigL")) $("ppFigL").hidden = !$("sheetOut").querySelector(".fig"); // 28 Nov 2026: the drawing choice shows only when the sheet has one
     partsCount();
   }
@@ -1302,25 +1485,30 @@
       noFig: !!($("ppFig") && !$("ppFig").checked && $("sheetOut").querySelector(".fig"))
     };
   }
+  function partsMode(p) { // all = the whole document · some = the other blocks are hidden · split = one copy for each part
+    if (!p.st.length && !p.parts.length) return "none";
+    if (p.split) return "split";
+    return p.st.length === p.all && p.parts.length === 3 && !p.noFig ? "all" : "some";
+  }
   function partsCount() {
     var p = partsPick(), el = $("ppCount");
     if (!el) return;
     var n = p.split ? p.st.length + p.parts.length : (p.st.length || p.parts.length ? 1 : 0);
     // the words are fixed in doc.html (translated once with the page); only the numbers change here
-    var mode = !p.st.length && !p.parts.length ? "none" : p.st.length === p.all && p.parts.length === 3
-      && !p.split && !p.noFig
-      ? "all" : p.split ? "parts" : "stages";
+    var mode = { none: "none", all: "all", split: "parts", some: "stages" }[partsMode(p)];
     [].forEach.call(el.querySelectorAll(":scope > [data-pp]"), function (s) {
       s.hidden = s.getAttribute("data-pp") !== mode;
     });
     el.querySelector('[data-pp="n"]').textContent = p.st.length + " / " + p.all;
     el.querySelector('[data-pp="m"]').textContent = String(n);
   }
-  function partsBuild(p) { // print copies: one part per chosen stage, then the chosen blocks, each on its own page
+  function partsBuild(p) { // copies: one part per chosen stage, then the chosen blocks, each on its own page
     var src = $("sheetOut"), out = $("printParts"), q = function (s) {
       return src.querySelector(s);
-    }, keepTop = [q("header.hd"), q("section.info"), q(".strip")].filter(Boolean), table = q("table.chk"),
-      lgd = q("p.lgd"), sig = q('[data-part="sign"] .sig'), fine = q('[data-part="sign"] p.fine'),
+      // 27 Dec 2026: a part also takes the warnings of the job (electricity, height) and the note on the limits: one part can go to the site alone
+    }, keepTop = [q("header.hd"), q("section.info"), q(".strip")].concat([].slice.call(src.querySelectorAll(":scope > .warn,:scope > .sh1"))).filter(Boolean),
+      table = q("table.chk"),
+      lgd = q("p.lgd"), chg = q(".chg"), sig = q('[data-part="sign"] .sig'), fine = q('[data-part="sign"] p.fine'),
       fig = q(".fig"), total = p.st.length;
     out.className = src.className;
     out.setAttribute("dir", src.getAttribute("dir") || "ltr");
@@ -1340,8 +1528,8 @@
       return pt;
     }
     p.st.forEach(function (si, k) {
-      var name = (src.querySelectorAll("tbody.sg tr.st td")[si] || {}).textContent || "";
-      var pt = part("(" + (k + 1) + "/" + total + ") " + name.trim()), t = table.cloneNode(true);
+      var st = src.querySelectorAll("tbody.sg tr.st")[si];
+      var pt = part("(" + (k + 1) + "/" + total + ") " + (st ? stageName(st) : "")), t = table.cloneNode(true);
       [].forEach.call(t.querySelectorAll("tbody"), function (b) {
         if (b.getAttribute("data-sg") !== String(si)) b.parentNode.removeChild(b);
       });
@@ -1350,7 +1538,7 @@
       var withFig = fig && p.fig && [].some.call(fig.querySelectorAll(".figl li[data-s]"), function (li) {
         return li.getAttribute("data-s").split(" ").indexOf(String(si + 1)) >= 0;
       });
-      [lgd, sig, fine, withFig ? fig : null].forEach(function (e) {
+      [lgd, chg, sig, fine, withFig ? fig : null].forEach(function (e) {
         if (e) pt.appendChild(e.cloneNode(true));
       });
     });
@@ -1362,60 +1550,97 @@
         pt.className = "ppart";
         out.appendChild(pt);
       }
+      if (k === "sign" && chg) pt.appendChild(chg.cloneNode(true));
       pt.appendChild(blk.cloneNode(true));
     });
-    [].forEach.call(out.querySelectorAll(".pgap,.pghd,.pgend"), function (e) { // the sheets of the screen are not part of a print copy
-      e.parentNode.removeChild(e);
+    if (window.DocPages) window.DocPages.clear(out); // the sheets of the screen are not part of a copy
+    [].forEach.call(out.querySelectorAll(".fig.big"), function (e) {
+      e.classList.remove("big");
+    });
+    [].forEach.call(out.querySelectorAll("[contenteditable],[tabindex]"), function (e) { // a copy is for reading only
+      ["contenteditable", "tabindex", "role", "aria-checked", "data-mk"].forEach(function (a) {
+        e.removeAttribute(a);
+      });
     });
     [].forEach.call(out.querySelectorAll("p.ppl"), function (l) {
       if (!l.textContent) l.parentNode.removeChild(l);
     });
   }
-  function partsClear() {
+  function partsHide(p) { // the blocks that are not chosen are not on the sheets
+    var src = $("sheetOut"), off = function (e, no) {
+      if (e) e.classList.toggle("pp-off", no);
+    }, fg = src.querySelector(".fig");
+    [].forEach.call(src.querySelectorAll("tbody[data-sg]"), function (b) {
+      off(b, p.st.indexOf(+b.getAttribute("data-sg")) < 0);
+    });
+    ["sign", "rec", "annex"].forEach(function (k) {
+      off(src.querySelector('[data-part="' + k + '"]'), p.parts.indexOf(k) < 0);
+    });
+    // no stage: the table has no rows, so its head and its key are not on the sheets
+    off(src.querySelector("table.chk"), !p.st.length);
+    off(src.querySelector("p.lgd"), !p.st.length);
+    // the list of changes goes with the check items and with the signatures. "No change" goes with the signatures only
+    var sg = p.parts.indexOf("sign") >= 0, ch = src.querySelector(".chg");
+    off(ch, !sg && !(p.st.length && ch && !ch.classList.contains("chg0")));
+    // 28 Nov 2026 (hub Q14): the drawing is there when it is chosen and a chosen stage has one of its points
+    if (fg) off(fg, !p.fig || ![].some.call(fg.querySelectorAll(".figl li[data-s]"), function (li) {
+      return li.getAttribute("data-s").split(" ").some(function (s) {
+        return p.st.indexOf(+s - 1) >= 0;
+      });
+    }));
+  }
+  function partsClear() { // the screen shows the whole document again
     document.body.classList.remove("pp-split", "pp-some");
     [].forEach.call(document.querySelectorAll(".pp-off"), function (e) {
       e.classList.remove("pp-off");
     });
     if ($("printParts")) $("printParts").innerHTML = "";
-    if (partsClear.title !== undefined) document.title = partsClear.title;
+    if ($("ppBar")) $("ppBar").hidden = true;
   }
-  if ($("partsBox")) $("partsBox").addEventListener("change", partsCount);
+  function partsShow() { // the screen shows what the print makes
+    var p = partsPick(), mode = partsMode(p);
+    partsClear();
+    if (mode === "split") partsBuild(p);
+    else if (mode === "some") partsHide(p);
+    if (mode === "split" || mode === "some") {
+      document.body.classList.add("pp-" + mode);
+      if ($("ppBar")) $("ppBar").hidden = false;
+    }
+    pages();
+  }
+  function partsWhole() { // every part is chosen
+    [].forEach.call(document.querySelectorAll("#partsBox input"), function (i) {
+      i.checked = i.id !== "ppSplit";
+    });
+    partsCount();
+  }
+  function partsBack() {
+    partsWhole();
+    partsShow();
+  }
+  if ($("partsBox")) $("partsBox").addEventListener("change", function () {
+    partsCount();
+    partsShow();
+  });
+  if ($("ppAll")) $("ppAll").addEventListener("click", partsBack);
   $("printBtn").addEventListener("click", function () {
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-    var p = D && D.owned && $("partsBox") ? partsPick() : null, src = $("sheetOut");
-    if (p && !p.st.length && !p.parts.length) {
+    var mode = D && D.owned && $("partsBox") ? partsMode(partsPick()) : "all", title = document.title,
+      late;
+    if (mode === "none") {
       say("เลือกอย่างน้อย 1 ส่วนก่อนพิมพ์", true);
       return;
     }
-    partsClear.title = document.title;
-    document.title = docCode(D) + (p && (p.split || p.st.length < p.all || p.parts.length < 3 || p.noFig)
-      ? " (part)"
-      : "");
-    if (p && p.split) {
-      partsBuild(p);
-      document.body.classList.add("pp-split");
-    } else if (p) {
-      // a part of the document has its own length: the browser finds the page ends by itself
-      if (p.st.length < p.all || p.parts.length < 3 || p.noFig) document.body.classList.add("pp-some");
-      [].forEach.call(src.querySelectorAll("tbody[data-sg]"), function (b) {
-        b.classList.toggle("pp-off", p.st.indexOf(+b.getAttribute("data-sg")) < 0);
-      });
-      ["sign", "rec", "annex"].forEach(function (k) {
-        var e = src.querySelector('[data-part="' + k + '"]');
-        if (e) e.classList.toggle("pp-off", p.parts.indexOf(k) < 0);
-      });
-      // 28 Nov 2026 (hub Q14): the drawing prints when it is chosen and a chosen stage has one of its points
-      var fg = src.querySelector(".fig");
-      if (fg) fg.classList.toggle("pp-off", !p.fig || ![].some.call(fg.querySelectorAll(".figl li[data-s]"),
-        function (li) {
-          return li.getAttribute("data-s").split(" ").some(function (s) {
-            return p.st.indexOf(+s - 1) >= 0;
-          });
-        }));
+    sealed();
+    function back() { // the name of the page is the file name of the PDF, so it changes only for the print
+      clearTimeout(late);
+      window.removeEventListener("afterprint", back);
+      document.title = title;
     }
-    window.addEventListener("afterprint", partsClear, { once: true });
+    document.title = docCode(D) + (mode === "all" ? "" : " (part)");
+    window.addEventListener("afterprint", back);
+    late = setTimeout(back, 60000); // a phone can answer before the paper is ready, or not at all
     window.print();
-    setTimeout(partsClear, 1500);
   });
   $("fitBtn").addEventListener("click", function () {
     fitOn = !fitOn;
@@ -1439,65 +1664,27 @@
       swapText(o[k]);
     });
   }
-  $("swapBtn").addEventListener("click", function () {
-    var box = $("sheetOut"), vals = [].map.call(box.querySelectorAll(".w,.bl"), function (e) {
-      return e.textContent;
-    }), ticks = [].map.call(box.querySelectorAll(".bx,.tick"), function (e) {
-      return e.classList.contains("on");
-    }), picks = [].map.call(box.querySelectorAll(".pick input"), function (e) {
-      return e.checked;
+  function swapNow() { // each value stays on its check item (doc-lock.js), also after a left out or an own item
+    redraw(function () {
+      var l = D.lang1;
+      ["lab", "title", "sum", "stages", "recs", "warnTxt"].forEach(function (k) {
+        swapText(D[k]);
+      });
+      D.lang1 = D.lang2;
+      D.lang2 = l;
     });
-    ["lab", "title", "sum", "stages", "recs", "warnTxt"].forEach(function (k) {
-      swapText(D[k]);
-    });
-    var l = D.lang1;
-    D.lang1 = D.lang2;
-    D.lang2 = l;
-    draw();
-    [].forEach.call(box.querySelectorAll(".w,.bl"), function (e, i) {
-      if (vals[i]) e.textContent = vals[i];
-    });
-    [].forEach.call(box.querySelectorAll(".bx,.tick"), function (e, i) {
-      e.classList.toggle("on", !!ticks[i]);
-    });
-    [].forEach.call(box.querySelectorAll(".pick input"), function (e, i) {
-      if (picks[i]) setPick(e.closest(".opts2"), e);
-    });
-    drawPicks();
-    pages();
-  });
-  // แก้เอกสารก่อนพิมพ์ได้ทุกช่อง · ซ่อนหรือเพิ่มรายการได้ · บรรทัดรหัสและชื่อผู้มีสิทธิ์ท้ายเอกสารแก้ไม่ได้
-  var editing = false, EDITABLE = ".ti small,.ti h1,.ti h2,.warn,.sh1,.sh2,.chk th,.chk td:not(.bx):not(.w),.rec th,h3,.res > span,.sig h4,.use li,.nt > b,.rp > b,.addn,.stdc,.lawc,.ordb,.up,.lgd,.cmpb";
+  }
+  $("swapBtn").addEventListener("click", swapNow);
+  // แก้ข้อความ ซ่อนข้อ และเพิ่มข้อได้ · จุดหยุดรอตรวจ ค่าเกณฑ์ ที่มา คำเตือน และบรรทัดสิทธิ์ล็อกไว้ (doc-lock.js)
+  var editing = false;
   function setEdit(on) {
+    if (on && document.body.classList.contains("pp-split")) partsBack(); // a copy cannot be edited
     editing = on;
-    var box = $("sheetOut"), en = box.querySelector(".editedNote");
-    if (window.DocPages) window.DocPages.clear(box); // the gaps are not rows of the document
-    if (on && en) en.hidden = false;
-    box.classList.toggle("editing", on);
+    if (window.DocPages) window.DocPages.clear($("sheetOut")); // the gaps are not rows of the document
     $("editBtn").textContent = on ? "เสร็จสิ้นการแก้ไข" : "แก้ไขเอกสาร";
     $("addRow").hidden = !on;
-    [].forEach.call(box.querySelectorAll(EDITABLE), function (e) {
-      if (on) {
-        e.setAttribute("contenteditable", CE);
-        e.setAttribute("data-e", "1");
-      } else {
-        e.removeAttribute("contenteditable");
-        e.removeAttribute("data-e");
-      }
-    });
-    [].forEach.call(box.querySelectorAll(".chk tbody tr:not(.st)"), function (tr) {
-      var x = tr.querySelector(".rm");
-      if (on && !x) {
-        x = document.createElement("button");
-        x.type = "button";
-        x.className = "rm noprint";
-        x.textContent = "×";
-        x.title = "ซ่อนแถวนี้";
-        x.setAttribute("contenteditable", "false");
-        tr.cells[0].appendChild(x);
-      }
-      if (!on && x) x.remove();
-    });
+    if ($("editNote")) $("editNote").hidden = !on;
+    LOCK.edit(on);
     pages();
   }
   $("editBtn").addEventListener("click", function () {
@@ -1505,7 +1692,8 @@
   });
   /* 14 Nov 2026 (คำสั่งเจ้าของ): บันทึกข้อมูลที่กรอกแยกตามงาน · เก็บในเบราว์เซอร์ของเครื่องนี้ (localStorage)
      11 Dec 2026 (07a wave 3): หน้านี้ไม่ส่งงานขึ้นเซิร์ฟเวอร์เอง งานถูกส่งไปเก็บในบัญชีเฉพาะเมื่อสมาชิกกด เก็บในบัญชี ที่หน้าสมาชิก (member.js jobSync)
-     เก็บ: ค่าในฟอร์มด้านบน + ข้อความในช่องกรอก + ช่องติ๊ก + ค่าที่เลือก ของเอกสารที่สร้างแล้ว · เปิดงาน = ตั้งฟอร์ม สร้างเอกสารใหม่ แล้วเติมข้อมูลกลับตามลำดับช่อง */
+     เก็บ: ค่าในฟอร์มด้านบน + ค่าที่กรอก ผลตรวจ และสิ่งที่แก้ ของเอกสารที่สร้างแล้ว · เปิดงาน = ตั้งฟอร์ม สร้างเอกสารใหม่ แล้วเติมข้อมูลกลับ
+     24 Dec 2026: ข้อมูลผูกกับเลขข้อ (doc-record.js รุ่น 2) งานรุ่นเดิมที่ผูกกับลำดับช่องยังเปิดได้ */
   var JOBK = "build_doc_jobs", jobPending = null, JOBF = ["sheet", "lang1", "lang2", "c1", "c2",
     "stdName", "project", "detail",
     "contractor", "location", "supervisor", "drawRev", "area", "chkDate", "org", "contractNo",
@@ -1525,56 +1713,40 @@
     s.innerHTML = '<option value="">งานใหม่</option>' + Object.keys(j).sort(function (a, b) {
       return (j[b].at || 0) - (j[a].at || 0);
     }).map(function (k) {
-      return '<option value="' + esc(k) + '">' + esc(k) + "</option>";
+      return '<option value="' + esc(k) + '" data-noi18n="1">' + esc(k) + "</option>"; // 27 Dec 2026: the name of a job is never sent to the translator
     }).join("");
     if (keep && j[keep]) s.value = keep;
   }
-  function jobSnap() {
-    var box = $("sheetOut"), idx = function (sel, test) {
-      var out = [];
-      [].forEach.call(box.querySelectorAll(sel), function (e, i) {
-        if (test(e)) out.push(i);
-      });
-      return out;
-    }, on = function (e) {
-      return e.classList.contains("on");
-    }, t = [].map.call(box.querySelectorAll(".w,.iv,.bl"), function (e) {
-      return e.textContent;
-    });
-    return {
-      id: D.id,
-      n: t.length,
-      t: t,
-      bx: idx("td.bx", on),
-      tk: idx(".tick", on),
-      pk: idx(".pick input", function (e) {
-        return e.checked;
-      })
-    };
-  }
-  function jobApply(s) {
-    var box = $("sheetOut"), each = function (sel, fn) {
-      [].forEach.call(box.querySelectorAll(sel), fn);
-    };
-    each(".w,.iv,.bl", function (e, i) {
-      if (s.t && typeof s.t[i] === "string" && s.t[i] !== "") e.textContent = s.t[i];
-    });
-    each("td.bx", function (e, i) {
-      e.classList.toggle("on", (s.bx || []).indexOf(i) >= 0);
-    });
-    each(".tick", function (e, i) {
-      e.classList.toggle("on", (s.tk || []).indexOf(i) >= 0);
-    });
-    each(".pick input", function (e, i) {
-      if ((s.pk || []).indexOf(i) >= 0) setPick(e.closest(".opts2"), e);
-    });
+  function jobApply(s, again) { // s = a record of version 2 or 1. again: the same sheet was built again, so the new job data go first
+    if (!again && s.v === 2 && s.lang && D.lang2 && s.lang[0] === D.lang2) swapNow(); // the language that stood first at the save
+    var look = LOCK.open(s, again);
     drawPicks();
-    pages();
-    say(s.n === box.querySelectorAll(".w,.iv,.bl").length ? "เปิดงานที่บันทึกไว้แล้ว" : "เอกสารฉบับนี้มีจำนวนช่องต่างจากตอนบันทึก ตรวจข้อมูลที่กรอกอีกครั้ง",
-      s.n !== box.querySelectorAll(".w,.iv,.bl").length);
+    placeAgain();
+    if (look) $("lockBox").scrollIntoView({ block: "start" }); // the text above the sheet says what to look at
+    else if (!again) say("เปิดงานที่บันทึกไว้แล้ว");
+  }
+  /* The same sheet is built again. Another language or standard: everything stays. Other job data: it can be another place of the
+     site, so the person says if the results go with it. Results of one place must never stand on the sheet of another place. */
+  function keepAsk(meta) {
+    var other = JSON.stringify(meta) !== JSON.stringify(META), TK = window.I18N_TR || String, rec = LOCK.take();
+    if (!Object.keys(rec.items).length && !Object.keys(rec.page).length && !rec.hidden.length && !rec.added.length
+      && !rec.own.length
+      && !rec.text.length) return null;
+    return !other || window.confirm(TK("ข้อมูลงานเปลี่ยนแล้ว ใช้ผลตรวจที่กรอกไว้ต่อหรือไม่ กด ตกลง = ใช้ต่อ · กด ยกเลิก = เริ่มใบเปล่า"))
+      ? rec : null;
+  }
+  /* The words of a message box in the language of the page. No translation yet = English, never Thai on a page of another language. */
+  function boxText(th, en) {
+    var t = window.I18N_TR ? window.I18N_TR(th) : th;
+    return siteLang !== "th" && /[\u0E01-\u0E2E]/.test(t) ? en : t;
+  }
+  /* The name of a job in a message box: a line of its own between U+2068 and U+2069. i18n.js never translates such a line. */
+  function nameLine(name) {
+    return "\n\u2068" + String(name).replace(/[\r\n\u2066-\u2069]/g, " ") + "\u2069";
   }
   if ($("jobSave")) $("jobSave").addEventListener("click", function () {
     if (!D) return;
+    LOCK.seal(true);
     var f = $("f-doc"), form = {}, j = jobsGet(), btn = $("jobSave");
     JOBF.forEach(function (n) {
       if (f.elements[n]) form[n] = f.elements[n].value;
@@ -1586,15 +1758,18 @@
       || "").trim() || "งานไม่มีชื่อ")
       + " · " + D.id;
     if (!j[name] && Object.keys(j).length >= 60) {
-      window.alert("บันทึกได้ไม่เกิน 60 งานในเครื่องนี้ ลบงานเก่าก่อน");
+      window.alert(boxText("บันทึกได้ไม่เกิน 60 งานในเครื่องนี้ ลบงานเก่าก่อน",
+        "You can save 60 works at most on this device. Delete old work first"));
       return;
     }
     // 24 Nov 2026: a job of the same name that this visit did not open or save is not replaced without a question
-    if (j[name] && !jobMine[name] && !window.confirm("มีงานชื่อ " + name + " อยู่แล้ว บันทึกทับหรือไม่")) return;
+    if (j[name] && !jobMine[name] && !window.confirm(boxText("มีงานชื่อนี้อยู่แล้ว บันทึกทับหรือไม่",
+      "A saved job with this name already exists. Replace it?")
+      + nameLine(name))) return;
     jobMine[name] = 1;
     // 11 Dec 2026 (07a wave 3, group M): the account link of the job stays (sid, ver, syncAt, acct, own, photos). A job
     // kept in the account then shows รอส่ง on the member page, which sends it (member.js jobSync).
-    var keep = j[name] || {}, nj = { at: Date.now(), form: form, doc: jobSnap() };
+    var keep = j[name] || {}, nj = { at: Date.now(), form: form, doc: LOCK.take() };
     ["sid", "ver", "syncAt", "acct", "own", "photos"].forEach(function (x) {
       if (keep[x] !== undefined) nj[x] = keep[x];
     });
@@ -1602,7 +1777,8 @@
     try {
       localStorage.setItem(JOBK, JSON.stringify(j));
     } catch (e) {
-      window.alert("พื้นที่เก็บของเบราว์เซอร์เต็ม ลบงานเก่าก่อน");
+      window.alert(boxText("พื้นที่เก็บของเบราว์เซอร์เต็ม ลบงานเก่าก่อน",
+        "The browser storage is full. Delete old work first"));
       return;
     }
     jobsList();
@@ -1616,6 +1792,12 @@
   var jobMine = {}; // names of the jobs this visit opened or saved
   if ($("jobLoad")) $("jobLoad").addEventListener("click", function () {
     var job = jobsGet()[$("jobPick").value], f = $("f-doc");
+    if (!job && D && !$("result").hidden) { // "new job": the same sheet, empty
+      if (!window.confirm((window.I18N_TR || String)("เริ่มใบเปล่าหรือไม่ ค่าที่กรอกบนใบนี้จะหายไป งานที่บันทึกไว้ยังอยู่"))) return;
+      draw();
+      say("เริ่มใบเปล่าแล้ว");
+      return;
+    }
     if (!job) {
       say("เลือกงานที่บันทึกไว้ก่อน", true);
       return;
@@ -1638,12 +1820,12 @@
     set(f.elements.c1, fm.c1);
     set(f.elements.c2, fm.c2);
     if ($("site") && fm.site) $("site").value = fm.site;
-    ["stdName", "project", "detail", "contractor", "location"].forEach(function (n) {
+    JOBF.slice(JOBF.indexOf("stdName")).forEach(function (n) { // every job field, also the fields of the folded part
       if (f.elements[n]) f.elements[n].value = fm[n] || "";
     });
     if ($("geo")) $("geo").value = fm.geo || "";
     geoDraw();
-    jobPending = job.doc || null;
+    jobPending = job.doc || {};
     f.dispatchEvent(new Event("submit", { cancelable: true, bubbles: true }));
   });
   if ($("jobDel")) $("jobDel").addEventListener("click", function () {
@@ -1667,8 +1849,9 @@
     } catch (e) {
       nq = 0;
     }
-    if (!window.confirm(TJ("ลบงานนี้ออกจากเครื่องนี้ ลบแล้วกู้คืนไม่ได้") + ": " + k + (j[k].sid ? " · "
-      + TJ("ฉบับที่เก็บในบัญชียังอยู่ ลบได้ที่หน้าสมาชิก เมนู งานที่บันทึก") : "") + (nq ? " · "
+    if (!window.confirm(TJ("ลบงานนี้ออกจากเครื่องนี้ ลบแล้วกู้คืนไม่ได้") + nameLine(k) + (j[k].sid
+      ? "\n"
+      + TJ("ฉบับที่เก็บในบัญชียังอยู่ ลบได้ที่หน้าสมาชิก เมนู งานที่บันทึก") : "") + (nq ? "\n"
         + TJ("งานนี้มีรูปหน้างานที่ยังรอส่ง รูปยังไม่ถูกลบ ดูหรือลบได้ที่หน้าสมาชิก เมนู งานที่บันทึก") : ""))) return;
     delete j[k];
     try {
@@ -1680,22 +1863,11 @@
   jobsList();
   geoCountry();
   $("sheetOut").addEventListener("click", function (ev) {
-    var t = ev.target, x = t.closest(".rm");
-    if (x) {
-      x.closest("tr").remove();
-      drawPicks();
-      pages();
+    var t = ev.target, bx = t.closest("td.bx");
+    if (bx) {
+      LOCK.tick(bx); // ติ๊กได้ช่องเดียวต่อแถว
       return;
     }
-    var bx = t.closest("td.bx");
-    if (bx) {
-      var was = bx.classList.contains("on");
-      [].forEach.call(bx.parentNode.querySelectorAll("td.bx"), function (c) {
-        c.classList.remove("on");
-      });
-      if (!was) bx.classList.add("on");
-      return;
-    } // ติ๊กได้ช่องเดียวต่อแถว
     var wx = t.closest(".wx");
     if (wx) {
       wx.querySelector(".tick").classList.toggle("on");
@@ -1813,16 +1985,5 @@
     });
     drawPicks();
   });
-  $("addRow").addEventListener("click", function () {
-    var list = $("sheetOut").querySelectorAll("table.chk tbody"), tb = list[list.length - 1];
-    if (!tb) return;
-    var tr = document.createElement("tr");
-    tr.innerHTML = D.owned ? '<td class="n"></td><td class="pt"></td><td class="it"></td><td class="cr"></td><td class="hw"></td><td class="bx"></td><td class="bx"></td><td class="bx"></td><td class="w"'
-      + CEA + "></td>" : '<td class="n"></td><td class="it"></td><td class="cr"></td><td class="bx"></td><td class="bx"></td><td class="w"'
-      + CEA + "></td>";
-    tb.appendChild(tr);
-    setEdit(true);
-    var c = tr.querySelector(".it");
-    if (c) c.focus();
-  });
+  $("addRow").addEventListener("click", LOCK.add);
 })();

@@ -52,7 +52,7 @@
     ["snagging list", "punch list"], ["snag list", "punch list"], ["whilst", "while"], ["towards",
       "toward"], ["defects period", "warranty period"]
   ]);
-  /* US to UK. "meter" alone can be an instrument, so only its uses with a size change: see metres() below. "program" stays: UK English also writes a computer program that way. */
+  /* US to UK. "meter" alone can be an instrument, so only a length changes: see metres() below. "program" stays: UK English also writes a computer program that way. */
   var U2G = list([
     ["centimeters", "centimetres"], ["centimeter", "centimetre"], ["millimeters", "millimetres"], ["millimeter",
       "millimetre"], ["kilometers", "kilometres"], ["kilometer", "kilometre"],
@@ -81,12 +81,13 @@
     ["baseboards", "skirting boards"], ["baseboard", "skirting board"], ["punch list",
       "snagging list"], ["faucets", "taps"], ["faucet", "tap"]
   ]);
-  var NOT_LENGTH = /(water|power|gas|flow|electric|electricity|energy|test|clamp|multi|moisture|slump|kwh|moisture)\s*$/i;
-  function metres(s) { /* a length, not an instrument */
-    return s.replace(/(^|[^\s]*\s*)\b(meters|meter)\b/gi, function (m, pre, w) {
-      if (NOT_LENGTH.test(pre)) return m;
-      var one = w.length === 5, up = /^M/.test(w), t = one ? "metre" : "metres";
-      return pre + (up ? t.charAt(0).toUpperCase() + t.slice(1) : t);
+  /* 27 Dec 2026: "meter" is a length only after a number, a blank to fill in, or a word of measure ("6 meters", "____ meters", "per meter",
+     "square meters", "10-meter"). Each other meter is an instrument ("house meter", "15(45) A meter") and keeps its spelling in the United Kingdom. */
+  var LENGTH = /(\d|_{2,}|\b(?:per|each|every|square|cubic|linear|running|many|few|several|half a|one|two|three|four|five|six|ten))([\s-]+)(meters|meter)\b/gi;
+  function metres(s) {
+    return s.replace(LENGTH, function (m, pre, gap, w) {
+      var t = /s$/i.test(w) ? "metres" : "metre";
+      return pre + gap + (/^M/.test(w) ? t.charAt(0).toUpperCase() + t.slice(1) : t);
     });
   }
   function licence(s) { /* the noun. "to license" stays a verb. */
@@ -100,6 +101,11 @@
     return s.replace(/\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten)-story\b/gi,
       "$1-storey");
   }
+  /* 27 Dec 2026: the new word can need the other article ("an earthing system" is "a grounding system"). A capital A can be ampere, so it stays. */
+  function article(t) {
+    return t.replace(/\ban(\s+(?:ground|lift))/g, "a$1").replace(/\ba(\s+(?:earth|elevator))/g,
+      "an$1");
+  }
   function conv(s, v) {
     var t = String(s == null ? "" : s);
     if (!t || !/[A-Za-z]/.test(t)) return t;
@@ -110,14 +116,14 @@
           return cap(m, r.to);
         });
       });
-      return t;
+      return article(t);
     }
     G2U.forEach(function (r) {
       t = t.replace(r.re, function (m) {
         return cap(m, r.to);
       });
     });
-    return t;
+    return article(t);
   }
   function cur() {
     return window.REGION ? window.REGION.ev() : "US";

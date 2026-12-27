@@ -6,7 +6,7 @@
 (function () {
   "use strict";
   var MM = 96 / 25.4, PAGE = 297 * MM, WIDTH = 210 * MM, GAP = 14; // the same sizes as doc-pages.js
-  var A4 = [595.28, 841.89], SCALE = 2;
+  var A4 = [595.28, 841.89], SCALE = 2, EDGE = 5; // EDGE: a white line of 5 px at the top and the bottom
   var BASE = (document.currentScript && document.currentScript.src || "").replace(/doc-pdf\.js.*$/,
     "");
   var $ = function (id) {
@@ -44,8 +44,14 @@
         return e.classList && e.classList.contains("noprint");
       }
     }).then(function (canvas) {
-      var mark = $("docWm");
+      var mark = $("docWm"), c = canvas.getContext("2d");
+      c.save();
+      c.setTransform(1, 0, 0, 1, 0, 0); // 27 Dec 2026: html2canvas leaves its shift on, so the watermark of page 2 and later was outside the page
+      c.fillStyle = "#fff"; // the grey space between two sheets of the screen can show as a line at the edge. The margins are empty
+      c.fillRect(0, 0, canvas.width, EDGE * SCALE);
+      c.fillRect(0, canvas.height - EDGE * SCALE, canvas.width, EDGE * SCALE);
       if (mark && mark.classList.contains("on")) watermark(canvas, mark.textContent);
+      c.restore();
       return canvas.toDataURL("image/jpeg", 0.92);
     });
   }
@@ -68,9 +74,10 @@
 
   function build(box, progress) {
     var total = +box.getAttribute("data-pages"), zoom = box.style.zoom, pdf, font;
-    /* html2canvas measures text with a small picture: a picture shown as a block moves every line down */
+    /* html2canvas measures text with a small picture in a box directly under body: a picture shown as a block moves every line down.
+       Only that picture, not the pictures of the document: they must stay as on the screen, or all rows after them move. */
     var fix = document.createElement("style");
-    fix.textContent = "img{display:inline-block !important}";
+    fix.textContent = "body>div>img{display:inline-block !important}";
     function done() {
       fix.remove();
       box.style.zoom = zoom;
@@ -105,9 +112,10 @@
         var page = pdf.addPage(A4);
         page.drawImage(img, { x: 0, y: 0, width: A4[0], height: A4[1] });
         page.drawText("bixbuild.com", {
-          x: A4[0] - 80,
-          y: 10,
-          size: 7,
+          x: A4[0] - 31 - font.widthOfTextAtSize("bixbuild.com", 6),
+          // under the footer line, not on the page number
+          y: 6,
+          size: 6,
           font: font,
           color: window.PDFLib.rgb(0.35, 0.4, 0.48)
         });
@@ -128,9 +136,10 @@
   }
 
   function press(button, label) {
-    var box = $("sheetOut");
-    if (!box || !+box.getAttribute("data-pages")) return;
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    if (window.DocLock) window.DocLock.ready(); // the edit mode ends, and the locked parts are ours
+    var box = $(document.body.classList.contains("pp-split") ? "printParts" : "sheetOut"); // the sheets that the person sees
+    if (!box || !+box.getAttribute("data-pages")) return;
     button.disabled = true;
     var old = label.textContent;
     load("html2canvas-1.4.1.min.js", function () {

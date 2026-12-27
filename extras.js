@@ -59,10 +59,13 @@
     +
     ".bx-fl{font-size:14px}.bx-fl a,.bx-fl button{color:inherit;text-decoration:underline;background:none;border:0;padding:12px 4px;display:inline-block;font:inherit;cursor:pointer}"
     +
+    /* 24 Dec 2026 (R2-05): on a product page the notice is one line, so the price and the cart button stay in view */
+    ".bx-ck.one{display:flex;align-items:center;gap:12px;padding:8px 12px 8px 16px;border-radius:14px;font-size:14px;line-height:1.45}.bx-ck.one p{margin:0;flex:1;min-width:0}.bx-ck.one .r{flex:none}.bx-ck.one .x2{display:none}.bx-ck.one button{min-height:44px;padding:8px 16px;font-size:14px}"
+    +
     "@media print{.bx-ck,.bx-ad,.bx-tb,.bx-fa{display:none!important}}"
     + /* 6 Dec 2026 (S3) R3-06 R3-10 R2-06: while the notice is open, the cart and help buttons sit above it (not under it),
          and the short message after "add to cart" shows at the top right under the menu bar, away from the notice */
-    "@media (max-width:1060px){body.ck-on .bc-fab,body.ck-on .bt-fab{bottom:calc(var(--ck-h,0px) + 10px)!important}body.ck-on .bc-fab.on~.bt-fab{bottom:calc(var(--ck-h,0px) + 74px)!important}}"
+    "@media (max-width:1240px){body.ck-on .bc-fab,body.ck-on .bt-fab{bottom:calc(var(--ck-h,0px) + 10px)!important}body.ck-on .bc-fab.on~.bt-fab{bottom:calc(var(--ck-h,0px) + 74px)!important}}"
     + "body .bc-msg{top:70px;bottom:auto;left:auto;right:16px;transform:none;max-width:min(420px,calc(100% - 32px));border-radius:14px;text-align:start;z-index:102}"
     + "[dir=rtl] body .bc-msg{right:auto;left:16px}.bx-fa .x svg{display:block;margin:auto}";
   var ICX = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
@@ -117,10 +120,12 @@
     var txt = (S.consent && S.consent.text) || "เว็บนี้เก็บข้อมูลในเบราว์เซอร์เท่าที่จำเป็นต่อการใช้งาน";
     // 11 Dec 2026 (wave 3 review): each sentence in its own <span>, so each sentence has one key in the English list
     // (i18n matches whole text nodes; one node with both sentences had no key and stayed Thai)
-    bar = el("div", "bx-ck", "<p><span>" + esc(txt) + "</span> <span>" + (hasStats ? "ร้านนับยอดเข้าชมแบบรวมโดยไม่ใช้คุกกี้ และจะใช้ Google Analytics ก็ต่อเมื่อคุณกดยอมรับสถิติ" : "ร้านนับยอดเข้าชมแบบรวมโดยไม่ใช้คุกกี้ ไม่มีคุกกี้โฆษณาและไม่มีการติดตามข้ามเว็บ")
+    bar = el("div", "bx-ck", "<p><span>" + esc(txt) + "</span> <span class=\"x2\">" + (hasStats ? "ร้านนับยอดเข้าชมแบบรวมโดยไม่ใช้คุกกี้ และจะใช้ Google Analytics ก็ต่อเมื่อคุณกดยอมรับสถิติ" : "ร้านนับยอดเข้าชมแบบรวมโดยไม่ใช้คุกกี้ ไม่มีคุกกี้โฆษณาและไม่มีการติดตามข้ามเว็บ")
       + '</span> · <a href="privacy.html' + pv + '">นโยบายความเป็นส่วนตัว</a></p><div class="r">' +
       (hasStats ? '<button type="button" class="n" data-c="need">ยอมรับเฉพาะที่จำเป็น</button><button type="button" class="a" data-c="all">ยอมรับสถิติด้วย</button>' : '<button type="button" class="a" data-c="need">รับทราบ</button>')
       + "</div>");
+    // one line on the pages of an item. With statistics on, the notice stays complete, because it asks a question.
+    if (!hasStats && /^((en-)?sheet-|pack-|product\.)/.test(here)) bar.className += " one";
     bar.setAttribute("role", "region");
     bar.setAttribute("aria-label", "การเก็บข้อมูลในเบราว์เซอร์");
     bar.addEventListener("click", function (ev) {
@@ -359,7 +364,8 @@
       "แพ็กเกจตามงาน"), a("sheets.html", "list", "เลือกทีละใบ"), a("packages.html", "",
         "แผนรายปี บริษัท และหน่วยงานรัฐ"),
       a("index.html", "free", "ใบฟรี ไม่ต้องสมัคร")]));
-    cols.push(col("ความรู้", [a("knowledge.html", "", "ความรู้ทั้งหมด"), a("how.html", "",
+    cols.push(col("ความรู้", [a("knowledge.html", "", "ความรู้ทั้งหมด"), a(/^en/.test(document.documentElement.lang)
+      ? "en-how.html" : "how.html", "",
       "วิธีตรวจงานทีละงาน"),
       a("knowledge.html", "permit", "ขออนุญาตก่อสร้างและโรงงาน"), a("index.html", "episodes",
         "คลิปทุกตอน")]));

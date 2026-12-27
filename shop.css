@@ -50,6 +50,8 @@
 .opts { display:grid; gap:8px; border:0; margin:0 0 14px; padding:0; min-width:0; }
 .opts legend { font-weight:700; color:var(--navy); margin:0 0 6px; padding:0; font-size:15.5px; }
 .opt { display:grid; grid-template-columns:auto 1fr auto; gap:4px 12px; align-items:start; padding:12px 14px; border:1.5px solid var(--line); border-radius:14px; background:#fff; cursor:pointer; }
+/* 24 Dec 2026: in the form of doc.html the class opt only means "hide with a bought document". It is not a choice card there. */
+.docform .opt, .docform .opt:has(input:checked) { display:block; padding:0; border:0; border-radius:0; background:none; box-shadow:none; cursor:auto; } .docform .g3.opt { display:grid; }
 .opt input { width:20px; height:20px; margin:3px 0 0; accent-color:var(--orange-d); }
 .opt b { color:var(--navy); font-size:16px; display:block; }
 .opt small { color:#3F4A58; font-size:13.5px; line-height:1.5; display:block; }
@@ -94,7 +96,7 @@
 .mbar { display:none; }
 @media (max-width:859px) {
   .mbar.on { display:flex; position:fixed; left:0; right:0; bottom:0; z-index:55; background:#fff; border-top:1px solid var(--line); box-shadow:0 -10px 26px rgba(14,30,58,.12); padding:10px 16px calc(10px + env(safe-area-inset-bottom)); gap:12px; align-items:center; }
-  .mbar .price { flex:1; font-size:22px; line-height:1.15; }
+  .mbar .price { flex:1; font-size:22px; line-height:1.15; font-variant-numeric:tabular-nums; }
   .mbar .price small { display:block; font:400 12.5px/1.2 "IBM Plex Sans Thai",sans-serif; color:var(--mute); }
   body.has-mbar { padding-bottom:84px; }
   body.has-mbar .bc-fab { bottom:92px; }

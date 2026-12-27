@@ -125,12 +125,22 @@
             "โหลดแล้วพิมพ์ได้เลย", "Download and print"]]
         // 28 Nov 2026 (owner's order): no separate menu item for the document system. A bought sheet opens from the member page.
     } : null,
+    { // 24 Dec 2026 (owner): the 2 programs are their own services, with their entry on this site
+      t: "โปรแกรม",
+      e: "Programs",
+      sub: [["bixbim.html", "", "BIXBIM แบบบ้าน 3 มิติ", "BIXBIM 3D building", "box",
+        "ปริมาณวัสดุและรายการสั่งของ · กำลังทดสอบ",
+        "Quantities and order lists · in testing"], ["bixbook.html", "", "BIXBOOK จัดการ PDF",
+          "BIXBOOK PDF tools", "book",
+          "กำลังทดสอบ · จะเปิดให้ใช้ฟรี", "In testing · will be free"]]
+    },
     {
       t: "ความรู้",
       e: "Knowledge",
       sub: [["knowledge.html", "", "ความรู้ทั้งหมด", "All guides", "book",
         "กฎหมาย บ้าน ตึกสูง โซลาร์",
-        "Law, houses, high-rise, solar"], ["how.html", "", "วิธีตรวจงานทีละงาน", "How to inspect",
+        "Law, houses, high-rise, solar"], [lang === "en" ? "en-how.html" : "how.html", "",
+          "วิธีตรวจงานทีละงาน", "How to inspect",
           "search",
           "มีภาพทุกจุดที่ต้องดู", "A picture for each check point"], ["knowledge.html", "permit",
             "ขออนุญาตก่อสร้างและโรงงาน", "Permits", "stamp", "ใช้เอกสารอะไร ยื่นที่ไหน",
@@ -147,11 +157,11 @@
       return isUrl(x.url) || (x.page && !/^request\.html/.test(x.page));
     }) ? { t: "บริการ", e: "Services", i: ["index.html", "service"] } : null,
     hasSheets ? {
-      t: "ตลาด", // 7 Dec 2026 (D8): the owner named the seller area "ตลาด" (before: ร้านฝากขาย)
+      t: "ตลาด", // 7 Dec 2026 (D8): the owner named the seller area "ตลาด"
       e: "Marketplace",
       sub: [["market.html", "list", "ซื้อ โปรแกรม หนังสือ ไฟล์", "Buy programs, books and files",
         "shop",
-        "ผลงานของผู้ขายที่ร้านตรวจแล้ว", "Checked by the shop"], ["market.html", "sell",
+        "ร้านตรวจสินค้าก่อนวางขาย", "Checked before sale"], ["market.html", "sell",
           "ฝากขายกับเรา",
           "Sell with us", "sell", "ส่งใบสมัคร ร้านตอบใน 3 วันทำการ", "Reply in 3 working days"]].concat(logged
             ? [["member.html", "sell", "ยอดขายของฉัน", "My sales", "coin",
@@ -220,8 +230,9 @@
         + lab(m.t, m.e) + "</a>";
       return;
     }
+    /* 24 Dec 2026 (R2-01): a row that is only a part of the home page does not mark its group on the home page */
     var cur = m.sub.some(function (x) {
-      return x[0] === here;
+      return x[0] === here && x[0] !== "index.html";
     }) || (m.shop && (shopPages.indexOf(here) >= 0 || !!(window.BUILD && window.BUILD.isItemPage(here)))); // the page file of one item (sheet-…, pack-…) is a shop page
     navHtml += '<div class="bh-grp"><button class="bh-top' + (cur ? " on" : "") + '" type="button" aria-expanded="false" data-noi18n="1">'
       + lab(m.t, m.e) + '</button><div class="bh-sub">' + m.sub.map(function (x) {
@@ -314,6 +325,23 @@
   btn.addEventListener("click", function () {
     setOpen(!box.classList.contains("open"));
   });
+  /* 25 Dec 2026: long menu words (Tamil and others) made the header wider than the screen. The header becomes smaller in 2 steps
+     until it fits. On a phone the groups are always open, so their names are headings and not buttons to press. */
+  function fit() {
+    var wide = window.matchMedia("(min-width:1081px)").matches, bar = box.querySelector(".bh-in");
+    box.classList.remove("tight", "tight2");
+    ["tight", "tight2"].forEach(function (step) {
+      if (wide && bar.scrollWidth > bar.clientWidth) box.classList.add(step);
+    });
+    [].forEach.call(box.querySelectorAll(".bh-top"), function (t) {
+      t.disabled = !wide;
+      t.setAttribute("aria-expanded", String(!wide || t.parentNode.classList.contains("open")));
+    });
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  window.addEventListener("load", fit);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
   box.addEventListener("click", function (ev) {
     var top = ev.target.closest(".bh-top");
     if (top && window.matchMedia("(min-width:1081px)").matches) {

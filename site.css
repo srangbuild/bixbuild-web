@@ -30,7 +30,7 @@ img { max-width:100%; display:block; }
 section { padding:36px 0 4px; }
 .head { display:flex; align-items:end; justify-content:space-between; gap:12px; flex-wrap:wrap; margin:0 0 14px; }
 h2 { font-size:clamp(22px, 4.4vw, 29px); margin:0; color:var(--navy); font-weight:700; }
-h2::before { content:""; display:inline-block; width:10px; height:22px; background:var(--orange); border-radius:3px; margin-right:10px; vertical-align:-2px; }
+h2::before { content:""; display:inline-block; width:10px; height:22px; background:var(--orange); border-radius:3px; margin-inline-end:10px; vertical-align:-2px; }
 .lead { color:var(--mute); margin:4px 0 0; font-size:15.5px; flex-basis:100%; }
 .card { background:var(--card); border:1px solid var(--line); border-radius:var(--r); box-shadow:var(--shadow); }
 .pad { padding:18px 20px; }
@@ -42,17 +42,23 @@ h2::before { content:""; display:inline-block; width:10px; height:22px; backgrou
 .b { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:48px; padding:10px 20px; border-radius:14px; font-weight:700; text-decoration:none; border:2px solid transparent; font-size:16px; cursor:pointer; font-family:inherit; }
 .b.pri { background:#F0A020; color:#0E1E3A; box-shadow:0 6px 18px rgba(240,160,32,.3); }
 .b.pri:hover { background:#D98A0A; }
+/* 24 Dec 2026 (R4-32): a button moves 1 px when it is pressed */ .b:active { transform:translateY(1px); }
 .b.line { background:#fff; color:var(--navy); border-color:var(--line); }
 .b.line:hover { border-color:var(--orange); }
 .b.dark { background:var(--navy); color:#fff; }
-.b.sm { min-height:40px; padding:6px 14px; font-size:14.5px; border-radius:11px; }
+.b.sm { min-height:44px; padding:6px 14px; font-size:14.5px; border-radius:11px; }
 .b[disabled] { opacity:.5; cursor:not-allowed; box-shadow:none; }
 .chips { display:flex; gap:6px; flex-wrap:wrap; }
-.chip { border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:999px; padding:6px 14px; font-size:14.5px; cursor:pointer; font-family:inherit; min-height:38px; }
+.chip { border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:999px; padding:6px 14px; font-size:14.5px; cursor:pointer; font-family:inherit; min-height:44px; }
 .chip[aria-pressed="true"] { background:var(--navy); color:#fff; border-color:var(--navy); }
 .note { font-size:14px; color:var(--mute); margin:8px 0 0; }
 .disc { font-size:14px; color:#6B4A1E; background:#FFF6E5; border:1px solid #F2D9A8; border-radius:12px; padding:10px 14px; margin:0 0 14px; }
 .demo { background:#FFF6E5; border-bottom:1px solid #F2D9A8; color:#6B4A1E; font-size:14px; text-align:center; padding:7px 16px; }
+/* 24 Dec 2026 (R3-03): the pages keep an empty demo bar. The sentence is here, so it shows only when a page script opens the bar (BUILD.demo). */
+.demo:empty::before { content:"โหมดทดลอง: ระบบสมาชิกยังไม่ได้ต่อกับหลังบ้าน ข้อมูลที่กรอกอยู่ในเบราว์เซอร์เครื่องนี้เท่านั้น"; }
+html:not(:lang(th)) .demo:empty::before { content:"Demo mode: the member system is not connected yet. What you type stays in this browser only."; }
+/* 24 Dec 2026 (R4-29): numbers of the same width, so prices and tables line up */
+.price, table td, dl.facts dd { font-variant-numeric:tabular-nums; }
 
 .grid { display:grid; grid-template-columns:1fr; gap:14px; }
 .sh { overflow:hidden; display:flex; flex-direction:column; }
@@ -148,7 +154,7 @@ footer p { margin:0 0 8px; max-width:60em; }
 footer a { color:#fff; }
 @media (min-width:640px) { .grid { grid-template-columns:1fr 1fr; } }
 @media (min-width:960px) { .grid.g3 { grid-template-columns:1fr 1fr 1fr; } }
-@media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
+@media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } .b:active { transform:none; } }
 @media print { .topbar, .nav, .demo { display:none !important; } body { background:#fff; } }
 /* รหัสผ่าน (18 ต.ค. 2026): ปุ่มแสดงรหัส แถบความแข็งแรง รายการกติกา */
 .pw { position:relative; display:block; }
@@ -243,7 +249,7 @@ details.alt > summary { cursor:pointer; font-weight:600; color:var(--navy); font
 .pick em small.pu { display: block; font-size: 12.5px; font-style: normal; color: #5A6573; font-weight: 400; }
 .pick label.off { opacity: .45; }
 /* tap targets 2 Nov 2026 */
-footer a { display:inline-block; padding:4px 2px; min-height:24px; }
+footer a { display:inline-block; padding:4px 2px; min-height:24px; } @media (pointer:coarse) { footer a { padding:9px 4px; min-height:44px; } }
 .langpick input[type=radio] { width:20px; height:20px; flex:none; margin:0; }
 form.f input[type=radio], form.f input[type=checkbox] { width:20px; height:20px; flex:none; }
 /* 2 Nov 2026: the English second line is for Thai pages only */
@@ -402,4 +408,4 @@ ul.tick li::before { content:""; left:4px; top:.55em; width:6px; height:12px; bo
 .cpn-row { display:flex; gap:8px; flex-wrap:wrap; } .cpn-row input { flex:1 1 180px; min-width:0; }
 .mem-phlost { margin:0 0 12px; }
 .empty2 { grid-column:1 / -1; } .mk-empty { margin-top:12px; } .empty2 .t { margin:0 0 6px; font-size:18px; color:var(--navy); } .empty2 .note { margin:0 0 14px; }
-.mk-cta { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin:0; } .mk-tools, .mk-chips { margin:12px 0 0; } .mk-count { margin:10px 0 0; } .mk-count:empty { margin:0; } #list .head .b.sm { flex:none; }
+.mk-cta { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin:0; } .mk-tools, .mk-chips { margin:12px 0 0; } .mk-count { margin:10px 0 0; } .mk-count:empty { margin:0; } #list .head .b.sm { flex:none; max-width:100%; }

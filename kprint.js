@@ -61,7 +61,7 @@
     if (ad && (S.ads || {}).on !== false) h += '<div class="kp-ad"><div><small>' + esc(ad.label || "โฆษณา")
       + "</small><b>" + esc(ad.title)
       + "</b><span>" + esc(ad.text || "") + "</span></div>" + qr(ad.url) + "</div>";
-    return h + '<div class="kp-ad free"><div><small>ใช้ฟรี ไม่ต้องสมัคร</small><b>ใบตรวจงานฉบับฟรี</b><span>พิมพ์ไปตรวจงานเองได้ ไม่ต้องสมัคร</span></div>'
+    return h + '<div class="kp-ad free"><div><small>ใช้ฟรี ไม่ต้องสมัคร</small><b>ใบตรวจงานฉบับฟรี</b><span>พิมพ์ไปตรวจงานเองได้ ทุกงานตั้งแต่เสาเข็มถึงรับมอบบ้าน</span></div>'
       + qr(SITE + "sheets.html") + "</div>";
   }
   function build(o) {
@@ -75,10 +75,11 @@
     root.innerHTML = '<table class="kp-t"><thead><tr><td><div class="kp-h"><div><img class="bx-word" src="img/logo-wordmark.png" alt="BIXBUILD"><span>'
       + "bixbuild.com" + (L.lineId ? " · LINE " + esc(L.lineId) : "") + "</span></div>" + (o.to || o.from
         ? '<p>' + (o.to ? "<span><span>ถึง</span> "
-          + esc(o.to) + "</span>" : "") + (o.from ? "<span><span>จาก</span> " + esc(o.from) + "</span>" : "")
+          + "<bdi>" + esc(o.to) + "</bdi></span>" : "") + (o.from ? "<span><span>จาก</span> <bdi>" + esc(o.from)
+            + "</bdi></span>" : "")
         + "</p>" : "")
       + '</div></td></tr></thead><tbody><tr><td><div class="kp-top"><div><h1>' + esc(h1 ? h1.textContent : doc.title)
-      + "</h1><p>" + esc(meta)
+      + '</h1><p dir="auto">' + esc(meta)
       + '</p></div><figure>' + qr(SITE + here) + '<figcaption>อ่านบนเว็บ</figcaption></figure></div><div class="kp-b"></div>'
       + (notice ? '<p class="kp-n">'
         + esc(notice.textContent) + "</p>" : "") + (o.ads ? '<div class="kp-ads">' + promo() + "</div>" : "")

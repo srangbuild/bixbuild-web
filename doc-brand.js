@@ -45,29 +45,7 @@
         + '<span class="bf">Form © BIXBUILD · bixbuild.com</span></div>' : el.bOrig;
     });
   }
-  function ownItems(box, d, list) { // the own check items of this sheet, after the last stage
-    [].forEach.call(box.querySelectorAll("tbody[data-own]"), function (t) {
-      t.remove();
-    });
-    var tb = box.querySelector("table.chk");
-    if (!tb || !list.length) return;
-    var like = box.querySelector("td.w[contenteditable]"), ce = like ? ' contenteditable="' + esc(like.getAttribute("contenteditable"))
-      + '"' : "", th = "ข้อเพิ่มของโครงการ", en = "Project items", name = d.lang1 === "th" ? th + (d.lang2
-        ? " / " + en : "")
-      : en + (d.lang2 === "th" ? " / " + th : ""), h = '<tr class="st"><td colspan="9">' + esc(name)
-      + "</td></tr>";
-    list.forEach(function (t, i) {
-      h += '<tr><td class="n">P.' + (i + 1) + '</td><td class="pt"><b class="S">S</b></td><td class="it">'
-        + esc(t)
-        + '</td><td class="w"' + ce + '></td><td class="hw"></td><td class="bx"></td><td class="bx"></td><td class="bx"></td><td class="w"'
-        + ce + "></td></tr>";
-    });
-    var body = document.createElement("tbody");
-    body.className = "sg";
-    body.setAttribute("data-own", "1");
-    body.innerHTML = h;
-    tb.appendChild(body);
-  }
+
   function mark(text) { // the watermark: one fixed line that the browser repeats on each printed page
     var el = $("docWm");
     if (!el) {
@@ -84,7 +62,7 @@
     doc0 = d;
     var j = get(), b = plan(d) && j.on ? j.list[j.i] : null;
     header(box, b);
-    ownItems(box, d, plan(d) ? (j.items[d.id] || []).slice(0, 20) : []);
+    window.DocLock.brand(plan(d) ? (j.items[d.id] || []).slice(0, 20) : []); // the own check items of this sheet, after the last stage
     mark(b ? clean(b.wm, 24) : "");
     panel();
   }

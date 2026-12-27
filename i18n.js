@@ -182,7 +182,7 @@
     localStorage.removeItem("build_trx_" + LANG);
   } catch (e) {}
     /* 2 Nov 2026: on pages with customer data, a text with an e-mail address, a phone number or a tax number is never sent. Names and addresses carry data-noi18n in the page itself. */
-    var PRIVATE = /^(member|checkout|cart|track|request)\.html$/i.test(location.pathname.split("/").pop()
+    var PRIVATE = /^(member|checkout|cart|track|request|doc|change)\.html$/i.test(location.pathname.split("/").pop()
       || ""), PII = /@|\b0\d{1,2}[- ]?\d{3}[- ]?\d{3,4}\b|\b\d{13}\b|\b\d-\d{4}-\d{5}-\d{2}-\d\b/;
   (function () {
     try {
@@ -207,9 +207,9 @@
     var st = document.createElement("style");
     st.textContent = "#i18n-pg{position:fixed;z-index:2147483000;top:0;left:0;right:0;pointer-events:none;font:600 13px/1 system-ui,-apple-system,'Segoe UI',sans-serif}"
       + "#i18n-pg i{display:block;height:3px;width:0;background:#F0A020;box-shadow:0 0 6px rgba(240,160,32,.6);transition:width .35s ease}"
-      + "#i18n-pg b{position:fixed;bottom:14px;inset-inline-start:14px;background:#0E1E3A;color:#fff;border-radius:999px;padding:6px 10px;box-shadow:0 4px 14px rgba(14,30,58,.3);font-weight:600;letter-spacing:.02em}"
+      + "#i18n-pg b{position:fixed;bottom:calc(14px + var(--ck-h,0px));left:14px;background:#0E1E3A;color:#fff;border-radius:999px;padding:6px 10px;box-shadow:0 4px 14px rgba(14,30,58,.3);font-weight:600;letter-spacing:.02em}"
       + "#i18n-pg b:before{content:'';display:inline-block;width:10px;height:10px;margin-inline-end:6px;vertical-align:-1px;border:2px solid rgba(255,255,255,.35);border-top-color:#F0A020;border-radius:50%;animation:i18npg .8s linear infinite}"
-      + "@media print{#i18n-pg{display:none}}" /* 11 Dec 2026 (FIX-S20): the chip sits at the bottom corner, away from the header buttons (it was over Member) */
+      + "@media print{#i18n-pg{display:none}}" /* 11 Dec 2026 (FIX-S20): the chip sits at the bottom corner, away from the header buttons (it was over Member) · 25 Dec 2026: always left, the help button is always right, and above the cookie notice */
       + "@keyframes i18npg{to{transform:rotate(360deg)}}"
       + "#i18n-pg.out{opacity:0;transition:opacity .4s ease}@media (prefers-reduced-motion:reduce){#i18n-pg i,#i18n-pg.out{transition:none}#i18n-pg b:before{animation:none}}";
     document.head.appendChild(st);
@@ -364,7 +364,7 @@
     }
     return tr1(t);
   }
-  var ID_ONE = /\b(?:BT|Q|CS|RQ|RC)-?\d[\d-]*\b/; /* a number of an order, question or receipt inside a sentence: one translation for all numbers */
+  var ID_ONE = /\b(?:BT|BX|Q|CS|RQ|RC)-?\d[\d-]*\b/; /* a number of an order, question or receipt inside a sentence: one translation for all numbers */
   function tr1(raw) {
     var t = norm(raw);
     if (!t) return null;
@@ -656,6 +656,7 @@
     if (typeof f !== "function") return;
     window[k] = function (m, d) {
       var t = String(m == null ? "" : m), v = t.split("\n").map(function (x) {
+        if (/^\u2068[^\u2069]*\u2069$/.test(x)) return x; /* a name that a person typed: never sent to the translator */
         var y = tr(x);
         return y === null ? x : y;
       }).join("\n");

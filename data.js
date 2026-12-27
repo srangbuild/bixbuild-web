@@ -4,7 +4,7 @@ window.SITE = {
     "name": "BIXBUILD",
     "show": "เรื่องที่คนไม่เล่า",
     "tagline": "มาตรฐานที่คุณจับต้องได้",
-    "about": "ใบตรวจงานก่อสร้างที่อ่านง่าย ดาวน์โหลดแล้วพิมพ์ใช้ได้เลย พร้อมคลิปสั้นที่เล่าเรื่องบ้านและเมืองให้เข้าใจง่าย",
+    "about": "ใบตรวจงานก่อสร้างที่อ่านง่าย กรอกแล้วพิมพ์ใช้หน้างานได้ พร้อมคลิปสั้นที่เล่าเรื่องบ้านและเมืองให้เข้าใจง่าย",
     "schedule": "ลงคลิปใหม่ทุกวันอังคาร 18:00"
   },
   "site": {
@@ -886,9 +886,9 @@ window.SITE = {
     "discount": 0,
     "perks": [
       "ไฟล์รวมใบตรวจงานฉบับฟรีทุกงานในไฟล์เดียว ภาษาไทยหรืออังกฤษ",
-      "ดาวน์โหลดไฟล์ที่ซื้อแล้วซ้ำได้ทุกเมื่อจากหน้าสมาชิก พร้อมเลขสิทธิ์ของคุณ",
+      "เปิดเอกสารที่ซื้อแล้วได้ทุกเมื่อจากหน้าสมาชิก พร้อมเลขสิทธิ์ของคุณ",
       "เลือกได้: เก็บฉบับที่ซื้อตลอดไป หรือรับฉบับใหม่ทุกครั้งที่ร้านปรับปรุง (อัปเกรดภายหลังจ่ายเฉพาะส่วนต่าง)",
-      "แจ้งใบตรวจงานใหม่และฉบับใหม่ทางอีเมล"
+      "แจ้งทางอีเมลเมื่อเอกสารที่คุณซื้อมีฉบับใหม่"
     ],
     "consent": "ฉันยินยอมให้ BIXBUILD เก็บชื่อและอีเมลของฉัน เพื่อดูแลบัญชีสมาชิก ส่งไฟล์ที่สั่งซื้อ และแจ้งใบตรวจงานใหม่ ตามนโยบายความเป็นส่วนตัว",
     "lineChannelId": "2012184351",
@@ -1081,8 +1081,8 @@ window.SITE = {
       "cta": "ดูแผน"
     },
     {
-      "title": "ร้านฝากขาย",
-      "text": "โปรแกรม หนังสือ และไฟล์จากผู้ขายอื่น",
+      "title": "ตลาด",
+      "text": "พื้นที่วางขายโปรแกรม หนังสือ และไฟล์ ตอนนี้เปิดรับผู้ขาย",
       "points": [
         "ร้านตรวจสินค้าและลิขสิทธิ์ก่อนวางขาย",
         "ซื้อในตะกร้าเดียวกัน",
@@ -1093,7 +1093,7 @@ window.SITE = {
       "status": "เปิดรับฝากขาย",
       "url": "",
       "page": "market.html",
-      "cta": "เข้าร้านฝากขาย"
+      "cta": "เข้าตลาด"
     },
     {
       "title": "เทมเพลตอ่าน BOQ (ไฟล์)",
@@ -1502,8 +1502,8 @@ window.SITE = {
       "q": "ซื้อใบตรวจงานอย่างไร",
       "qEn": "How do I buy a check sheet",
       "k": "ซื้อยังไง ซื้ออย่างไร ซื้อที่ไหน สั่งซื้อ ตะกร้า วิธีซื้อ ซื้อใบตรวจ",
-      "a": "เลือกใบตรวจหรือชุดที่ตรงงาน กดใส่ตะกร้า สมัครสมาชิก ชำระเงิน แล้วดาวน์โหลดได้ที่หน้าเอกสารของฉัน",
-      "aEn": "Choose a sheet or a pack, add it to the cart, sign up, pay, then download it from My documents.",
+      "a": "เลือกใบตรวจหรือชุดที่ตรงงาน กดใส่ตะกร้า สมัครสมาชิก ชำระเงิน แล้วเปิดใช้ได้ที่หน้าเอกสารของฉัน",
+      "aEn": "Choose a sheet or a pack, add it to the cart, sign up, pay, then open it in My documents.",
       "href": "sheets.html#packs"
     },
     {
@@ -1532,8 +1532,8 @@ window.SITE = {
       "q": "มีของฟรีไหม",
       "qEn": "Is there anything free",
       "k": "ของฟรี ฟรีไหม โหลดฟรี ดาวน์โหลดฟรี ไม่เสียเงิน ไม่ต้องสมัคร แจกฟรี",
-      "a": "มี ใบตรวจงานฉบับฟรีดาวน์โหลดเป็นไทยหรืออังกฤษได้ทุกใบโดยไม่ต้องสมัคร ภาษาอื่นเลือกได้ที่ระบบเอกสารอัจฉริยะเมื่อเป็นสมาชิก ฉบับฟรีมี 1 ภาษา ไฟล์รวมทุกใบในไฟล์เดียวเป็นสิทธิ์ของสมาชิก สมัครฟรี",
-      "aEn": "Yes. You can download the free edition of every sheet in Thai or English without signing up. Other languages are on the smart document page for members. The free edition has 1 language. One file with all sheets is a member benefit. Membership is free.",
+      "a": "มี ใบตรวจงานฉบับฟรีดาวน์โหลดเป็นไทยหรืออังกฤษได้ทุกใบโดยไม่ต้องสมัคร ระบบเอกสารอัจฉริยะมีภาษาไทยและภาษาอังกฤษเช่นกัน ฉบับฟรีมี 1 ภาษา ไฟล์รวมทุกใบในไฟล์เดียวเป็นสิทธิ์ของสมาชิก สมัครฟรี",
+      "aEn": "Yes. You can download the free edition of every sheet in Thai or English without signing up. The smart document page also has Thai and English. The free edition has 1 language. One file with all sheets is a member benefit. Membership is free.",
       "href": "sheets.html#compare"
     },
     {
@@ -1562,8 +1562,8 @@ window.SITE = {
       "q": "จ่ายแล้วได้ไฟล์เมื่อไรและที่ไหน",
       "qEn": "When and where do I get my file",
       "k": "ได้ไฟล์ รับไฟล์ ส่งไฟล์ ดาวน์โหลด เมื่อไร เอกสารของฉัน อีเมล",
-      "a": "เมื่อร้านยืนยันยอดแล้ว ไฟล์เปิดให้ดาวน์โหลดที่หน้าเอกสารของฉัน และระบบส่งอีเมลแจ้งคุณ",
-      "aEn": "When the shop confirms the payment, the file opens in My documents and we send you an e-mail.",
+      "a": "เมื่อระบบยืนยันยอดแล้ว เอกสารเปิดใช้ได้ที่หน้าเอกสารของฉัน และระบบส่งอีเมลแจ้งคุณ",
+      "aEn": "When the payment is confirmed, the document opens in My documents and we send you an e-mail.",
       "href": "member.html#docs"
     },
     {
@@ -1590,8 +1590,8 @@ window.SITE = {
       "q": "ขอคืนเงินได้ไหม",
       "qEn": "Can I get a refund",
       "k": "คืนเงิน ยกเลิก เปลี่ยน refund ไฟล์เสีย",
-      "a": "ถ้ายังไม่ได้ดาวน์โหลดไฟล์ แจ้งได้ภายใน 7 วันนับจากวันที่ร้านยืนยันยอด ถ้าดาวน์โหลดแล้วไม่คืนเงิน เว้นแต่ไฟล์เสียหาย เปิดไม่ได้ หรือไม่ตรงกับรายการที่สั่ง",
-      "aEn": "If you did not download the file, tell us within 7 days after the shop confirms the payment. After a download there is no refund, unless the file is damaged, does not open or is not the item you ordered.",
+      "a": "ถ้ายังไม่ได้เปิดเอกสาร และยังไม่ได้ดาวน์โหลดไฟล์ แจ้งได้ภายใน 7 วันนับจากวันที่ร้านยืนยันยอด ถ้าเปิดหรือดาวน์โหลดแล้วไม่คืนเงิน เว้นแต่เอกสารเปิดไม่ได้ หรือไม่ตรงกับรายการที่สั่ง",
+      "aEn": "If you did not open the document and did not download a file, tell us within 7 days after the shop confirms the payment. After you open or download it there is no refund, unless the document does not open or is not the item you ordered.",
       "href": "terms.html"
     },
     {
@@ -1628,17 +1628,17 @@ window.SITE = {
       "q": "ฝากขายสินค้าได้ไหม",
       "qEn": "Can I sell my product here",
       "k": "ฝากขาย ขายของ ลงขาย ผู้ขาย สินค้า",
-      "a": "ได้ ส่งใบสมัครที่หน้าร้านฝากขาย ร้านตรวจก่อนลงขาย และต้องยืนยันว่าคุณมีลิขสิทธิ์ในสินค้า",
-      "aEn": "Yes. Apply on the consignment page. The shop checks your item first, and you must confirm that you hold the copyright.",
-      "href": "market.html"
+      "a": "ได้ ส่งใบสมัครที่หน้าตลาด ไม่ต้องเข้าสู่ระบบ ร้านเสนอส่วนแบ่งทางอีเมลภายใน 3 วันทำการ คุณตอบรับหรือขอต่อรองในหน้าสมาชิก ซึ่งใช้อีเมลเดียวกับใบสมัคร ต้องเป็นเจ้าของลิขสิทธิ์หรือมีสิทธิ์จำหน่าย",
+      "aEn": "Yes. Apply on the Marketplace page, no sign-in needed. The shop offers a share by e-mail within 3 working days. You accept it or ask for another share on the member page, with the same e-mail as the application. You must own the copyright or have permission to sell.",
+      "href": "market.html#sell"
     },
     {
       "id": "inspect",
       "q": "มีบริการตรวจบ้านหรือคอนโดไหม",
       "qEn": "Do you inspect houses or condos",
       "k": "ตรวจบ้าน ตรวจคอนโด บริการ จ้างตรวจ ราคาตรวจ ตารางเมตร",
-      "a": "บริการนี้ยังไม่เปิด จะแจ้งทาง LINE เมื่อเปิด ตอนนี้ใช้ใบตรวจงานตรวจเองได้ทันที",
-      "aEn": "This service is not open yet. We will announce it on LINE. You can use our check sheets now.",
+      "a": "ร้านไม่มีบริการตรวจบ้านหรือคอนโดตอนนี้ คุณใช้ใบตรวจงานตรวจเองได้ งานที่กฎหมายกำหนดให้ผู้มีใบอนุญาตทำ ต้องใช้ผู้มีใบอนุญาต",
+      "aEn": "The shop has no house or condo inspection service now. You can check the work yourself with our check sheets. Work that the law reserves for a licensed person needs a licensed person.",
       "href": "sheets.html#packs"
     },
     {
@@ -1697,7 +1697,7 @@ window.SITE = {
       "href": "member.html#ask"
     }
   ],
-  "termsDate": "11 ธ.ค. 2026",
+  "termsDate": "27 ธ.ค. 2026",
   "privacyDate": "11 ธ.ค. 2026",
   "scope": "3ed",
   "plans": [

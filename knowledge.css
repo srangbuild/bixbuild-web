@@ -4,7 +4,7 @@
 .k-tools { position:relative; display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 0; }
 .k-tools button, .k-tools > a, .k-share > summary, .k-share a { font:inherit; font-size:16px; font-weight:600; color:#fff; background:rgba(255,255,255,.12); border:1.5px solid rgba(255,255,255,.35); border-radius:12px; min-height:46px; padding:0 16px; cursor:pointer; display:inline-flex; align-items:center; gap:9px; text-decoration:none; }
 .k-tools svg { width:22px; height:22px; flex:none; } .k-tools .k-go { background:#8A5200; border-color:#8A5200; } .k-tools .k-go:hover { background:#6F4200; } .k-tools .k-aa { padding:0 12px; }
-@media (max-width:520px) { .k-share { position:static; } .k-share > div { left:0 !important; right:0; } }
+@media (max-width:520px) { .k-tools .k-share { position:static; } .k-share > div { left:0 !important; right:0; } } /* 25 Dec 2026: .k-tools first, the general rule below won and the open menu made a phone page 27 px too wide */
 .k-big .k-aa { background:#fff; color:#0E1E3A; } .k-share { position:relative; } .k-share > summary { list-style:none; } .k-share > summary::-webkit-details-marker { display:none; }
 .k-share > div { position:absolute; left:0; top:calc(100% + 6px); z-index:20; min-width:230px; display:grid; gap:2px; padding:6px; background:#fff; border-radius:14px; box-shadow:0 16px 40px rgba(0,0,0,.35); }
 .k-tools .k-share > div button, .k-tools .k-share > div a { background:none; border:0; color:#0E1E3A; justify-content:flex-start; width:100%; box-sizing:border-box; } .k-tools .k-share > div button:hover, .k-tools .k-share > div a:hover { background:#F1F4F8; }
@@ -13,11 +13,11 @@
 .k-sec > h2 { margin-bottom:12px; }
 .k-short { background:#FFF7E6; border:1.5px solid #F2D9A8; border-radius:16px; padding:16px 18px; }
 .k-short ul { margin:0; padding:0; list-style:none; display:grid; gap:10px; }
-.k-short li { padding-left:30px; position:relative; }
-.k-short li::before { content:"✓"; position:absolute; left:0; top:1px; width:22px; height:22px; border-radius:50%; background:#F0A020; color:#0E1E3A; font-size:13px; font-weight:700; display:grid; place-items:center; }
+.k-short li { padding-inline-start:30px; position:relative; }
+.k-short li::before { content:"✓"; position:absolute; inset-inline-start:0; top:1px; width:22px; height:22px; border-radius:50%; background:#F0A020; color:#0E1E3A; font-size:13px; font-weight:700; display:grid; place-items:center; }
 .k-check { background:#fff; border:1.5px solid var(--line); border-radius:16px; padding:16px 18px; }
 .k-check .hint { margin:0 0 10px; color:var(--mute); font-size:15px; }
-.k-check ol { margin:0; padding-left:22px; display:grid; gap:12px; }
+.k-check ol { margin:0; padding-inline-start:22px; display:grid; gap:12px; }
 .k-check .ans { display:block; font-size:15.5px; color:#3B4654; margin-top:2px; }
 .k-q { font-weight:600; color:var(--navy); font-size:1.08em; margin:0 0 12px; }
 .k-count { color:var(--mute); font-size:14px; margin:0 0 4px; }
@@ -35,14 +35,14 @@
 .k-pill { font-size:13px; font-weight:700; border-radius:999px; padding:3px 11px; white-space:nowrap; }
 .k-pill.yes { background:#FFEFD2; color:#7A4800; } .k-pill.no { background:#DDF2E5; color:#14512F; } .k-pill.ask { background:#E4EAF1; color:#0E1E3A; }
 .k-steps { counter-reset:s; list-style:none; margin:0; padding:0; display:grid; gap:10px; }
-.k-steps li { background:#fff; border:1px solid var(--line); border-radius:13px; padding:12px 14px 12px 58px; position:relative; }
-.k-steps li::before { counter-increment:s; content:counter(s); position:absolute; left:14px; top:12px; width:32px; height:32px; border-radius:50%; background:var(--navy); color:#fff; font:700 16px/32px "Kanit",sans-serif; text-align:center; }
+.k-steps li { background:#fff; border:1px solid var(--line); border-radius:13px; padding:12px 14px; padding-inline-start:58px; position:relative; }
+.k-steps li::before { counter-increment:s; content:counter(s); position:absolute; inset-inline-start:14px; top:12px; width:32px; height:32px; border-radius:50%; background:var(--navy); color:#fff; font:700 16px/32px "Kanit",sans-serif; text-align:center; }
 .k-steps b { display:block; color:var(--navy); }
 /* 29 Nov 2026: one picture for each step, so the guide is clear at a glance (gen_know_pics.ps1) */
 .k-steps li { display:flow-root; }
 /* the picture has short labels below it: each label stands under the part of the picture that it names */
 /* a step is a card: number and title, picture with labels, text. 2 cards in a row on a wide screen (1 row = 1 card where :has is not known) */
-.k-fig { margin:10px 0 10px -44px; max-width:440px; }
+.k-fig { margin:10px 0; margin-inline-start:-44px; max-width:440px; }
 @media (min-width:760px) { .k-steps:has(.k-fig) { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:14px; } .k-steps:has(.k-fig) .k-fig { max-width:none; } }
 .k-pic { display:block; width:100%; height:auto; aspect-ratio:240/170; border:1px solid var(--line); border-radius:12px; background:#fff; }
 .k-cap { display:grid; gap:4px 8px; margin:6px 2px 0; font-size:13.5px; line-height:1.35; font-weight:600; color:#22303C; text-align:center; }
@@ -59,8 +59,8 @@
 .k-tb tbody th { color:var(--navy); font-weight:600; width:38%; background:#FBFAF7; }
 .k-wrap { overflow-x:auto; }
 .k-bad { margin:0; padding:0; list-style:none; display:grid; gap:8px; }
-.k-bad li { padding-left:30px; position:relative; }
-.k-bad li::before { content:"!"; position:absolute; left:0; top:1px; width:22px; height:22px; border-radius:50%; background:#B3261E; color:#fff; font-size:14px; font-weight:700; display:grid; place-items:center; }
+.k-bad li { padding-inline-start:30px; position:relative; }
+.k-bad li::before { content:"!"; position:absolute; inset-inline-start:0; top:1px; width:22px; height:22px; border-radius:50%; background:#B3261E; color:#fff; font-size:14px; font-weight:700; display:grid; place-items:center; }
 .k-terms { margin:0; display:grid; gap:8px; }
 .k-terms div { background:#fff; border:1px solid var(--line); border-radius:12px; padding:10px 14px; }
 .k-terms dt { font-weight:700; color:var(--navy); } .k-terms dd { margin:0; }
@@ -77,9 +77,9 @@
 .k-tpl li b { display:block; color:var(--navy); }
 .k-sample { background:#FBFCFD; border:1.5px dashed #B9C3CF; border-radius:14px; padding:14px 16px; }
 .k-sample p { margin:0 0 8px; }
-.k-refs { margin:0; padding-left:20px; font-size:14.5px; display:grid; gap:6px; }
+.k-refs { margin:0; padding-inline-start:20px; font-size:14.5px; display:grid; gap:6px; }
 .k-refs a { overflow-wrap:anywhere; }
-.k-tag { font-size:12.5px; border-radius:6px; padding:1px 7px; margin-left:6px; background:#E4EAF1; color:#0E1E3A; white-space:nowrap; }
+.k-tag { font-size:12.5px; border-radius:6px; padding:1px 7px; margin-inline-start:6px; background:#E4EAF1; color:#0E1E3A; white-space:nowrap; }
 .k-tag.primary { background:#DDF2E5; color:#14512F; } .k-tag.secondary { background:#F3EEDD; color:#6A5410; }
 .k-notice { background:#F3F1EA; border-radius:12px; padding:12px 14px; font-size:14.5px; color:#3B4654; }
 .k-crumb { font-size:14px; color:#CFDAE5; margin:0 0 10px; } .k-crumb a { color:#fff; }
@@ -109,7 +109,7 @@
 /* 30 Nov 2026: the how-to-check pages (gen_how_pages.ps1) */
 .k-st { margin:16px 0 6px; font:700 17px "Kanit","IBM Plex Sans Thai",sans-serif; color:var(--navy); }
 .k-docs small { display:block; font-size:15px; color:#3B4654; line-height:1.55; } .k-docs b { font-weight:600; color:var(--ink); } .k-docs .k-pill { font-style:normal; display:inline-block; }
-.k-next { list-style:none; margin:0; padding:0; display:grid; gap:8px; grid-template-columns:repeat(auto-fit, minmax(min(260px, 100%), 1fr)); } .k-steps .k-next { margin:8px 0 0 -44px; } .k-steps .k-next a { font-size:15px; line-height:1.35; } .k-steps .k-next li { padding:0; border:0; background:none; } .k-steps .k-next li::before { display:none; }
+.k-next { list-style:none; margin:0; padding:0; display:grid; gap:8px; grid-template-columns:repeat(auto-fit, minmax(min(260px, 100%), 1fr)); } .k-steps .k-next { margin:8px 0 0; margin-inline-start:-44px; } .k-steps .k-next a { font-size:15px; line-height:1.35; } .k-steps .k-next li { padding:0; border:0; background:none; } .k-steps .k-next li::before { display:none; }
 .k-next a { display:flex; align-items:center; min-height:50px; padding:8px 14px; background:#fff; border:1px solid var(--line); border-radius:12px; color:var(--navy); font-weight:600; text-decoration:none; } .k-next a:hover { border-color:var(--orange); }
 /* 30 Nov 2026: law table with clause numbers, law figure, contents of the page */
 .k-h3 { margin:18px 0 8px; font-size:18px; color:var(--navy); }
@@ -119,8 +119,8 @@
 .k-law { margin:0 0 6px; display:grid; gap:10px 18px; align-items:start; }
 .k-law img { display:block; width:100%; height:auto; aspect-ratio:720/440; border:1px solid var(--line); border-radius:14px; background:#fff; }
 .k-law ol { margin:0; padding:0; list-style:none; counter-reset:lw; display:grid; gap:6px; font-size:15.5px; }
-.k-law li { counter-increment:lw; position:relative; padding-left:38px; min-height:28px; }
-.k-law li::before { content:counter(lw); position:absolute; left:0; top:0; width:24px; height:24px; border:2px solid #8A5200; border-radius:50%; color:#8A5200; font:700 14px/24px Arial,sans-serif; text-align:center; background:#fff; }
+.k-law li { counter-increment:lw; position:relative; padding-inline-start:38px; min-height:28px; }
+.k-law li::before { content:counter(lw); position:absolute; inset-inline-start:0; top:0; width:24px; height:24px; border:2px solid #8A5200; border-radius:50%; color:#8A5200; font:700 14px/24px Arial,sans-serif; text-align:center; background:#fff; }
 @media (min-width:900px) { .k-law { grid-template-columns:minmax(0, 1.25fr) minmax(0, 1fr); } }
 .k-toc { background:#fff; border:1px solid var(--line); border-radius:13px; padding:10px 14px; }
 .k-toc b { display:block; font-size:14px; color:var(--mute); margin-bottom:4px; }

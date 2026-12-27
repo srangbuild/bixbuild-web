@@ -63,6 +63,11 @@
 @media(min-width:1081px) {
   .bh-mm,.bh-nav a.bh-ph { display:none!important }
   .bh-grp:nth-last-of-type(-n+2) .bh-sub { left:auto;right:0 }
+  /* 25 Dec 2026: nav.js adds these 2 steps when the menu words of a language are too long for the screen */
+  .bh.tight .bh-cart span,.bh.tight .bh-mem span { display:none }
+  .bh.tight .bh-mem { padding:0;width:42px;justify-content:center;flex:none }
+  .bh.tight .bh-mem svg { display:block }
+  .bh.tight2 .bh-nav>a,.bh.tight2 .bh-top { padding:8px 5px;font-size:13px }
 }
 .bh-fl { display:inline-block;vertical-align:-3px;border-radius:2px;box-shadow:0 0 0 1px rgba(14,30,58,.25) }
 .bh-lgrid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px }
@@ -71,7 +76,7 @@
 #bh-lmenu .bh-lgrid button[hidden] { display:none }
 .bh-ln { display:flex;flex-direction:column;min-width:0;line-height:1.25 }
 .bh-ln b { font-weight:600;overflow-wrap:anywhere }
-.bh-ln small { font-size:12.5px;color:#5B6B7B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis }
+.bh-ln small { font-family:"IBM Plex Sans Thai","Leelawadee UI","Nirmala UI","Myanmar Text","Noto Sans Tamil","Noto Sans Telugu","Noto Sans Bengali","Noto Sans Devanagari","Noto Sans Myanmar","Noto Sans Lao",system-ui,sans-serif; font-size:12.5px;color:#5B6B7B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis }
 .bh-lq { position:sticky;top:0;z-index:2;display:block;box-sizing:border-box;width:calc(100% - 8px);min-height:44px;margin:4px;padding:0 12px;border:1px solid #C9D1D9;border-radius:10px;background:#fff;color:#0E1E3A;font:inherit;font-size:16px }
 .bh-lq:focus { outline:2px solid #8A5200;border-color:#8A5200 }
 .bh-lnone { text-align:center }
@@ -149,6 +154,10 @@
 /* 21 Nov 2026 launch scope 3ed (data.js scope): text for the full shop or for the 3-edition shop */
 .s3 [data-full]{display:none!important}.s3 body[data-admin-only]:not(.adm-ok) #main,.s3 body[data-admin-only]:not(.adm-ok) header.hero{display:none!important}html:not(.s3) [data-s3]{display:none!important}
 
+/* 25 Dec 2026: pages in Arabic, Hebrew, Persian and Urdu: a text that still shows in English keeps its own order ("10 m or more" was read as "m or more 10") */
+:where([dir=rtl]) :where(p,li,td,th,dt,dd,h1,h2,h3,h4,label,legend,summary,figcaption,small,a,b,button) { unicode-bidi:plaintext }
+:where([dir=rtl]) :where(p,li,td,dt,dd,h1,h2,h3,h4,figcaption,summary) { text-align:-webkit-match-parent;text-align:match-parent }
+
 /* extras.js: the foot of every page (30 Nov 2026) */
 footer { font-size:15px }
 .ft-g { display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px 22px;padding:6px 0 18px }
@@ -163,4 +172,4 @@ footer .ft-g a:hover { color:#fff;text-decoration:underline }
 .ft-l { display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 22px;padding:12px 0 0;border-top:1px solid rgba(255,255,255,.14);font-size:14px }
 .ft-l p { margin:0;max-width:44em;padding:8px 0 } .ft-l .ft-wm { display:block;width:auto;height:20px;margin:0 0 8px } /* 12 Dec 2026: white wordmark on the navy footer */ .ft-l .bx-fl a,.ft-l .bx-fl button { padding:8px 10px 8px 0 }
 footer .wrap > [hidden] { display:none }
-@media print { .ft-g,.ft-t,.ft-l { display:none!important } }
+@media print { .ft-g,.ft-t,.ft-l,body > footer { display:none!important } body { padding-bottom:0!important } } /* 25 Dec 2026: the empty foot made one more, empty sheet */
