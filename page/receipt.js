@@ -94,10 +94,16 @@
       "The shop is setting up the issuer details (legal name and tax ID). The receipt number and the items below are saved. Open this link again later to get the complete receipt."))
       + "</p>" : "",
       wait = L("(รอร้านตั้งค่า)", "(shop is setting this up)");
+    // 27 Dec 2026: the back end writes "ซื้อฉบับนี้" also on a yearly plan (id P-12). A plan is for 1 year, it is not kept for ever
+    var planTx = function (l) {
+      if (l.plan !== "ซื้อฉบับนี้") return l.plan;
+      return /^P-\d/.test(l.id || "") ? "แผนรายปี ใช้ได้ 1 ปี" : "ฉบับที่ซื้อ เก็บได้ตลอด";
+    };
     var rows = (rc.lines || []).map(function (l, i) {
       return "<tr><td class=\"n hide\">" + (i + 1) + "</td><td>" + (l.id ? "<b>" + esc(window.BUILD
         && window.BUILD.find(l.id) ? window.BUILD.code(window.BUILD.find(l.id)) : l.id) + "</b> " : "")
-        + esc(l.title || "") + (l.plan ? "<small>" + esc(l.plan) + "</small>" : "") + '</td><td class="n hide">1</td><td class="n">'
+        + esc(l.title || "") + (l.plan ? "<small>" + esc(planTx(l))
+          + "</small>" : "") + '</td><td class="n hide">1</td><td class="n">'
         + money(l.amt) + "</td></tr>";
     }).join("");
     var totals = tax ? "<div><span>มูลค่าก่อนภาษี <small>(Net)</small></span><span>" + money(r.net)

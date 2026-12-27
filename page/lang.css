@@ -2,6 +2,8 @@
 .lp { padding-top:26px; padding-bottom:40px; }
 .lp h1 { font-size:clamp(26px, 5vw, 38px); margin:0 0 8px; color:var(--navy); }
 .lp-lead { font-size:18px; margin:0 0 14px; }
+.lp p > .b + .note { display:inline-block; margin-inline-start:10px; } /* 24 Dec 2026 (R2-14): room between the button and its note */
+@media (max-width:640px) { .lp p > .b + .note { display:block; margin:10px 0 0; } }
 .lp h1, .lp h2, .lp h3, .lp-lead { overflow-wrap:anywhere; hyphens:auto; }
 .lp-g { margin:28px 0 0; }
 .lp-g h2 { margin:0 0 12px; }

@@ -28,7 +28,7 @@
     if (qs.get("shot") !== "1") lang = localStorage.getItem("build_lang") || "th";
   } catch (e) {}
     var pick = function (th, en) {
-      return lang === "en" && en ? en : th;
+      return lang !== "th" && en ? en : th; // 25 Dec 2026: the items exist in Thai and English, so all other languages get English
     }; // ฉบับฟรี 1 ภาษา (คำสั่ง C13)
   document.getElementById("out").innerHTML = list.length ? list.map(function (f) {
     var no = epNo[f.from] || "", code = f.code || ("BX-C" + (no || "00")), ie = f.itemsEn || [];
@@ -42,7 +42,7 @@
       + "</h2>" + '</div><div class="cd"><div>ใบที่</div><div>วันที่</div></div></header>' +
       '<section class="info"><div>บ้าน / โครงการ<span></span></div><div>ผู้ตรวจ<span></span></div></section>'
       +
-      '<table><thead><tr><th>ข้อ</th><th>รายการ</th><th>ทำแล้ว</th><th>บันทึก</th></tr></thead><tbody>'
+      '<table><thead><tr><th data-noi18n="1">' + (lang === "th" ? "ลำดับ" : "#") + '</th><th>รายการ</th><th>ทำแล้ว</th><th>บันทึก</th></tr></thead><tbody>'
       + rows + "</tbody></table>" +
       '<p class="lgd">ติ๊กช่อง “ทำแล้ว” ทีละข้อ · จดสิ่งที่เห็นในช่องบันทึก · เก็บแผ่นนี้ไว้กับเอกสารบ้าน</p>'
       +

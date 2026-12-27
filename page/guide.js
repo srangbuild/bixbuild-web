@@ -84,15 +84,21 @@
   function stepHtml(st) {
     var p = pack(cur), sheets = st[3].map(known).filter(Boolean);
     if (!sheets.length) return "";
-    var hit = sheets.some(function (s) {
+    var mineS = sheets.filter(function (s) {
       return has(p, s.id);
-    });
+    }), hit = mineS.length > 0;
+    // 24 Dec 2026 (R3-05): only some sheets of the step are in the chosen pack: the name of the step is the names of those
+    // sheets, and each other sheet says that it is not in this pack
+    var part = hit && mineS.length < sheets.length, name = part ? mineS.map(function (s) {
+      return "<span>" + esc(s.title) + "</span>";
+    }).join(" · ") : esc(st[1]);
     return '<li class="card gd-st' + (p ? (hit ? " on" : " off") : "") + '" id="st-' + st[0] + '"><span class="gd-no" aria-hidden="true">'
-      + st[0] + "</span><div><h3>" + esc(st[1]) + '</h3><p class="gd-when">' + esc(st[2]) + '</p><ul class="gd-sh">'
+      + st[0] + "</span><div><h3>" + name + '</h3><p class="gd-when">' + esc(st[2]) + '</p><ul class="gd-sh">'
       + sheets.map(function (s) {
         return '<li><a href="' + esc(pLink(s.id)) + '"' + (has(p, s.id) ? ' class="in"' : "") + "><b>"
           + esc(B.code(s))
-          + "</b><span>" + esc(s.title) + "</span></a></li>";
+          + "</b><span>" + esc(s.title) + "</span>" + (part && !has(p, s.id) ? ' <small style="white-space:nowrap">ไม่อยู่ในชุดนี้</small>' : "")
+          + "</a></li>";
       }).join("") + '</ul></div><img class="gd-pic" src="sheets/draw/' + esc(st[4]) + '.svg" width="240" height="170" alt="" loading="lazy" decoding="async"></li>';
   }
   function drawSteps() {

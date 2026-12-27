@@ -170,8 +170,8 @@
       if (b.getAttribute("data-cat") === had) b.focus();
     });
   }
-  var OPEN_CARD = '<div class="card pad empty2 mk-open"><h3 class="t">เปิดรับฝากขายแล้ว</h3><p class="note">ยังไม่มีสินค้าวางขาย · ผู้เขียนหนังสือ ผู้พัฒนาโปรแกรม และคนทำเทมเพลต ส่งใบสมัครได้เลย</p><p class="mk-cta chips"><a class="b pri" href="#apply">ส่งใบสมัครฝากขาย</a> <a class="b line" href="member.html#sell">ลงขายกับเรา</a></p></div>',
-    NONE_CARD = '<div class="card pad empty2 mk-none"><h3 class="t">ไม่พบสินค้าที่ตรงกับที่เลือก</h3><p class="note">ลองคำค้นอื่น หรือดูทุกหมวด</p><p class="mk-cta chips"><button class="b line sm" type="button" data-clear="1">ล้างตัวกรอง</button> <a class="b pri sm" href="member.html#sell">ลงขายกับเรา</a></p></div>',
+  var OPEN_CARD = '<div class="card pad empty2 mk-open"><h3 class="t">เปิดรับฝากขายแล้ว</h3><p class="note">ยังไม่มีสินค้าวางขาย · ผู้เขียนหนังสือ ผู้พัฒนาโปรแกรม และคนทำเทมเพลต ส่งใบสมัครได้เลย</p><p class="mk-cta chips"><a class="b pri" href="#apply">ส่งใบสมัครฝากขาย</a></p></div>',
+    NONE_CARD = '<div class="card pad empty2 mk-none"><h3 class="t">ไม่พบสินค้าที่ตรงกับที่เลือก</h3><p class="note">ลองคำค้นอื่น หรือดูทุกหมวด</p><p class="mk-cta chips"><button class="b line sm" type="button" data-clear="1">ล้างตัวกรอง</button> <a class="b pri sm" href="#apply">ส่งใบสมัครฝากขาย</a></p></div>',
     RETRY_CARD = '<div class="card pad empty2 mk-retry"><p class="note">โหลดรายการสินค้าไม่สำเร็จ</p><p class="mk-cta chips"><button class="b line sm" type="button" data-retry="1">ลองอีกครั้ง</button></p></div>';
   /* 12 Dec 2026 (audit 3.7): while no consignment item is on sale, the page also shows up to 3 packs that the shop itself
      makes and sells. They are read at run time from data.js (B.bundles): on sale (B.canSell), not hidden, in data.js order.
@@ -276,6 +276,7 @@
     }
     show(localList(), ADM ? "local" : "quick", ++seq);
   }
+  var retried = false; // true after the one automatic retry of a first load with no answer
   function ask() {
     clearTimeout(timer);
     if (ADM) return;
@@ -295,7 +296,13 @@
         if (srv < 0 && !mine.length) {
           $("cards").setAttribute("data-src", "none");
           $("cards").setAttribute("data-ask", String(my));
-          putEmpty(RETRY_CARD);
+          // 24 Dec 2026 (R2-02): try once more without a click, then show the open card and the retry line below it
+          if (!retried) {
+            retried = true;
+            timer = setTimeout(ask, 1500);
+            return;
+          }
+          putEmpty(OPEN_CARD + RETRY_CARD);
           putShop(true);
           return;
         }
@@ -342,6 +349,7 @@
     var rb = ev.target.closest ? ev.target.closest("[data-retry]") : null;
     if (rb) { // the retry line of a first load with no answer
       putEmpty('<p class="note mk-wait">กำลังโหลด…</p>');
+      retried = false;
       ask();
       return;
     }
@@ -370,6 +378,12 @@
     if (t) m.scrollIntoView({ block: "nearest" });
   }
   var busy = false;
+  // 24 Dec 2026 (P0-7): a field that people do not see. A program that fills every field fills it too, and nothing is sent.
+  var trap = document.createElement("div");
+  trap.className = "vh";
+  trap.setAttribute("aria-hidden", "true");
+  trap.innerHTML = '<label>เว้นช่องนี้ว่างไว้<input type="text" name="hp" tabindex="-1" autocomplete="off"></label>';
+  $("f-cs").insertBefore(trap, $("f-cs").firstChild);
   $("f-cs").addEventListener("submit", function (ev) {
     ev.preventDefault();
     if (busy) return;
@@ -396,6 +410,11 @@
       say("ยืนยันเรื่องลิขสิทธิ์และเงื่อนไขก่อนส่ง", true);
       return;
     }
+    if (v("hp")) { // a browser can fill it by mistake: empty it, so a second press sends the form
+      f.elements.hp.value = "";
+      say("ส่งไม่สำเร็จ ลองใหม่อีกครั้ง", true);
+      return;
+    }
     busy = true;
     var btn = f.querySelector("button[type=submit]");
     btn.disabled = true;
@@ -411,12 +430,13 @@
       desc: v("desc"),
       price: +v("price") || 0,
       url: v("url"),
+      hp: "", // the back end may refuse a request that has text here
       own: true
     })
       .then(function (r) {
         f.reset();
-        say(r.consign.mailed === false ? "ส่งใบสมัคร " + r.consign.id + " แล้ว · จดเลขใบสมัครนี้ไว้ ร้านตอบกลับทางอีเมลภายใน 3 วันทำการ"
-          : "ส่งใบสมัคร " + r.consign.id + " แล้ว · ร้านตอบกลับทางอีเมลภายใน 3 วันทำการ และส่งอีเมลยืนยันให้แล้ว");
+        say(r.consign.mailed === false ? "ส่งใบสมัคร " + r.consign.id + " แล้ว · จดเลขใบสมัครนี้ไว้ ร้านตอบกลับทางอีเมลภายใน 3 วันทำการ · สมัครสมาชิกฟรีด้วยอีเมลเดียวกันนี้ เพื่อตอบรับส่วนแบ่งและดูยอดขาย"
+          : "ส่งใบสมัคร " + r.consign.id + " แล้ว · ร้านส่งอีเมลยืนยันให้แล้ว และตอบกลับภายใน 3 วันทำการ · ดูสถานะได้ในหน้าสมาชิก เมนู ตลาด");
       })
       .catch(function (e) {
         say(e && e.message ? e.message : "ส่งไม่สำเร็จ ลองใหม่อีกครั้ง", true);

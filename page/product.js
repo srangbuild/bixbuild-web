@@ -22,6 +22,10 @@
     // 27 Nov 2026: a page file of one item (sheet-F-01A.html, pack-B-HO.html) names its item on the html tag
     if (!id) id = String(document.documentElement.getAttribute("data-id") || "").trim().toUpperCase();
   var x = B.find(id);
+  if (x && B.isPlan(x)) { // 27 Dec 2026: a yearly plan has its own place on the packages page. This page is for sheets that a buyer keeps
+    location.replace(L("packages.html") + "#plan");
+    return;
+  }
   var dmy = function (iso) {
     var mt = /^(\d{4})-(\d\d)-(\d\d)/.exec(String(iso || ""));
     return mt ? mt[3] + "/" + mt[2] + "/" + mt[1] : "";
@@ -68,7 +72,7 @@
   }
 
   $("crumbs").innerHTML = mk ? '<a href="' + L("index.html") + '">หน้าหลัก</a><span aria-hidden="true">›</span><a href="'
-    + L("market.html") + '">ร้านฝากขาย</a><span aria-hidden="true">›</span><span>' + esc(x.kind || "")
+    + L("market.html") + '">ตลาด</a><span aria-hidden="true">›</span><span>' + esc(x.kind || "")
     + '</span><span aria-hidden="true">›</span><span aria-current="page">' + esc(B.code(x)) + "</span>" : '<a href="'
     + L("index.html") + '">หน้าหลัก</a><span aria-hidden="true">›</span><a href="' + L("sheets.html")
     + '">ใบตรวจงาน</a><span aria-hidden="true">›</span>' + (bundle ? '<a href="' + L("sheets.html")
@@ -146,11 +150,12 @@
         || DEL.manual) + "</p>";
     }
     var f = bundle ? [[items.length, "ใบในชุด"], [sumOf("nPro"), "รายการตรวจรวม"], [sumOf("nHold"),
-      "จุดหยุดรอตรวจ (H)"], [sumOf("pages"), "หน้า A4 รวม"], ["2", "ภาษา อังกฤษ-ไทย"], ["PDF",
+      "จุดหยุดรอตรวจ (H)"], [sumOf("pages"), "หน้า A4 รวม"], ["1 หรือ 2", "ภาษา (เลือกได้)"], ["PDF",
         "ไฟล์พิมพ์ได้"]]
       : [[src.nPro, "รายการตรวจ"], [src.nHold, "จุดหยุดรอตรวจ (H)"], [(src.recs || []).length || "–",
-        "ตารางบันทึก"], [src.pages || "–", "หน้า A4"], [langTx(src.langs), "ภาษา"], ["PDF",
-          "ไฟล์พิมพ์ได้"]]; // 26 พ.ย. 2026 (คำสั่งเจ้าของ): ไม่แสดงวันที่ฉบับก่อนซื้อ · ผู้ซื้อเห็นฉบับของคำสั่งซื้อในหน้าสมาชิก
+        "ตารางบันทึก"], [src.pages || "–", "หน้า A4"], src.langs === "EN-TH" ? ["1 หรือ 2",
+          "ภาษา (เลือกได้)"] : [langTx(src.langs), "ภาษา"], ["PDF",
+            "ไฟล์พิมพ์ได้"]]; // 26 พ.ย. 2026 (คำสั่งเจ้าของ): ไม่แสดงวันที่ฉบับก่อนซื้อ · ผู้ซื้อเห็นฉบับของคำสั่งซื้อในหน้าสมาชิก
     return '<dl class="facts">' + f.map(function (a) {
       return "<div><dt>" + esc(a[1]) + "</dt><dd>" + esc(a[0]) + "</dd></div>";
     }).join("") + "</dl>";
@@ -405,7 +410,7 @@
     if (mk || bundle || !id) return "";
     return '<p class="note"><span>ต้องเปลี่ยนวัสดุหรือวิธีทำจากแบบ</span> <a href="' + esc(u + (u.indexOf("?") < 0
       ? "?" : "&")
-      + "item=" + encodeURIComponent(id)) + '">แบบขอเปลี่ยนวัสดุหรืองาน</a></p>';
+      + "item=" + encodeURIComponent(id)) + '">คำขอเปลี่ยนวัสดุหรือวิธีทำงาน</a></p>';
   }
   /* 28 Nov 2026 (hub Q14) · 29 Nov 2026 (owner: pictures that everybody understands): one picture for each check point
      (doc-draw.js, made by gen_draw_web.ps1). The data file loads only on a sheet page. Until it is there the section stays hidden,
@@ -557,7 +562,7 @@
         + esc(x.seller) + '</h3><p class="note" style="margin:0">สินค้าฝากขายเป็นผลงานของผู้ขาย · ร้านตรวจสินค้าและลิขสิทธิ์ก่อนวางขาย · คำถามเรื่องการสั่งซื้อและส่งมอบ ถามร้านได้ที่หน้าสมาชิก เมนู ถามร้าน</p></div>' : "")
       +
       '<p class="note"><a href="' + L("market.html") + '">← ดูสินค้าฝากขายทั้งหมด</a> · <a href="'
-      + L("market.html") + '#sell">สนใจฝากขาย</a></p></section>';
+      + L("market.html") + '#sell">ฝากขายกับเรา</a></p></section>';
   }
   function secFaq() {
     var h = +P.hours || 24;

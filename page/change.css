@@ -45,8 +45,11 @@ form.f [aria-invalid="true"] { border-color:var(--bad) !important; }
 .cr-kv th { width:34%; font-weight:600; background:#F2F2F2; }
 .cr-tb thead th { background:#F2F2F2; font-weight:600; }
 .cr-tb td { height:28px; }
-.cr-tb td:first-child { width:34px; text-align:center; }
+.cr-tb td:first-child { width:40px; text-align:center; }
+.cr-tb th:first-child { padding-inline:3px; white-space:nowrap; text-align:center; }
 .cr-sg td { height:72px; }
+.cr-sg th:nth-child(3) { width:25%; }
+.cr-sg th:nth-child(4) { width:27%; } /* room for a real signature (25 Dec 2026) */
 .cr-txt { border:1px solid #000; padding:4px 6px; min-height:56px; white-space:pre-wrap; overflow-wrap:anywhere; }
 .cr-ln { display:inline-block; min-width:60%; border-bottom:1px dotted #000; height:1.2em; vertical-align:bottom; }
 .cr-txt .cr-ln { display:block; min-width:100%; margin:6px 0; }
@@ -55,12 +58,13 @@ form.f [aria-invalid="true"] { border-color:var(--bad) !important; }
 .cr-al { list-style:none; margin:0; padding:0; display:grid; gap:2px; }
 .cr-sm { font-size:12px; margin:6px 0 0; }
 @media print {
-  @page { size:A4; margin:12mm; }
-  body { background:#fff; }
+  @page { size:A4; margin:12mm 12mm 14mm; @bottom-right { content:counter(page) " / " counter(pages); font:8pt "IBM Plex Sans Thai",Tahoma,sans-serif; } }
+  body { background:#fff; padding:0 !important; } /* 25 Dec 2026: the space under the page made an empty last sheet */
   body > *:not(main) { display:none !important; }
   main.wrap { max-width:none; padding:0; }
   main > *:not(.cr-print) { display:none !important; }
-  .cr-print { display:block !important; border:0; margin:0; padding:0; border-radius:0; }
+  .cr-print { display:block !important; border:0; margin:0; padding:0 1px; border-radius:0; } /* 1px: the outer line of a table is not cut */
   .cr-print tr, .cr-print h3 { break-inside:avoid; }
   .cr-print h3 { break-after:avoid; }
+  .cr-print > .cr-sm:last-child { break-before:avoid; } /* the last line is not alone on a sheet */
 }

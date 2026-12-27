@@ -851,7 +851,7 @@
   }
   // ตัวติดตาม 5 ขั้น: สั่งซื้อ → ชำระ → ร้านตรวจยอด → พร้อมดาวน์โหลด → ได้รับไฟล์แล้ว
   function tracker(o) {
-    if (o.status === ST.cancel || o.status === ST.refund) return ""; // 4 Dec 2026 (S1 review): no steps for a refund
+    if (o.status === ST.cancel || o.status === ST.refund || o.dispute) return ""; // 4 Dec 2026 (S1 review): no steps for a refund
     var stp = o.status === ST.wait || o.status === ST.reject ? 1 : o.status === ST.check ? 2 : o.status === ST.paid
       ? (o.dl1 ? 5 : 4) : 0;
     var times = [o.created, o.slipAt, o.status === ST.paid ? o.okAt : "", o.okAt, o.dl1];
@@ -889,7 +889,8 @@
       // 22 พ.ย. 2026 (คำสั่งเจ้าของ: หาปุ่มยกเลิกไม่เจอ): ปุ่มยกเลิกอยู่ท้ายการ์ดเสมอ ไม่ซ่อนในส่วนโอนเงินที่พับไว้
       body += '<div class="ocancel" style="display:flex;justify-content:flex-end;margin:10px 0 0"><button class="b line sm" type="button" data-cancel="'
         + esc(o.id) + '" aria-label="ยกเลิกคำสั่งซื้อ ' + esc(o.id) + '">ยกเลิกคำสั่งซื้อ</button></div>';
-    } else if (o.status === ST.check) body = '<p class="note">ได้รับสลิปแล้วเมื่อ ' + esc(B.when(o.slipAt))
+    } else if (o.dispute) body = '<p class="note">ธนาคารของผู้ถือบัตรกำลังตรวจสอบการชำระนี้ ร้านพักสิทธิ์ใช้เอกสารไว้ก่อน เมื่อธนาคารแจ้งผล หน้านี้อัปเดตให้เอง</p>'; // 24 Dec 2026 (R3-04): a bank dispute, no slip
+    else if (o.status === ST.check) body = '<p class="note">ได้รับสลิปแล้วเมื่อ ' + esc(B.when(o.slipAt))
       + (me && me.pay && me.pay.slipAuto ? " · ระบบกำลังตรวจสลิปกับธนาคารอัตโนมัติ หน้านี้อัปเดตผลให้เอง · ถ้าระบบตรวจไม่ได้ ร้านตรวจให้"
         + (P.hours ? " ภายใน " + esc(P.hours) + " ชั่วโมง" : "") : " · ร้านกำลังตรวจยอดเข้าบัญชี" + (P.hours
           ? " ภายใน " + esc(P.hours) + " ชั่วโมง" : ""))
@@ -1342,6 +1343,13 @@
     "F-22": ["k-method-statement.html", "Method statement"],
     "F-23": ["k-who-signs.html", "ใครต้องเซ็นแบบ"]
   };
+  function freeHref(x) { // 26 Dec 2026: a free file has one language, so the Thai site gives the Thai file and every other language the English one
+    var l = "th";
+    try {
+      l = localStorage.getItem("build_lang") || "th";
+    } catch (e) {}
+      return l === "th" ? x.free : B.freeEN(x);
+  }
   function docMore(d) { // the handbook and everything that belongs to one document, in one place
     var r = B.rootOf(d.id), x = B.find(r), t = TOPIC[r], li = function (href, name, note, ext) {
       return '<li><a href="' + esc(href) + '"' + (ext || "") + "><b>" + name + "</b><small>" + note
@@ -1352,7 +1360,7 @@
       + "&book=1", "คู่มือพร้อมภาพ",
       "เกณฑ์ วิธีตรวจ และจุดหยุดรอตรวจ ของฉบับที่ซื้อ") + li("how-" + r + ".html", "วิธีตรวจทีละจุด",
         "อ่านบนมือถือ มีภาพทุกจุด")
-      + li(B.itemHref(r) + q, "ใบนี้ตรวจอะไรบ้าง", "รายการ มาตรฐานอ้างอิง และตัวอย่าง") + (x.free ? li(x.free,
+      + li(B.itemHref(r) + q, "ใบนี้ตรวจอะไรบ้าง", "รายการ มาตรฐานอ้างอิง และตัวอย่าง") + (x.free ? li(freeHref(x),
         "ใบฟรี พิมพ์แจกทีมได้",
         "เฉพาะข้อหลัก ไฟล์ PDF", " download") : "") + (t ? li(t[0], t[1], "ความรู้ที่เกี่ยวข้อง") : "")
       + "</ul></details>";
@@ -2676,7 +2684,7 @@
       + (+r.off || 0) + "% <span>เมื่อยอดสั่งซื้อตั้งแต่</span> " + (B.dispCur() === "THB" ? B.thb(+r.min
         || 0) : B.baht(+r.min || 0)) + " · <span>เมื่อเพื่อนชำระแล้วและผ่านไป</span> "
       + (+r.days || 0) + " <span>วันโดยไม่ขอคืนเงิน คุณได้โค้ดส่วนลด</span> " + (+r.reward || 0)
-      + '% <span>ใช้ได้ 1 ครั้ง ส่งให้ทางอีเมล</span></p><dl class="mem-ref"><dt>โค้ดของคุณ</dt><dd><b data-noi18n="1" id="refcode">'
+      + '% <span>ใช้ได้ 1 ครั้ง ภายใน 365 วัน ส่งให้ทางอีเมล</span></p><dl class="mem-ref"><dt>โค้ดของคุณ</dt><dd><b data-noi18n="1" id="refcode">'
       + esc(r.code) + "</b>" + copyBtn(r.code, "คัดลอกโค้ด") + '</dd><dt>ลิงก์ชวนเพื่อน</dt><dd><span data-noi18n="1" class="mem-reflink">'
       + esc(link) + "</span>" + copyBtn(link, "คัดลอกลิงก์")
       + '</dd></dl><p class="note" style="margin:0">ใช้โค้ดของตัวเองไม่ได้ · ใช้ได้กับคำสั่งซื้อแรกของบัญชีเพื่อนเท่านั้น · ถ้าเพื่อนขอคืนเงินก่อนครบกำหนด คุณจะไม่ได้โค้ด</p></div></section>';
@@ -2874,6 +2882,16 @@
     security: paneSecurity,
     ask: paneAsk
   };
+  /* 24 Dec 2026: while the camera or the file window is open, a check with the account can draw this page again. The file
+     input that the member used is then no longer in the page, its change event never reached #view, and the picture was
+     lost with no message. Each file input reports its own file when it is not in the page any more. */
+  function lostFiles() {
+    [].forEach.call(document.querySelectorAll('#view input[type="file"]'), function (el) {
+      el.addEventListener("change", function () {
+        if (!$("view").contains(el)) viewChange({ target: el });
+      });
+    });
+  }
   function paint0() {
     document.body.classList.toggle("on-chat", !!me && tab === "ask"); // ห้องแชต: ซ่อนปุ่มลอย (ผู้ช่วย ตะกร้า) ไม่ให้บังปุ่มส่ง
     document.body.classList.toggle("mem-in", !!me); // 7 Dec 2026 (SL-10): the wide layout with the side rail is for a signed-in member only
@@ -2894,6 +2912,7 @@
       + '</a><button class="b line sm" type="button" data-out="1">ออกจากระบบ</button></span></div>'
       + '<div class="mem-grid">' + memNav(badge) + '<div class="mem-main">' + memSub() + '<div id="pane">'
       + PANES[tab]() + "</div></div></div>";
+    lostFiles();
     [].forEach.call(document.querySelectorAll("img.qr"), function (im) {
       im.addEventListener("error", function () {
         im.parentNode.remove();
@@ -3839,7 +3858,7 @@
       }), "ลบบัญชีแล้ว");
     }
   });
-  $("view").addEventListener("change", function (ev) {
+  function viewChange(ev) { // every change in the member page; also called by lostFiles for a file input that was drawn away
     var e = ev.target;
     if (e.name === "it" || e.name === "plan") total();
     if (e.form && e.form.id === "f-sellpay" && e.name === "method") $("sp-bank").hidden = e.value !== "bank";
@@ -3899,6 +3918,7 @@
         var holder = e.form.querySelector(".avnow");
         if (holder) holder.firstElementChild.outerHTML = avatarHtml({ avatar: "photo", avatarSrc: d,
           name: me.member.name }, "xl");
+        if (!$("view").contains(e)) paint(); // the form was drawn again while the member chose the file
         say("ตรวจรูปตัวอย่าง แล้วกด บันทึกรูปโปรไฟล์");
       }).catch(function (er) {
         say(er.message, true);
@@ -3933,7 +3953,8 @@
       paint();
       me.member.tax = keepT;
     }
-  });
+  }
+  $("view").addEventListener("change", viewChange);
   $("view").addEventListener("input", function (ev) {
     var e = ev.target, f = e.form;
     if (e.dataset && e.dataset.docq) return docFilter(); // 7 Dec 2026 (SL-10): find a document

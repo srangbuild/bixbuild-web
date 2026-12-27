@@ -1,6 +1,6 @@
 .hero-cta { display:flex; gap:10px; flex-wrap:wrap; margin:18px 0 0 !important; }
 .hero-cta .b.line { background:transparent; color:#fff; border-color:rgba(255,255,255,.45); }
-.kinds { display:grid; gap:12px; } @media (min-width:760px) { .kinds { grid-template-columns:repeat(3,1fr); } }
+.kinds { display:grid; gap:12px; } @media (min-width:760px) { .kinds { grid-template-columns:repeat(2,1fr); } }
 .kinds .card { padding:16px; display:flex; flex-direction:column; gap:6px; }
 .kinds h3 { margin:0; font-size:18px; color:var(--navy); line-height:1.4; }
 .kinds p { margin:0; font-size:15px; color:#3B4654; }
@@ -22,13 +22,13 @@
 #f-rq[hidden], #f-rq [hidden], .rq-steps[hidden], .rq-done[hidden] { display:none !important; }
 .rq-h3 { margin:0 0 8px; color:var(--navy); }
 .rq-m0 { margin:0; }
-.rq-steps { list-style:none; margin:0 0 12px; padding:0; display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+.rq-steps { list-style:none; margin:0 0 12px; padding:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
 .rq-steps li { display:flex; align-items:center; gap:8px; padding:8px 10px; border-radius:12px; background:#fff; border:1px solid var(--line); font-size:14.5px; color:var(--mute); }
 .rq-steps .n { display:grid; place-items:center; width:26px; height:26px; flex:none; border-radius:50%; background:#E9EDF2; color:var(--navy); font:700 14px/1 "Kanit",sans-serif; }
 .rq-steps li[aria-current] { border-color:var(--orange-d); color:var(--navy); font-weight:600; background:#FFF7E6; }
 .rq-steps li[aria-current] .n { background:#F0A020; color:#0E1E3A; }
 .rq-steps li.done .n { background:var(--ok); color:#fff; }
-@media (max-width:520px) { .rq-steps .t { font-size:13px; } }
+@media (max-width:520px) { .rq-steps li { flex-wrap:wrap; gap:4px 8px; } .rq-steps .t { font-size:13px; max-width:100%; overflow-wrap:anywhere; hyphens:auto; } } /* 26 Dec 2026: long words (el, hu, ta) go under the number */
 .rq-step { border:0; padding:0; margin:0; display:grid; gap:14px; min-width:0; }
 .rq-lg { padding:0; margin:0 0 4px; }
 .rq-hd { display:block; font:700 19px/1.4 "Kanit",sans-serif; color:var(--navy); }

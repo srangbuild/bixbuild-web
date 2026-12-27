@@ -53,7 +53,6 @@
 
   // แบรนด์
   document.title = (B.name || "BIXBUILD") + " — " + (B.tagline || "");
-  $("about-hero").textContent = B.about || "";
   $("eyebrow").textContent = B.tagline || "";
   var SCH = window.BUILD && window.BUILD.schedText ? window.BUILD.schedText(B.schedule || "") : null; // 7 พ.ย. 2026 กฎข้อ 33: วันและเวลาฉายแสดงตามเขตเวลาของผู้ชม พร้อม (GMT+X)
   $("schedule").textContent = "รายการประจำ “" + (B.show || "") + "” " + (SCH ? SCH.text : (B.schedule
@@ -69,21 +68,13 @@
       + "</a>" : esc(S.announce.text);
   }
 
-  // ปุ่มหลัก
-  var firstCh = PLAT.filter(function (p) {
-    return ok(L[p[0]]);
-  })[0];
-  var cta = "";
-  cta += '<a class="b pri" href="sheets.html' + pv + '#compare">โหลดใบตรวจงานฟรี</a>'; /* มติสภา 30 ต.ค. 2026: ชูใบตรวจงาน เลิกแจกเช็กลิสต์จากคลิปบนหน้าเว็บ */
-  if (firstCh) cta += '<a class="b sec" href="' + esc(L[firstCh[0]]) + '"' + ext + ">ดูคลิปบน " + firstCh[1]
-    + "</a>";
-  else cta += '<a class="b sec" href="#episodes">ดูตอนทั้งหมด</a>';
+  // ปุ่มหลัก · 24 Dec 2026: one main action (free sheets), then the shop, then companies. The clip button is in the channel section.
+  $("hero-cta").innerHTML = '<a class="b pri" href="sheets.html' + pv + '#compare">โหลดใบตรวจงานฟรี</a>'
+    + '<a class="b sec" href="guide.html' + pv + '">งานของฉันใช้ใบไหน</a>'
+    + '<a class="b sec" href="packages.html' + pv + '">บริษัทและหน่วยงาน</a>';
   var anySale = (S.pay || {}).on === true && (S.sheets || []).some(function (x) {
     return x.hidden !== true && x.ok === true && x.sale === true;
   });
-  if (anySale) cta += '<a class="b sec" href="sheets.html' + (/[?&]preview=1/.test(location.search)
-    ? "?preview=1" : "") + '">ร้านใบตรวจงาน</a>'; // เปิดขายแล้ว: ปุ่มเข้าร้านบนหน้าแรก
-  $("hero-cta").innerHTML = cta;
   var eps = S.episodes || [], frees = S.freebies || [];
   // แสดงเฉพาะตอนที่ปล่อยแล้ว กับตอนของสัปดาห์ถัดไป (2 ตอนที่ใกล้ที่สุด)
   var hasLink = function (e) {
@@ -102,24 +93,25 @@
     return a.date < b.date ? -1 : 1;
   }).slice(0, 2);
   var shown = outEps.concat(nextEps);
-  $("facts").innerHTML = (outEps.length ? "<li><b>" + outEps.length + "</b>ตอนที่ปล่อยแล้ว</li>" : (nextEps.length
-    ? "<li><b>" + airText(nextEps[0]) + "</b>ตอนแรก</li>" : "")) + "<li><b>" + (SCH ? SCH.when : "อังคาร 18:00")
-    + "</b>ตอนใหม่ทุกสัปดาห์</li><li><b>"
-    + ((S.sheets || []).filter(function (x) {
-      return x.free && x.hidden !== true;
-    }).length || 29) + "</b>ใบตรวจงานฟรี</li>";
+  /* 24 Dec 2026: the facts under the buttons speak about the sheets, which are on sale. The dates of the clips stay in the clip section. */
+  var open = (S.sheets || []).filter(function (x) {
+    return x.hidden !== true;
+  }), low = open.filter(function (x) {
+    return anySale && x.ok === true && x.sale === true && +x.price > 0;
+  }).map(function (x) {
+    return +x.price;
+  }).sort(function (a, b) {
+    return a - b;
+  })[0], fact = function (big, small) {
+    return "<li><b>" + big + "</b><span>" + small + "</span></li>";
+  };
+  $("facts").innerHTML = fact(open.filter(function (x) {
+    return x.free;
+  }).length || open.length, "ใบฟรี ไม่ต้องสมัคร") + (low && window.BUILD && window.BUILD.baht
+    ? fact(window.BUILD.baht(low), "ราคาเริ่มต้นต่อใบ") : "") + fact("2", "ภาษา ไทยและอังกฤษ");
   /* 11 Dec 2026 (FIX-S01, FIX-S19): the clip covers carry the old logo and Thai text, and media work is paused (D5).
-     While SITE.mediaCovers is false the hero shows job pictures and the episode cards show no cover. */
+     While SITE.mediaCovers is false the episode cards show no cover. */
   var COV = S.mediaCovers !== false || ADM;
-  var st = COV ? shown.concat(eps).filter(function (e) {
-    return e.cover;
-  }) : [{ cover: "img/ui/job-concrete.svg" }, { cover: "img/ui/job-building.svg" }, { cover: "img/ui/job-handover.svg" }];
-  var pick = (COV ? [st[3] || st[0], st[0], st[7] || st[1]] : st).filter(Boolean); // job pictures: three different ones
-  $("stack").className = COV ? "stack" : "stack pics";
-  $("stack").innerHTML = pick.map(function (e) {
-    return '<img src="' + esc(e.cover) + '" alt="" loading="lazy">';
-  }).join("");
-
   // 29 Nov 2026 (C95): the jobs of the visitor, with pictures. A job opens the step chart with that job chosen.
   var BU = window.BUILD || {}, picsOf = BU.pics || function () { // an older app.js in the browser has no pictures
     return "";
@@ -150,37 +142,50 @@
   if (pv && $("find")) $("find").insertAdjacentHTML("beforeend",
     '<input type="hidden" name="preview" value="1">');
 
-  // ช่องทาง
-  var sub = {
+  // ช่องทาง · 24 Dec 2026 (owner review, bx.pdf page 2): the real mark of each app, and its Thai and English channel side by side
+  var MARK = {
+    tiktok: ["#111111",
+      "M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"],
+    youtube: ["#FF0000",
+      "M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"],
+    facebook: ["#1877F2",
+      "M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"],
+    instagram: ["#D6296F",
+      "M7 1.500h10A5.500 5.500 0 0 1 22.500 7v10a5.500 5.500 0 0 1-5.500 5.500H7A5.500 5.500 0 0 1 1.500 17V7A5.500 5.500 0 0 1 7 1.500zM7 3.700A3.300 3.300 0 0 0 3.700 7v10A3.300 3.300 0 0 0 7 20.300h10a3.300 3.300 0 0 0 3.300-3.300V7A3.300 3.300 0 0 0 17 3.700zM12 6.700a5.300 5.300 0 1 1 0 10.600 5.300 5.300 0 0 1 0-10.600zm0 2.200a3.100 3.100 0 1 0 0 6.200 3.100 3.100 0 0 0 0-6.200zM17.600 5.100a1.300 1.300 0 1 1 0 2.600 1.300 1.300 0 0 1 0-2.600z"],
+    x: ["#111111",
+      "M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"],
+    line: ["#06C755",
+      "M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63h2.386c.346 0 .627.285.627.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63.346 0 .628.285.628.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.282.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314"]
+  };
+  var WHAT = {
     tiktok: "คลิปสั้นทุกตอน",
     youtube: "Shorts และคลิปรวมตอน",
     facebook: "Reels และตอบคำถาม",
     instagram: "Reels",
-    x: "ข่าวและเกร็ดสั้น"
+    x: "ข่าวและเกร็ดสั้น",
+    line: "ถามร้านและรับข่าว"
   };
-  $("channels").innerHTML = PLAT.filter(function (p) {
-    return ADM || ok(L[p[0]]);
-  }).map(function (p, i) {
-    var u = L[p[0]], on = ok(u);
-    return '<a class="card ch' + (on ? "" : " off") + (on && p === firstCh ? " main" : "") + '" href="'
-      + (on ? esc(u) : "#") + '"' + (on ? ext : ' tabindex="-1" aria-disabled="true"') + "><i>" + p[2]
-      + "</i><span><strong>" + p[1] + "</strong><small>" + (on ? sub[p[0]] : "เร็ว ๆ นี้") + '</small></span><span class="arr">'
-      + (on ? "→" : "") + "</span></a>";
-  }).join("");
-
-  // 23 Dec 2026 (owner review): the channels of the other language are one tap away, too
-  var EN = S.linksEn || {}, other = L.tiktok === EN.tiktok ? S.links || {} : EN;
-  var more = PLAT.filter(function (p) {
-    return ok(other[p[0]]) && other[p[0]] !== L[p[0]];
-  });
-  if (more.length && $("channels-other")) {
-    $("channels-other").hidden = false;
-    $("channels-other").innerHTML = "<span>" + (other === EN ? "ช่องภาษาอังกฤษ" : "ช่องภาษาไทย") + "</span> "
-      + more.map(function (p) {
-        return ' <a href="' + esc(other[p[0]]) + '"' + ext + ">" + p[1] + "</a>";
-      }).join("");
+  function handle(k, u) { // the name of the channel, read from its address
+    if (k === "line") return (S.links || {}).lineId || "LINE";
+    if (/profile\.php/.test(u)) return B.name || "BIXBUILD";
+    var m = /^https?:\/\/[^/]+\/@?([\w.]+)/.exec(u);
+    return m ? "@" + m[1] : "";
   }
-
+  function chan(k, u, word) {
+    return '<a class="cl" href="' + esc(u) + '"' + ext + "><b>" + word + '</b><small data-noi18n="1">'
+      + esc(handle(k, u)) + "</small></a>";
+  }
+  var TH = S.links || {}, EN = S.linksEn || {};
+  $("channels").innerHTML = PLAT.concat([["line", "LINE"]]).filter(function (p) {
+    return ok(TH[p[0]]) || ok(EN[p[0]]);
+  }).map(function (p) {
+    var k = p[0], a = TH[k], b = EN[k], rows;
+    if (ok(a) && a === b) rows = chan(k, a, "ไทยและอังกฤษ"); // one channel for the two languages
+    else rows = (ok(a) ? chan(k, a, "ช่องไทย") : "") + (ok(b) ? chan(k, b, "ช่องอังกฤษ") : "");
+    return '<div class="card cx"><span class="mk" style="background:' + MARK[k][0] + '"><svg viewBox="0 0 24 24" width="24" height="24" fill="#fff" fill-rule="evenodd" aria-hidden="true"><path d="'
+      + MARK[k][1] + '"/></svg></span><span class="hd"><strong data-noi18n="1">' + p[1] + "</strong><small>"
+      + WHAT[k] + '</small></span><span class="lk">' + rows + "</span></div>";
+  }).join("");
   // ของแจก
   var epName = {};
   eps.forEach(function (e) {
@@ -258,7 +263,7 @@
         : "ฉบับฟรีพิมพ์ใช้ได้ทันที (1–2 หน้า, 1 ภาษา เลือกได้ทุกภาษา) และฉบับมืออาชีพอังกฤษ-ไทยที่มีจุดหยุดรอตรวจ ตารางบันทึกค่าเฉพาะงาน และใบข้อบกพร่อง")
       + "</span>" + (onSale.length ? " · เปิดขายแล้ว " + onSale.length + " ใบ ราคาเริ่มต้น " + (window.BUILD
         && window.BUILD.baht
-        ? window.BUILD.baht(minP) : "฿" + Number(minP).toLocaleString("th-TH")) + " · ชุดรวมถูกกว่าซื้อแยก · ชำระแล้วดาวน์โหลดได้ทันที" : rdy < shs.length
+        ? window.BUILD.baht(minP) : "฿" + Number(minP).toLocaleString("th-TH")) + " · ชุดรวมถูกกว่าซื้อแยก · ชำระแล้วเปิดใช้ได้ทันที" : rdy < shs.length
         ? " · กำลังทยอยเปิดให้ดาวน์โหลด" : "") + '</small></p><span class="row"><a class="b pri" href="sheets.html'
       + pv + '">' + (onSale.length ? "เลือกซื้อใบตรวจงาน" : "ดูใบตรวจงาน") + "</a>" + (memOn ? '<a class="b sec" href="member.html'
         + pv + '">' + (onSale.length ? "บัญชีสมาชิก" : "สมัครสมาชิกฟรี") + "</a>" : "") + "</span>";
@@ -292,11 +297,13 @@
       var ph = !(COV && e.cover), pic = PHPIC[i % PHPIC.length];
       var badge = w ? '<span class="pill ok">ดูได้แล้ว</span>' : (notYet(e) ? '<span class="pill"><span>ปล่อย</span> '
         + airText(e) + "</span>" : '<span class="pill gray">เร็ว ๆ นี้</span>');
+      var flag = w ? "" : badge;
       return '<article class="card ep"><div class="im' + (ph ? " ph" : "") + '">' + (ph ? '<img src="img/ui/'
         + pic
         + '.svg" alt="" loading="lazy" width="480" height="340">' : '<img src="' + esc(e.cover)
-        + '" alt="' + esc(e.title) + '" loading="lazy" width="360" height="480">') + badge
-        + '</div><div class="tx"><h3>' + esc(e.title) + '</h3><div class="meta">'
+        + '" alt="' + esc(e.title) + '" loading="lazy" width="360" height="480">') + (w ? badge : "")
+        + '</div><div class="tx"><h3>' + esc(e.title) + "</h3>" + (flag ? '<div class="when">' + flag
+          + "</div>" : "") + '<div class="meta">'
         + esc(e.topic || "") + (e.date && !notYet(e) ? " · " + fmt(e.date) : "") + "</div>" + (w ? '<div class="acts">'
           + w + "</div>" : "") + (e.songTitle && (s || e.songDate) ? '<div class="song">เพลง “' + esc(e.songTitle)
             + "”"
@@ -388,8 +395,7 @@
 
   // แถบปุ่มล่างจอ (มือถือ)
   var dock = $("dock");
-  dock.innerHTML = true ? '<a class="b pri" href="sheets.html' + pv + '#compare">โหลดใบตรวจงานฟรี</a>' : (firstCh
-    ?'<a class="b pri" href="' + esc(L[firstCh[0]]) + '"' + ext + ">ติดตามบน " + firstCh[1] + "</a>" : "");
+  dock.innerHTML = '<a class="b pri" href="sheets.html' + pv + '#compare">โหลดใบตรวจงานฟรี</a>';
   if (dock.innerHTML) window.addEventListener("scroll", function () {
     dock.classList.toggle("show", window.scrollY > 520);
   }, { passive: true });

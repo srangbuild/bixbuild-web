@@ -32,7 +32,7 @@
     "แบบฟอร์มอื่น": ["doc", "ใบบันทึกทดสอบ ใบส่งมอบงาน หรือแบบฟอร์มของทีม",
       "แบบฟอร์มอะไร ใครเป็นคนกรอก มีตัวอย่างที่ใช้อยู่หรือไม่"],
     "สิทธิ์ใช้งานสำหรับบริษัท (หลายผู้ใช้)": ["seat", "สิทธิ์ใช้งานหลายผู้ใช้สำหรับบริษัท",
-      "กี่คน ใช้ใบหรือชุดใด ต้องการใบกำกับภาษีหรือไม่"],
+      "กี่คน ใช้ใบหรือชุดใด และชื่อที่ใช้ในใบเสนอราคา"],
     "จัดซื้อสำหรับหน่วยงานรัฐ": ["seat", "ใบเสนอราคาสำหรับหน่วยงานรัฐ",
       "ชื่อหน่วยงาน วิธีจัดซื้อ และเอกสารที่ต้องใช้ประกอบการเสนอราคา"]
   };
@@ -140,6 +140,29 @@
       : INFO["ใบตรวจงานตามแบบของโครงการ"][2]) + "</span>";
     $("rq-picked").innerHTML = k ? "งานที่เลือก: <b>" + esc(k) + "</b>" : "";
   }
+  /* 24 Dec 2026 (M-6b): the code fields offer the codes and names of data.js. Free text still works. A new code
+     goes after the codes that are typed already, because a browser list replaces the whole field. */
+  var SHEETS = (B.sheets || []).filter(function (x) {
+    return x && x.ok === true && x.hidden !== true;
+  }), PACKS = (B.bundles || []).filter(function (x) {
+    return x && x.hidden !== true;
+  });
+  function codeList(inp, dl, list) {
+    function fill() {
+      var before = (/^.*[\s,]/.exec(inp.value) || [""])[0];
+      dl.innerHTML = list.filter(function (x) {
+        return before.indexOf(x.id) < 0;
+      }).map(function (x) {
+        return '<option value="' + esc(before + x.id) + '">' + esc(UI !== "th" && x.titleEn ? x.titleEn : x.title)
+          + "</option>";
+      }).join("");
+    }
+    if (!inp || !dl) return;
+    inp.addEventListener("input", fill);
+    fill();
+  }
+  codeList($("items"), $("codes"), SHEETS);
+  codeList($("items2"), $("codes2"), PACKS.concat(SHEETS));
   var P = new URLSearchParams(location.search), jump = false;
   if (P.get("item")) {
     $("items").value = String(P.get("item")).replace(/[^\w .,+-]/g, "").slice(0, 300);
@@ -317,6 +340,12 @@
       return check(2);
     }
     if (!check(3)) return;
+    if (val("hp")) { // 24 Dec 2026 (P0-7): the hidden field has text. Empty it, so a second press by a person sends the form
+      f.elements.hp.value = "";
+      say("ส่งไม่สำเร็จ ลองใหม่อีกครั้ง");
+      $("msg").focus();
+      return;
+    }
     say("");
     var k = kindNow(), t = typeOf(k), two = nLang() === 2, link = val("link");
     var body = {
@@ -333,6 +362,7 @@
          message and the link go into desc (the column the shop reads in the request tab and in the new-request e-mail) */
       desc: val("desc") + (link ? "\n\nลิงก์แบบหรือตัวอย่าง: " + link : "") + (val("msg") ? "\n\nข้อความถึงร้าน: "
         + val("msg") : ""),
+      hp: "", // the back end may refuse a request that has text here
       consent: true
     };
     if (t === "sheet") { // only check-sheet kinds send languages

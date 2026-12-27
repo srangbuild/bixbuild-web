@@ -60,7 +60,8 @@
         return "<li>" + esc(title(id)) + "</li>";
       }).join("") + "</ul>" +
       (can ? '<p class="note">คำสั่งซื้อนี้ยกเลิกแล้ว</p>' : refd
-        ? '<p class="note">ร้านคืนเงินคำสั่งซื้อนี้แล้ว สิทธิ์ใช้เอกสารของคำสั่งซื้อนี้สิ้นสุดแล้ว</p>' : '<ol class="tl">'
+        ? '<p class="note">ร้านคืนเงินคำสั่งซื้อนี้แล้ว สิทธิ์ใช้เอกสารของคำสั่งซื้อนี้สิ้นสุดแล้ว</p>' : o.dispute
+        ? '<p class="note">ธนาคารของผู้ถือบัตรกำลังตรวจสอบการชำระนี้ ร้านพักสิทธิ์ใช้เอกสารไว้ก่อน เมื่อธนาคารแจ้งผล หน้านี้อัปเดตให้เอง</p>' : '<ol class="tl">'
         + li + "</ol>") +
       '<p style="margin:14px 0 0;display:flex;gap:8px;flex-wrap:wrap">' + (can || refd ? '<a class="b pri sm" href="sheets.html">เลือกซื้อใหม่</a>' : '<a class="b pri sm" href="'
         + (paid ? "member.html#docs" : o.status === ST.check ? "member.html#orders" : "checkout.html?done="

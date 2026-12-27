@@ -240,7 +240,7 @@
     var t = ev.target.closest("[data-rm],[data-swap],[data-block],[data-cfg]");
     if (!t) return;
     if (t.dataset.cfg) {
-      if (B.cfg) B.cfg.open(t.dataset.cfg, { upd: B.isUpd(B.cart.line(t.dataset.cfg)), done: draw });
+      if (B.cfg) B.cfg.open(t.dataset.cfg, { upd: B.isUpd(B.cart.line(t.dataset.cfg)), done: drawKeep });
       return;
     }
     if (t.dataset.block) {
@@ -258,11 +258,29 @@
       say(err || "เปลี่ยนเป็น " + t.dataset.swap + " แล้ว ใบเดี่ยวที่อยู่ในชุดถูกเอาออกให้", !!err);
     }
   });
-  window.addEventListener("build-cart", draw);
+  /* 25 Dec 2026: the list is drawn again after each change. A person who uses the keyboard stays on the same control.
+     Before this, one arrow key in a choice sent the focus back to the top of the page. After "remove" the focus goes
+     to the next remove button, or to the first link of the list. */
+  function drawKeep() {
+    var view = $("view"), a = document.activeElement, k = null, v = null;
+    if (a && view.contains(a)) ["plan", "lang", "rm", "cfg", "swap"].some(function (n) {
+      if (a.dataset[n] === undefined) return false;
+      k = n;
+      v = a.dataset[n];
+      return true;
+    });
+    draw();
+    if (!k) return;
+    var next = [].filter.call(view.querySelectorAll("[data-" + k + "]"), function (e) {
+      return e.dataset[k] === v;
+    })[0] || view.querySelector("[data-rm]") || view.querySelector("a[href]");
+    if (next) next.focus();
+  }
+  window.addEventListener("build-cart", drawKeep);
   draw();
-  document.addEventListener("DOMContentLoaded", draw); // cart.js โหลดหลังไฟล์นี้: วาดใหม่เมื่อหน้าต่างตั้งค่าพร้อม
+  document.addEventListener("DOMContentLoaded", drawKeep); // cart.js โหลดหลังไฟล์นี้: วาดใหม่เมื่อหน้าต่างตั้งค่าพร้อม
   if (B.token.get()) B.call("me").then(function (r) {
     me = r;
-    draw();
+    drawKeep();
   }).catch(function () {});
 })();

@@ -98,7 +98,7 @@
     return p.length ? p.join(sep) : "–";
   }
   cell("sheet", two("<br>"));
-  cell("sheet2", two(" · "));
+  cell("sheet2", two("<br>"));
   cell("pack", pm[0] ? "<span>ชุดละ</span> " + esc(baht(pm[0])) + "–" + esc(baht(pm[1])) : "–");
   var planOn = !!(plan && B.canSell(plan));
   cell("plan", planOn ? esc(baht(B.memberPrice(plan.price))) + " <span>ต่อปี</span>" : "<span>ยังไม่เปิดขาย</span>");

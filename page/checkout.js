@@ -263,6 +263,7 @@
     var x = B.find(id);
     if (B.isMarket(x)) return "สินค้าฝากขาย · " + ({ file: "ดาวน์โหลดหลังชำระ", ship: "ส่งพัสดุ",
       manual: "ร้านส่งทางอีเมล" }[x.delivery] || "ร้านส่งทางอีเมล");
+    if (B.isPlan(x)) return "<bdi>แผนรายปี ใช้ได้ 1 ปีนับจากวันที่ร้านยืนยันยอด</bdi>"; // 27 Dec 2026: a plan is not kept for ever
     // ระบบเต็ม: ค่าที่ตั้งตอนใส่ตะกร้า (ภาษา มาตรฐาน ที่ตั้งงาน) · รอบเปิดตัว 3ed หรือยังไม่ได้ตั้ง: ชื่อฉบับภาษา · ฉบับประเทศบอกในชื่อรายการแล้ว
     var cl = B.cfg && x ? B.cfg.line(x.id) : "", ed = B.isCtry(B.varOf(id)) ? "" : B.LANGS[B.varOf(id)]
       || "";
@@ -427,8 +428,8 @@
     if (!ids.length) {
       $("view").innerHTML = '<div class="card empty" style="margin-top:14px"><p style="font-size:18px;color:var(--navy);font-weight:600">ตะกร้าว่าง</p>'
         + (open.length ? '<p>คุณมีคำสั่งซื้อที่ยังไม่ได้ชำระ ' + open.length + " รายการ</p>" + open.map(function (o) {
-          return '<p><button class="b pri" type="button" data-payorder="' + esc(o.id) + '">ชำระ '
-            + esc(o.id) + " · " + amt(o.amount) + "</button></p>";
+          return '<p><button class="b pri" type="button" data-payorder="' + esc(o.id) + '"><span>ชำระ</span> '
+            + pv(o.id) + " · " + amt(o.amount) + "</button></p>";
         }).join("") : "") + '<a class="b line" href="' + L("sheets.html") + '">เลือกใบตรวจงาน</a></div>';
       return;
     }
@@ -611,7 +612,8 @@
       + (PAY.testNote(me) ? " · โหมดทดสอบของร้าน ยังไม่ตัดเงินจริง" : "") + "</p></div>" : "";
     var slipTx = me.pay && me.pay.slipAuto ? "ระบบตรวจสลิปอัตโนมัติ" : "ร้านตรวจยอดภายใน " + esc(P.hours
       || 24) + " ชั่วโมง";
-    $("view").innerHTML = '<div class="cog"><div class="card cosec"><h2>ชำระคำสั่งซื้อ ' + esc(o.id)
+    $("view").innerHTML = '<div class="cog"><div class="card cosec"><h2><span>ชำระคำสั่งซื้อ</span> '
+      + pv(o.id)
       + '</h2><p style="margin:0">ยอดชำระ <b class="price">' + amt(o.amount) + "</b> · ระบบส่งอีเมลยืนยันคำสั่งซื้อไปแล้ว</p>"
       + tracker(o) +
       (!PAY.slip() ? (online ? on : PAY.NOPAY) : method === "transfer" && online ? payBox(o) + '<details class="alt"'
@@ -622,7 +624,7 @@
       '<p class="note">ปิดหน้านี้ได้ ชำระภายหลังได้ที่หน้าสมาชิก เมนู คำสั่งซื้อ</p>'
       // 22 พ.ย. 2026 (คำสั่งเจ้าของ: หาปุ่มยกเลิกไม่เจอ): ปุ่มยกเลิกเป็นปุ่มเต็ม ไม่ใช่ลิงก์เล็กในข้อความ
       + '<div style="display:flex;justify-content:flex-end;margin:6px 0 0"><button type="button" class="b line sm" data-cancel="'
-      + esc(o.id) + '" aria-label="ยกเลิกคำสั่งซื้อ ' + esc(o.id) + '">ยกเลิกคำสั่งซื้อนี้</button></div></div>'
+      + esc(o.id) + '">ยกเลิกคำสั่งซื้อนี้</button></div></div>'
       +
       '<aside><div class="card sumc"><h2>รายการ</h2><ul class="mini">' + o.items.map(function (id) {
         return "<li><span>" + esc(title(id)) + "<small>" + planTx(id) + "</small></span></li>";

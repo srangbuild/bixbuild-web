@@ -24,7 +24,7 @@
   .hero { background-color:var(--navy); background-image:linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px), radial-gradient(900px 500px at 85% 0%, #1E4B77 0%, rgba(30,75,119,0) 70%); background-size:34px 34px, 34px 34px, auto; color:#fff; padding:46px 0 54px; overflow:hidden; }
   .hero .wrap { display:grid; grid-template-columns:minmax(0,1fr); gap:30px; align-items:center; }
   .eyebrow { display:inline-flex; align-items:center; gap:8px; font-size:14px; font-weight:600; color:#FFD892; background:rgba(240,160,32,.16); border:1px solid rgba(240,160,32,.45); padding:4px 12px; border-radius:999px; }
-  .hero h1 { font-size:clamp(30px, 6.4vw, 52px); font-weight:800; margin:16px 0 10px; letter-spacing:.2px; }
+  .hero h1 { font-size:clamp(25px, 3.7vw, 40px); line-height:1.36; font-weight:800; margin:16px 0 10px; letter-spacing:.2px; }
   /* 23 Dec 2026: the second line may wrap; a long language pushed the page past the edge of a phone */
   .hero h1 em { display:block; font-style:normal; color:var(--orange); }
   /* 6 Dec 2026: the two halves of the slogan are translated one by one, so languages that put spaces between words lost the space ("inYour Hands") */
@@ -40,17 +40,12 @@
   .b.line:hover { border-color:var(--orange); }
   .b.sm { min-height:40px; padding:6px 14px; font-size:14.5px; border-radius:11px; }
   .facts { display:flex; flex-wrap:wrap; gap:8px 22px; margin:24px 0 0; padding:0; list-style:none; font-size:14.5px; color:#B9CADB; }
-  .facts b { color:#fff; font-family:"Kanit",sans-serif; font-size:19px; margin-right:5px; }
-  .stack { position:relative; height:228px; width:100%; max-width:400px; margin:0 auto; }
-  .stack img { position:absolute; width:118px; aspect-ratio:9/16; object-fit:cover; border-radius:18px; border:3px solid rgba(255,255,255,.9); box-shadow:0 18px 40px rgba(0,0,0,.45); }
-  .stack img:nth-child(1) { left:4%; top:20px; transform:rotate(-8deg); }
-  .stack img:nth-child(2) { left:36%; top:0; z-index:2; }
-  .stack img:nth-child(3) { left:68%; top:20px; transform:rotate(8deg); }
+  .facts b { color:#fff; font-family:"Kanit",sans-serif; font-size:19px; margin-inline-end:5px; }
 
   section { padding:44px 0 8px; }
   .head { display:flex; align-items:end; justify-content:space-between; gap:12px; flex-wrap:wrap; margin:0 0 16px; }
   h2 { font-size:clamp(22px, 4.4vw, 29px); margin:0; color:var(--navy); font-weight:700; }
-  h2::before { content:""; display:inline-block; width:10px; height:22px; background:var(--orange); border-radius:3px; margin-right:10px; vertical-align:-2px; }
+  h2::before { content:""; display:inline-block; width:10px; height:22px; background:var(--orange); border-radius:3px; margin-inline-end:10px; vertical-align:-2px; }
   .lead { color:var(--mute); margin:4px 0 0; font-size:15.5px; flex-basis:100%; }
   .card { background:var(--card); border:1px solid var(--line); border-radius:var(--r); box-shadow:var(--shadow); }
   .pill { display:inline-block; font-size:12.5px; font-weight:700; padding:2px 10px; border-radius:999px; background:#FFEFD2; color:#7A4800; white-space:nowrap; }
@@ -159,9 +154,28 @@
   .dock.show { transform:none; }
   .dock .b { width:100%; }
   @media (min-width:640px) { .eps { grid-template-columns:repeat(3, 1fr); } .free { grid-template-columns:1fr 1fr; align-items:start; } }
-  @media (min-width:900px) { .hero .wrap { grid-template-columns:1.15fr .85fr; } .stack { height:330px; max-width:none; margin:0; } .stack img { width:176px; } .stack img:nth-child(1) { left:8%; top:26px; } .stack img:nth-child(3) { left:64%; top:26px; } .eps { grid-template-columns:repeat(5, 1fr); } .dock { display:none; } footer { padding-bottom:36px; } }
+  @media (min-width:900px) { .hero .wrap { grid-template-columns:1.15fr .85fr; } .eps { grid-template-columns:repeat(5, 1fr); } .dock { display:none; } footer { padding-bottom:36px; } }
   @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } .dock { transition:none; } }
   @media print { .topbar, .dock, .cta, .nav { display:none !important; } body { background:#fff; } }
-/* 11 Dec 2026 (FIX-S19): job pictures in the hero while the clip covers are off */
-.stack.pics img { aspect-ratio:240/170; width:150px; object-fit:contain; background:#fff; }
-@media (min-width:900px) { .stack.pics img { width:210px; } }
+/* 24 Dec 2026 (owner review): the 3 services on the first screen, and the channels with the mark of each app */
+.svc3 { display:grid; gap:12px; }
+.sv { display:grid; grid-template-columns:132px minmax(0,1fr); gap:14px; align-items:center; padding:10px 14px 10px 10px; border-radius:18px; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.18); color:#fff; text-decoration:none; transition:background .18s, border-color .18s, transform .18s; }
+.sv:hover, .sv:focus-visible { background:rgba(255,255,255,.13); border-color:var(--orange); transform:translateY(-2px); }
+.sv img { width:132px; height:94px; object-fit:cover; border-radius:12px; background:#fff; }
+.sv .tx { display:grid; gap:2px; min-width:0; } .sv .nm { font:700 13px/1.3 "Kanit",sans-serif; letter-spacing:.8px; color:#FFD892; }
+.sv b { font:700 19px/1.3 "Kanit","IBM Plex Sans Thai",sans-serif; } .sv small { color:#D5E1EE; font-size:15px; line-height:1.45; }
+.sv .st { justify-self:start; margin-top:5px; font-style:normal; font-weight:700; font-size:13px; line-height:1.5; padding:1px 10px; border-radius:999px; color:#0E1E3A; background:#D5E1EE; } .sv .st.on { background:#F0A020; }
+.facts span { color:#D5E1EE; }
+.chgrid { display:grid; gap:12px; grid-template-columns:minmax(0,1fr); }
+.cx { display:grid; grid-template-columns:48px minmax(0,1fr); gap:10px 12px; align-items:center; padding:14px; }
+.cx .mk { width:48px; height:48px; border-radius:13px; display:grid; place-items:center; } .cx .hd strong { display:block; font:700 18px/1.3 "Kanit",sans-serif; color:var(--navy); } .cx .hd small { color:var(--mute); font-size:14.5px; }
+.cx .lk { grid-column:1 / -1; display:flex; gap:8px; } .cl { flex:1 1 0; min-width:0; min-height:52px; padding:6px 12px; border:1.5px solid var(--line); border-radius:12px; text-decoration:none; line-height:1.35; }
+.cl:hover { border-color:var(--orange); background:#FFFBF3; } .cl b { display:block; color:var(--orange-d); font-size:15px; } .cl small { display:block; color:var(--mute); font-size:13.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ep .when .pill { white-space:normal; border-radius:10px; }
+.b:active { transform:translateY(1px); }
+@media (min-width:620px) { .chgrid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (min-width:960px) { .chgrid { grid-template-columns:repeat(3,minmax(0,1fr)); } .hero .wrap { grid-template-columns:1.05fr .95fr; gap:40px; } }
+@media (max-width:420px) { .sv { grid-template-columns:104px minmax(0,1fr); gap:11px; } .sv img { width:104px; height:80px; } .sv b { font-size:17.5px; } .sv small { font-size:14px; } }
+@media (prefers-reduced-motion:reduce) { .sv { transition:none; } .sv:hover, .b:active { transform:none; } }
+/* 24 Dec 2026: phone: two buttons, so the 3 services come up sooner (the plans for companies are in the menu) */
+@media (max-width:599px) { .hero { padding:28px 0 36px; } .hero .cta .b { flex:1 1 100%; } .hero .cta .b:nth-child(3) { display:none; } .facts { margin-top:18px; } }
