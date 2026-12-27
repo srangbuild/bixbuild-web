@@ -6,11 +6,11 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BIXBUILD — มาตรฐานที่คุณจับต้องได้</title>
-<meta name="description" content="ใบตรวจงานก่อสร้างที่อ่านง่าย มีฉบับฟรีให้ดาวน์โหลด พร้อมคลิปสั้นและความรู้ก่อสร้างที่เล่าให้เข้าใจง่าย">
+<meta name="description" content="ใบตรวจงานก่อสร้างที่อ่านง่าย มีฉบับฟรีให้ดาวน์โหลด พร้อมความรู้ก่อสร้าง และโปรแกรมช่วยงานที่กำลังทดสอบ">
 <meta name="theme-color" content="#0E1E3A">
 <meta property="og:type" content="website">
 <meta property="og:title" content="BIXBUILD — มาตรฐานที่คุณจับต้องได้">
-<meta property="og:description" content="ใบตรวจงานก่อสร้างที่อ่านง่าย มีฉบับฟรีให้ดาวน์โหลด พร้อมคลิปสั้นและความรู้ก่อสร้างที่เล่าให้เข้าใจง่าย">
+<meta property="og:description" content="ใบตรวจงานก่อสร้างที่อ่านง่าย มีฉบับฟรีให้ดาวน์โหลด พร้อมความรู้ก่อสร้าง และโปรแกรมช่วยงานที่กำลังทดสอบ">
 <meta property="og:image" content="https://bixbuild.com/img/og.jpg">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="img/icon-32.png">
@@ -19,13 +19,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Kanit:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="page/index.css">
+<link rel="stylesheet" href="page/index.css?v=20261227">
 <script src="util.js"></script><script src="region.js"></script><script src="data.js"></script><script src="mode.js"></script><script src="app.js"></script>
 <link rel="stylesheet" href="nav.css">
 <link rel="canonical" href="https://bixbuild.com/"><meta property="og:url" content="https://bixbuild.com/">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://bixbuild.com/#org","name":"BIXBUILD","slogan":"มาตรฐานที่คุณจับต้องได้","url":"https://bixbuild.com/","logo":"https://bixbuild.com/img/logo-org.png","sameAs":["https://www.youtube.com/@bixbuildhq","https://www.tiktok.com/@bixbuildthai","https://www.tiktok.com/@bixbuild","https://www.facebook.com/profile.php?id=61594517382694","https://www.instagram.com/bixbuildthai/","https://www.instagram.com/bixbuildhq/","https://x.com/bixbuildth","https://x.com/bixbuild","https://line.me/R/ti/p/@028bxspq"]},{"@type":"WebSite","@id":"https://bixbuild.com/#site","url":"https://bixbuild.com/","name":"BIXBUILD","inLanguage":"th","publisher":{"@id":"https://bixbuild.com/#org"}}]}</script><meta name="twitter:card" content="summary_large_image"></head>
 <body>
-<noscript><p class="note">หน้านี้ต้องเปิดใช้ JavaScript ในเบราว์เซอร์ · Please turn on JavaScript to use this page.</p></noscript>
+<noscript><p class="note">หน้านี้ต้องเปิดใช้ JavaScript ในเบราว์เซอร์ · Please turn on JavaScript to use this page. <a href="sheets.html">ใบตรวจงาน · Check sheets</a> · <a href="packages.html">แพ็กเกจ · Packages</a> · <a href="contact.html">ติดต่อ · Contact</a></p></noscript>
 <a class="skip" href="#main">ข้ามไปเนื้อหา</a>
 
 <div id="hdr"></div><script src="nav.js"></script>
@@ -34,13 +34,18 @@
 <header class="hero" id="top">
   <div class="wrap">
     <div>
-      <span class="eyebrow" id="eyebrow">รายการประจำ · เรื่องที่คนไม่เล่า</span>
-      <h1><span id="tagline">ใบตรวจงานก่อสร้าง <em>ตรวจก่อนถูกปิดทับ</em></span></h1>
-      <p class="sub" id="about-hero"></p>
+      <span class="eyebrow" id="eyebrow">มาตรฐานที่คุณจับต้องได้</span>
+      <h1><span id="tagline">เครื่องมือคนสร้างบ้าน <em>วางแผน ตรวจงาน ทำเอกสาร</em></span></h1>
+      <p class="sub">ใบตรวจงานก่อสร้างพร้อมใช้วันนี้ บอกว่าต้องดูอะไร ตอนไหน ก่อนงานถูกปิดทับ</p>
       <div class="cta" id="hero-cta"></div>
       <ul class="facts" id="facts"></ul>
     </div>
-    <div class="stack" id="stack" aria-hidden="true"></div>
+    <!-- 24 Dec 2026 (owner review, bx.pdf page 1): the first screen says what the shop has: 3 services -->
+    <nav class="svc3" id="svc3" aria-label="บริการของเรา">
+      <a class="sv" href="sheets.html"><img src="img/ui/svc-sheet.svg" width="240" height="170" alt=""><span class="tx"><span class="nm">BIXBUILD</span><b>ใบตรวจงานก่อสร้าง</b><small>เลือกตามงาน พิมพ์แล้วใช้หน้างานได้</small><i class="st on">เปิดขายแล้ว มีฉบับฟรี</i></span></a>
+      <a class="sv" href="bixbim.html"><img src="img/ui/svc-bim.svg" width="240" height="170" alt=""><span class="tx"><span class="nm">BIXBIM</span><b>แบบบ้าน 3 มิติ และปริมาณวัสดุ</b><small>ดูเสา คาน เหล็ก และรายการสั่งของ</small><i class="st">กำลังทดสอบ</i></span></a>
+      <a class="sv" href="bixbook.html"><img src="img/ui/svc-book.svg" width="240" height="170" alt=""><span class="tx"><span class="nm">BIXBOOK</span><b>จัดการไฟล์ PDF</b><small>รวม แยก หมุน ใส่ตราและเลขหน้า</small><i class="st">กำลังทดสอบ</i></span></a>
+    </nav>
   </div>
 </header>
 
@@ -51,6 +56,11 @@
     <div class="jobs" id="joblist"></div>
     <p class="more"><a href="how.html">วิธีตรวจงานทีละงาน</a> <a href="guide.html">ดูแผนผังขั้นงาน</a></p>
     <form class="find" action="sheets.html" method="get" role="search" id="find"><label class="sr" for="find-q">ค้นหาใบตรวจงาน</label><input type="search" id="find-q" name="q" maxlength="60" placeholder="ค้นหา เช่น เสาเข็ม กันซึม แอร์ F-05" autocomplete="off" required><button class="b pri" type="submit">ค้นหา</button></form>
+  </section>
+
+  <section id="shop">
+    <div class="head"><h2>เลือกซื้ออย่างไร</h2><p class="lead">ซื้อใบเดียว ซื้อเป็นชุด หรือใช้ทุกใบตลอดปี</p></div>
+    <div class="list" id="shopitems"></div>
   </section>
 
   <section id="free">
@@ -71,9 +81,8 @@
   </section>
 
   <section id="watch">
-    <div class="head"><h2>ดูคลิป</h2><p class="lead" id="schedule"></p></div>
-    <div class="channels" id="channels"></div>
-    <p class="more" id="channels-other" hidden></p>
+    <div class="head"><h2>ติดตามช่องของเรา</h2><p class="lead" id="schedule"></p></div>
+    <div class="chgrid" id="channels"></div>
   </section>
   <section id="episodes">
     <div class="head"><h2 id="ep-title">ตอนทั้งหมด</h2><div class="chips" id="chips" role="group" aria-label="กรองตามหัวข้อ"></div><p class="lead">ตอนที่ปล่อยแล้ว และตอนของสัปดาห์ถัดไป</p></div>
@@ -91,10 +100,7 @@
     <div class="list" id="services"></div>
   </section>
 
-  <section id="shop">
-    <div class="head"><h2>ร้าน</h2><p class="lead">ใบตรวจงาน ไฟล์ และชุดเครื่องมือสำหรับคนสร้างบ้าน</p></div>
-    <div class="list" id="shopitems"></div>
-  </section>
+
 
   <section id="music">
     <div class="head"><h2>เพลง</h2><p class="lead">ทุกตอนมีเวอร์ชันเพลง และจบชุดจะรวมเป็นอัลบั้ม</p></div>
@@ -111,12 +117,12 @@
 
 <footer>
   <div class="wrap">
-    <details class="langs" data-noi18n="1"><summary>ภาษาอื่น · Other languages</summary><p><a href="sheets.html?hl=th" hreflang="th" lang="th">ไทย</a> <a href="lang-en.html" hreflang="en" lang="en">English</a> <a href="lang-zh.html" hreflang="zh-Hans" lang="zh-Hans">中文</a> <a href="lang-hi.html" hreflang="hi" lang="hi">हिन्दी</a> <a href="lang-es.html" hreflang="es" lang="es">Español</a> <a href="lang-fr.html" hreflang="fr" lang="fr">Français</a> <a href="lang-ar.html" hreflang="ar" lang="ar">العربية</a> <a href="lang-bn.html" hreflang="bn" lang="bn">বাংলা</a> <a href="lang-pt.html" hreflang="pt" lang="pt">Português</a> <a href="lang-ru.html" hreflang="ru" lang="ru">Русский</a> <a href="lang-ur.html" hreflang="ur" lang="ur">اردو</a> <a href="lang-id.html" hreflang="id" lang="id">Indonesia</a> <a href="lang-de.html" hreflang="de" lang="de">Deutsch</a> <a href="lang-ja.html" hreflang="ja" lang="ja">日本語</a> <a href="lang-tr.html" hreflang="tr" lang="tr">Türkçe</a> <a href="lang-sw.html" hreflang="sw" lang="sw">Kiswahili</a> <a href="lang-ta.html" hreflang="ta" lang="ta">தமிழ்</a> <a href="lang-vi.html" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="lang-tl.html" hreflang="tl" lang="tl">Tagalog</a> <a href="lang-ko.html" hreflang="ko" lang="ko">한국어</a> <a href="lang-it.html" hreflang="it" lang="it">Italiano</a> <a href="lang-nl.html" hreflang="nl" lang="nl">Nederlands</a> <a href="lang-my.html" hreflang="my" lang="my">မြန်မာ</a> <a href="lang-ms.html" hreflang="ms" lang="ms">Melayu</a> <a href="lang-km.html" hreflang="km" lang="km">ខ្មែរ</a> <a href="lang-lo.html" hreflang="lo" lang="lo">ລາວ</a> <a href="lang-he.html" hreflang="he" lang="he">עברית</a> <a href="lang-pl.html" hreflang="pl" lang="pl">Polski</a> <a href="lang-uk.html" hreflang="uk" lang="uk">Українська</a> <a href="lang-ro.html" hreflang="ro" lang="ro">Română</a> <a href="lang-el.html" hreflang="el" lang="el">Ελληνικά</a> <a href="lang-cs.html" hreflang="cs" lang="cs">Čeština</a> <a href="lang-hu.html" hreflang="hu" lang="hu">Magyar</a> <a href="lang-sv.html" hreflang="sv" lang="sv">Svenska</a> <a href="lang-no.html" hreflang="no" lang="no">Norsk</a> <a href="lang-da.html" hreflang="da" lang="da">Dansk</a> <a href="lang-fi.html" hreflang="fi" lang="fi">Suomi</a> <a href="lang-ne.html" hreflang="ne" lang="ne">नेपाली</a> <a href="lang-si.html" hreflang="si" lang="si">සිංහල</a> <a href="lang-am.html" hreflang="am" lang="am">አማርኛ</a> <a href="lang-mr.html" hreflang="mr" lang="mr">मराठी</a> <a href="lang-te.html" hreflang="te" lang="te">తెలుగు</a> <a href="lang-kk.html" hreflang="kk" lang="kk">Қазақша</a> <a href="lang-uz.html" hreflang="uz" lang="uz">Oʻzbekcha</a> <a href="lang-ha.html" hreflang="ha" lang="ha">Hausa</a> <a href="lang-sk.html" hreflang="sk" lang="sk">Slovenčina</a> <a href="lang-bg.html" hreflang="bg" lang="bg">Български</a> <a href="lang-hr.html" hreflang="hr" lang="hr">Hrvatski</a> <a href="lang-sr.html" hreflang="sr" lang="sr">Српски</a> <a href="lang-az.html" hreflang="az" lang="az">Azərbaycan</a></p></details>
+    <details class="langs" data-noi18n="1"><summary>ภาษาอื่น · Other languages</summary><p><a href="./?hl=th" hreflang="th" lang="th">ไทย</a> <a href="lang-en.html" hreflang="en" lang="en">English</a> <a href="lang-zh.html" hreflang="zh-Hans" lang="zh-Hans">中文</a> <a href="lang-hi.html" hreflang="hi" lang="hi">हिन्दी</a> <a href="lang-es.html" hreflang="es" lang="es">Español</a> <a href="lang-fr.html" hreflang="fr" lang="fr">Français</a> <a href="lang-ar.html" hreflang="ar" lang="ar">العربية</a> <a href="lang-bn.html" hreflang="bn" lang="bn">বাংলা</a> <a href="lang-pt.html" hreflang="pt" lang="pt">Português</a> <a href="lang-ru.html" hreflang="ru" lang="ru">Русский</a> <a href="lang-ur.html" hreflang="ur" lang="ur">اردو</a> <a href="lang-id.html" hreflang="id" lang="id">Indonesia</a> <a href="lang-de.html" hreflang="de" lang="de">Deutsch</a> <a href="lang-ja.html" hreflang="ja" lang="ja">日本語</a> <a href="lang-tr.html" hreflang="tr" lang="tr">Türkçe</a> <a href="lang-sw.html" hreflang="sw" lang="sw">Kiswahili</a> <a href="lang-ta.html" hreflang="ta" lang="ta">தமிழ்</a> <a href="lang-vi.html" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="lang-tl.html" hreflang="tl" lang="tl">Tagalog</a> <a href="lang-ko.html" hreflang="ko" lang="ko">한국어</a> <a href="lang-it.html" hreflang="it" lang="it">Italiano</a> <a href="lang-nl.html" hreflang="nl" lang="nl">Nederlands</a> <a href="lang-my.html" hreflang="my" lang="my">မြန်မာ</a> <a href="lang-ms.html" hreflang="ms" lang="ms">Melayu</a> <a href="lang-km.html" hreflang="km" lang="km">ខ្មែរ</a> <a href="lang-lo.html" hreflang="lo" lang="lo">ລາວ</a> <a href="lang-he.html" hreflang="he" lang="he">עברית</a> <a href="lang-pl.html" hreflang="pl" lang="pl">Polski</a> <a href="lang-uk.html" hreflang="uk" lang="uk">Українська</a> <a href="lang-ro.html" hreflang="ro" lang="ro">Română</a> <a href="lang-el.html" hreflang="el" lang="el">Ελληνικά</a> <a href="lang-cs.html" hreflang="cs" lang="cs">Čeština</a> <a href="lang-hu.html" hreflang="hu" lang="hu">Magyar</a> <a href="lang-sv.html" hreflang="sv" lang="sv">Svenska</a> <a href="lang-no.html" hreflang="no" lang="no">Norsk</a> <a href="lang-da.html" hreflang="da" lang="da">Dansk</a> <a href="lang-fi.html" hreflang="fi" lang="fi">Suomi</a> <a href="lang-ne.html" hreflang="ne" lang="ne">नेपाली</a> <a href="lang-si.html" hreflang="si" lang="si">සිංහල</a> <a href="lang-am.html" hreflang="am" lang="am">አማርኛ</a> <a href="lang-mr.html" hreflang="mr" lang="mr">मराठी</a> <a href="lang-te.html" hreflang="te" lang="te">తెలుగు</a> <a href="lang-kk.html" hreflang="kk" lang="kk">Қазақша</a> <a href="lang-uz.html" hreflang="uz" lang="uz">Oʻzbekcha</a> <a href="lang-ha.html" hreflang="ha" lang="ha">Hausa</a> <a href="lang-sk.html" hreflang="sk" lang="sk">Slovenčina</a> <a href="lang-bg.html" hreflang="bg" lang="bg">Български</a> <a href="lang-hr.html" hreflang="hr" lang="hr">Hrvatski</a> <a href="lang-sr.html" hreflang="sr" lang="sr">Српски</a> <a href="lang-az.html" hreflang="az" lang="az">Azərbaycan</a></p></details>
     
     <p>ทีมงานตรวจบทและข้อเท็จจริงทุกตอน ตัวเลขทุกตัวมีแหล่งอ้างอิง ภาพที่ดูสมจริงเป็นภาพจำลองเพื่ออธิบายหลักการ ไม่ใช่โครงการจริง</p>
     <p>เนื้อหาเป็นความรู้ทั่วไป ไม่แทนการตรวจหน้างานโดยวิศวกรผู้มีใบอนุญาต</p>
     <p id="foot-disc"></p>
-    <p>หน้านี้ไม่ขอและไม่เก็บข้อมูลส่วนตัวของคุณ ระบบสมาชิกเก็บเฉพาะข้อมูลที่คุณกรอกเอง (<a href="privacy.html">นโยบายความเป็นส่วนตัว</a>) การเพิ่มเพื่อนทาง LINE เป็นไปตามนโยบายของ LINE และเลิกติดตามได้ทุกเมื่อ</p>
+    <p>ร้านเก็บข้อมูลส่วนตัวเมื่อคุณสมัครสมาชิก สั่งซื้อ ส่งแบบฟอร์ม หรือฝากคำถามกับผู้ช่วย (<a href="privacy.html">นโยบายความเป็นส่วนตัว</a>) การเพิ่มเพื่อนทาง LINE เป็นไปตามนโยบายของ LINE และเลิกติดตามได้ทุกเมื่อ</p>
     <p id="contact"></p>
     <p>© <span id="yr"></span> <span id="foot-name"></span></p>
   </div>
@@ -124,7 +130,7 @@
 <div class="dock" id="dock"></div>
 
 <script src="page/jobpics.js"></script>
-<script src="page/index.js"></script>
+<script src="page/index.js?v=20261227"></script>
 <script src="extras.js"></script>
 </body>
 </html>
