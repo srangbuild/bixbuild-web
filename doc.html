@@ -5,8 +5,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://*.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ระบบฟอร์มเอกสารอัจฉริยะ เลือกภาษา มาตรฐาน กฎหมาย — BIXBUILD</title>
-<meta name="description" content="สร้างใบตรวจงานก่อสร้างได้ทันที เลือก 26 ภาษา มาตรฐานอ้างอิง และกฎหมายท้องถิ่น แล้วพิมพ์เป็น PDF">
+<title>ระบบฟอร์มเอกสารอัจฉริยะ ภาษาไทยและอังกฤษ — BIXBUILD</title>
+<meta name="description" content="สร้างใบตรวจงานก่อสร้างได้ทันที เลือกภาษาไทย อังกฤษ หรือสองภาษา แล้วพิมพ์เป็น PDF">
 <link rel="canonical" href="https://bixbuild.com/doc.html">
 <meta name="theme-color" content="#0E1E3A">
 <meta property="og:title" content="ระบบฟอร์มเอกสารอัจฉริยะ — BIXBUILD">
@@ -32,24 +32,24 @@
 <noscript><p class="note">หน้านี้ต้องเปิดใช้ JavaScript ในเบราว์เซอร์ · Please turn on JavaScript to use this page.</p></noscript>
 <a class="skip" href="#main">ข้ามไปเนื้อหา</a>
 <div id="hdr"></div><script src="nav.js"></script>
-<div class="demo" id="demo" hidden>โหมดทดลอง: ระบบสมาชิกยังไม่ได้ต่อกับหลังบ้าน ข้อมูลที่กรอกอยู่ในเบราว์เซอร์เครื่องนี้เท่านั้น</div>
+<div class="demo" id="demo" hidden></div>
 
-<header class="hero noprint"><div class="wrap"><span class="eyebrow">ระบบฟอร์มเอกสารอัจฉริยะ</span><h1 id="dh">เลือกแล้ว <em>พิมพ์ได้ทันที</em></h1><p id="dp">เลือกใบตรวจงาน 1 หรือ 2 ภาษา เลือกมาตรฐานอ้างอิงและประเทศ แล้วกรอกค่าตามข้อกำหนดของโครงการคุณ</p></div></header>
+<header class="hero noprint"><div class="wrap"><span class="eyebrow">ระบบฟอร์มเอกสารอัจฉริยะ</span><h1 id="dh">เลือกแล้ว <em>พิมพ์ได้ทันที</em></h1><p id="dp">เลือกใบตรวจงาน ภาษาไทย อังกฤษ หรือสองภาษา แล้วกรอกค่าตามข้อกำหนดของโครงการคุณ</p></div></header>
 
 <main class="wrap" id="main">
   <section class="narrow noprint" id="mk">
-    <div class="head"><h2 class="kn">สร้างเอกสาร</h2><p class="lead">เลือกใบตรวจงาน ภาษา มาตรฐาน และกฎหมายท้องถิ่น แล้วได้เอกสารพร้อมพิมพ์ทันที ไม่ต้องรอใบเสนอราคา</p></div>
+    <div class="head"><h2 class="kn">สร้างเอกสาร</h2><p class="lead">เลือกใบตรวจงานและภาษา แล้วได้เอกสารพร้อมพิมพ์ทันที ไม่ต้องรอใบเสนอราคา</p></div>
     <p class="msg" id="msg" role="status" aria-live="polite" hidden></p>
-    <div class="dn" id="loginBar" hidden><span><b>ฉบับฟรีภาษาไทยและอังกฤษ ดาวน์โหลดได้เลย ไม่ต้องสมัคร</b> · ภาษาอื่นและฉบับที่ซื้อแล้ว เข้าสู่ระบบก่อน (สมัครฟรี)</span><a class="b pri sm" id="loginLink" href="member.html">เข้าสู่ระบบหรือสมัครสมาชิก</a></div>
+    <div class="dn" id="loginBar" hidden><span><b>ฉบับฟรีภาษาไทยหรืออังกฤษ ดาวน์โหลดได้เลย ไม่ต้องสมัคร</b> · ฉบับที่ซื้อแล้ว เข้าสู่ระบบก่อน (สมัครฟรี)</span><a class="b pri sm" id="loginLink" href="member.html">เข้าสู่ระบบหรือสมัครสมาชิก</a></div>
     <div id="ownCard" hidden></div>
     <form class="f card pad docform" id="f-doc" novalidate>
       <label class="opt">ใบตรวจงาน<select name="sheet" id="sheet"></select></label><p class="note" id="rightInfo" style="margin:0" hidden></p>
-      <fieldset class="opt" style="border:0;padding:0;margin:0"><legend style="font-weight:600;font-size:15px;margin:0 0 2px">จำนวนภาษาบนเอกสาร</legend><div class="langpick"><label><input type="radio" name="nlang" value="1" checked> 1 ภาษา (ฟรี เฉพาะข้อหลัก)</label> <label><input type="radio" name="nlang" value="2"> 2 ภาษา (จับคู่ได้ทุกคู่ ต้องซื้อ)</label></div></fieldset>
+      <fieldset class="opt" style="border:0;padding:0;margin:0"><legend style="font-weight:600;font-size:15px;margin:0 0 2px">จำนวนภาษาบนเอกสาร</legend><div class="langpick"><label><input type="radio" name="nlang" value="1" checked> 1 ภาษา (ฟรี เฉพาะข้อหลัก)</label> <label><input type="radio" name="nlang" value="2"> 2 ภาษา ไทยและอังกฤษ (ต้องซื้อ)</label></div></fieldset>
       <div class="g3 opt"><label><span id="l1txt">ภาษาที่ 1 (ข้อความหลัก)</span><select name="lang1" id="lang1"></select></label><label id="l2wrap">ภาษาที่ 2<select name="lang2" id="lang2"></select></label></div><p class="opt" id="swapWrap" style="margin:0" hidden><button class="b line sm" type="button" id="swapPick">สลับภาษา 1 ↔ 2</button></p>
-      <fieldset class="opt" style="border:0;padding:0;margin:0"><legend style="font-weight:600;font-size:15px;margin:0 0 2px">มาตรฐานและกฎหมายของประเทศ</legend><p class="note" style="margin:0 0 6px">ระบบตั้งตามประเทศของภาษาให้ เปลี่ยนได้ · ค่าตรงกันพิมพ์ค่าเดียวและอ้างอิงร่วม · ค่าต่างกันให้คุณเลือกในเอกสาร · การเทียบ 2 ประเทศต้องซื้อ</p>
+      <fieldset class="opt" style="border:0;padding:0;margin:0"><legend style="font-weight:600;font-size:15px;margin:0 0 2px">มาตรฐานและกฎหมายของประเทศ</legend><p class="note" style="margin:0 0 6px">ระบบตั้งเป็นมาตรฐานไทยให้ ถ้าโครงการใช้ข้อกำหนดอื่น เลือก ตามข้อกำหนดโครงการ แล้วกรอกค่าเอง</p>
       <div class="g3"><label>ประเทศที่ 1<select name="c1" id="c1"></select></label><label>ประเทศที่ 2 (เทียบค่า)<select name="c2" id="c2"></select></label></div></fieldset>
       <div class="note opt" id="ccInfo" style="margin:0"></div><div class="note opt" id="lawInfo" style="margin:0"></div><div class="opt" id="stdBox" hidden></div><div class="note opt" id="c2wrapNote" style="margin:0" hidden>ทั้ง 2 ประเทศจะพิมพ์กรอบกฎหมายในภาคผนวก ข ท้ายเอกสาร</div>
-      <label class="opt" data-full="1">ชื่อมาตรฐานที่โครงการใช้ (ไม่บังคับ)<input type="text" name="stdName" maxlength="80" list="stds" placeholder="เช่น ACI, Eurocode, JIS"><datalist id="stds"><option value="ACI 318"><option value="Eurocode 2"><option value="BS EN 206"><option value="JIS A 5308"><option value="ASTM C94"><option value="IEC 60364"></datalist></label>
+      <div class="dn" id="linkCard" style="margin:0" hidden><span><span>ชื่องานในเครื่องนี้ จาก</span> <span data-from data-noi18n="1"></span>: <b data-name data-noi18n="1"></b></span> <button class="b line sm" type="button" id="linkUse">ใช้ชื่องานนี้</button> <button class="b line sm" type="button" id="linkDel">ลบข้อมูลงานนี้ออกจากเครื่อง</button></div>
       <div class="g3"><label>ชื่อโครงการ (ไม่บังคับ)<input type="text" name="project" maxlength="100"></label><label>ผู้รับเหมา (ไม่บังคับ)<input type="text" name="contractor" maxlength="100"></label><label>พื้นที่ตรวจ (ไม่บังคับ)<input type="text" name="location" maxlength="100"></label></div>
       <details class="jobmore"><summary>ข้อมูลงานเพิ่มเติม (ไม่บังคับ): รายละเอียด ผู้ควบคุมงาน แบบ วันที่ บริษัทหรือหน่วยงาน ที่ตั้งงาน</summary>
       <label>รายละเอียดโครงการ (ไม่บังคับ)<input type="text" name="detail" maxlength="160" placeholder="เช่น อาคาร 3 ชั้น · ชั้น 2 โซน A"></label>
@@ -62,17 +62,28 @@
       </details>
       <div class="g3" style="align-items:end"><label>งานที่บันทึกไว้ในเครื่องนี้<select id="jobPick"><option value="">งานใหม่</option></select></label><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:44px"><button class="b line sm" type="button" id="jobLoad">เปิดงานนี้</button><button class="b line sm" type="button" id="jobDel">ลบงานนี้</button></div><p class="note" style="margin:0">งานที่บันทึกอยู่ในเบราว์เซอร์ของเครื่องนี้เท่านั้น ระบบไม่ส่งขึ้นเซิร์ฟเวอร์</p></div>
       <button class="b pri" type="submit" id="makeBtn">สร้างเอกสาร</button><div class="dn" id="freeNow" style="margin:0" hidden></div>
-      <p class="note opt" style="margin:0" data-full="1">ซื้อใบนี้แล้วสร้างได้ครบทุกข้อ ในภาษาและมาตรฐานของฉบับที่ซื้อ (ฉบับอังกฤษ-ไทย = ไทยและอังกฤษ มาตรฐานไทย) · ภาษาและมาตรฐานอื่นซื้อเป็นฉบับประเทศ · ฉบับฟรีมีข้อหลัก 1 ภาษา เลือกได้ทุกภาษา · 2 ภาษาต้องซื้อ · ค่าเกณฑ์นอกฉบับไทยให้กรอกตามข้อกำหนดของโครงการ ระบบไม่เดาตัวเลขแทนคุณ</p>
-      <p class="note opt" style="margin:0" data-s3="1">ซื้อใบนี้แล้วสร้างได้ครบทุกข้อ เป็นภาษาไทย อังกฤษ หรือสองภาษา ตามมาตรฐานไทย · ฉบับฟรีมีข้อหลัก 1 ภาษา · 2 ภาษาต้องซื้อ · ค่าเกณฑ์ที่ไม่มีในฉบับไทยให้กรอกตามข้อกำหนดของโครงการ ระบบไม่เดาตัวเลขแทนคุณ</p>
-      <p class="note opt" style="margin:0" data-full="1">ภาษาอื่นนอกจากไทยและอังกฤษเป็นฉบับแปล ระบบตรวจตัวเลขและช่องกรอกทุกช่อง แต่ไม่แทนการตรวจโดยผู้แปล ถ้าเอกสารไม่มีไทยหรืออังกฤษ ระบบเติมบรรทัดควบคุมอังกฤษตัวเล็กให้</p>
+      <p class="note opt" style="margin:0">ซื้อใบนี้แล้วสร้างได้ครบทุกข้อ เป็นภาษาไทย อังกฤษ หรือสองภาษา ตามมาตรฐานไทย · ฉบับฟรีมีข้อหลัก 1 ภาษา · 2 ภาษาต้องซื้อ · ค่าเกณฑ์ที่ไม่มีในฉบับไทยให้กรอกตามข้อกำหนดของโครงการ ระบบไม่เดาตัวเลขแทนคุณ</p>
     </form>
   </section>
   <section id="result" hidden>
     <div class="rbar noprint"><button class="b pri" type="button" id="printBtn">พิมพ์หรือบันทึกเป็น PDF</button> <button class="b line" type="button" id="swapBtn" hidden>สลับภาษา 1 ↔ 2</button> <button class="b line" type="button" id="editBtn">แก้ไขเอกสาร</button> <button class="b line" type="button" id="bookBtn" hidden>คู่มือพร้อมภาพ</button> <a class="b line" id="bookFree" href="how.html" hidden>คู่มือฟรีของงานนี้</a> <button class="b line" type="button" id="jobSave">บันทึกงานนี้</button> <a class="b line" id="reportLink" href="member.html#docs" hidden>แจ้งปัญหาในเอกสารนี้</a> <button class="b line" type="button" id="addRow" hidden>เพิ่มรายการ</button> <button class="b line" type="button" id="fitBtn" hidden>ขยายเต็มขนาด</button></div>
     <p class="note noprint" style="margin:0 0 10px">กรอกในกล่องและติ๊กช่องบนจอได้เลย แล้วกดพิมพ์ หรือพิมพ์เปล่าไปกรอกหน้างาน · เลือกขนาด A4 ตอนพิมพ์</p>
     <p class="note noprint" id="pgInfo" style="margin:0 0 10px" hidden><span>ตัวอย่างบนจอแบ่งหน้าเหมือนไฟล์ PDF ที่จะได้</span> · <b id="pgN"></b> <span>หน้า A4</span></p>
+    <p class="note noprint" id="editNote" style="margin:0 0 10px" hidden>แก้ข้อความที่มีเส้นประได้ · กด × เพื่อซ่อนข้อ · กดรูปกุญแจเพื่อดูว่าทำไมแก้ไม่ได้</p>
     <div class="noprint" id="docNote"></div>
+    <div class="noprint" id="lockBox" role="status"></div>
     <div class="noprint" id="brandBox"></div>
+    <details class="pparts noprint" id="editHelp">
+      <summary>แก้อะไรได้ และอะไรล็อกไว้</summary>
+      <ul>
+        <li><b>กรอกได้ทันที</b>: <span>ผลตรวจ หมายเหตุ ค่าที่วัดได้ และข้อมูลงาน</span></li>
+        <li><b>แก้ได้</b>: <span>ข้อความอื่นของใบ กดปุ่ม แก้ไขเอกสาร แล้วข้อความที่แก้ได้จะมีเส้นประ</span></li>
+        <li><b>เพิ่มได้</b>: <span>ข้อของคุณเองไม่เกิน 20 ข้อ และค่าของโครงการข้างค่าเกณฑ์</span></li>
+        <li><b>ซ่อนได้</b>: <span>ข้อที่ไม่ใช่จุดหยุดรอตรวจ เมื่อใส่เหตุผล</span></li>
+        <li><b>ล็อกไว้</b>: <span>จุดหยุดรอตรวจ (H) ค่าเกณฑ์และที่มา คำเตือน ชื่อมาตรฐาน และบรรทัดสิทธิ์</span></li>
+      </ul>
+      <p class="note">ทุกการเปลี่ยนแปลงพิมพ์ไว้ก่อนช่องลงชื่อ ผู้ตรวจจึงเห็นว่าใบนี้ต่างจากฉบับเดิมตรงไหน</p>
+    </details>
     <details class="pparts noprint" id="partsBox" hidden>
       <summary>เลือกส่วนที่จะพิมพ์ <span class="note" id="ppCount"><span data-pp="all">พิมพ์ทั้งใบ</span><span data-pp="none" hidden>เลือกอย่างน้อย 1 ส่วนก่อนพิมพ์</span><span data-pp="stages" hidden><span>ขั้นที่พิมพ์</span> <b data-pp="n"></b></span><span data-pp="parts" hidden><span>ส่วนที่พิมพ์</span> <b data-pp="m"></b></span></span></summary>
       <fieldset><legend>ขั้นของงาน</legend><div id="ppStages"></div></fieldset>
@@ -85,6 +96,7 @@
       <label><input type="checkbox" id="ppSplit"> แยกแต่ละขั้นขึ้นหน้าใหม่ พร้อมหัวกระดาษ ข้อมูลงาน คำอธิบายจุดตรวจ และช่องลงนามทุกส่วน (พกไปเฉพาะขั้นที่ตรวจ)</label>
       <p class="note">ในหน้าพิมพ์ ปิดตัวเลือก ส่วนหัวและส่วนท้าย (Headers and footers) เพื่อไม่ให้เบราว์เซอร์พิมพ์ชื่อหน้าและวันที่เพิ่ม · ท้ายทุกหน้ามีรหัสเอกสาร ชื่อผู้ได้รับสิทธิ์ และเลขสิทธิ์เหมือนเดิม</p>
     </details>
+    <div class="dn ppbar noprint" id="ppBar" hidden><span><b>ตัวอย่างนี้มีเฉพาะส่วนที่จะพิมพ์</b> · <span>กลับไปทั้งใบเพื่อกรอกหรือแก้</span></span><button class="b line sm" type="button" id="ppAll">กลับไปทั้งใบ</button></div>
     <div class="pagewrap" id="pagewrap"><div class="fm" id="sheetOut" data-noi18n="1"></div><div class="fm" id="printParts" data-noi18n="1"></div></div>
   </section>
 </main>
@@ -92,10 +104,10 @@
 <footer>
   <div class="wrap">
     <p>เอกสารนี้เป็นเครื่องมือช่วยตรวจและบันทึก ไม่แทนแบบ ข้อกำหนด หรือการตรวจโดยผู้มีใบอนุญาต</p>
-    <p>© <span id="yr"></span> BIXBUILD</p>
+    <p>© <span id="yr"></span> BIXBUILD · <a href="terms.html">ข้อตกลงการใช้งาน</a> · <a href="privacy.html">นโยบายความเป็นส่วนตัว</a> · <a href="contact.html">ติดต่อร้าน</a></p>
   </div>
 </footer>
 
-<script src="en-var.js"></script><script src="doc-law.js"></script><script src="doc-refs.js"></script><script src="doc-related.js"></script><script src="std-pick.js"></script><script src="doc-draw.js"></script><script src="doc-pages.js"></script><script src="doc-brand.js"></script><script src="doc-book.js"></script><script src="stat.js"></script><script src="doc.js"></script><script src="doc-pdf.js"></script>
+<script src="en-var.js"></script><script src="doc-law.js"></script><script src="doc-refs.js"></script><script src="doc-related.js"></script><script src="std-pick.js"></script><script src="doc-draw.js"></script><script src="doc-pages.js"></script><script src="doc-record.js"></script><script src="doc-lock.js"></script><script src="doc-link.js"></script><script src="doc-brand.js"></script><script src="doc-book.js"></script><script src="stat.js"></script><script src="doc.js"></script><script src="doc-pdf.js"></script>
 </body>
 </html>
